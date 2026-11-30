@@ -1,0 +1,6 @@
+# 运行时生成的聊天记录，不要传到 GitHub
+chat.json
+node_modules/
+.claude/
+users.json
+users.json.tmp

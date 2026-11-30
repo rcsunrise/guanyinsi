@@ -1,0 +1,7 @@
+.git
+.github
+chat.json
+*.md
+node_modules
+users.json
+users.json.tmp

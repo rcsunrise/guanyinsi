@@ -1,0 +1,13 @@
+{
+  "name": "guanyinsi-cat-temple",
+  "version": "1.0.0",
+  "description": "观音寺 · 猫猫小寺：免登录多人联机网页小游戏",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
