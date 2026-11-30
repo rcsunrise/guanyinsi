@@ -4,3 +4,11 @@ node_modules/
 .claude/
 users.json
 users.json.tmp
+
+# 本地部署信息，不上传
+*.local.md
+.env
+.env.*
+*.key
+*.pem
+*-key.json
