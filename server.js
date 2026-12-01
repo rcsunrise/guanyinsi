@@ -78,7 +78,7 @@ const server = http.createServer((req, res) => {
     wenshuHandle(req, res);
   } else if (url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true, online: clients.size }));
+    res.end(JSON.stringify({ ok: true, online: clients.size, wenshu: { gemini: !!process.env.GEMINI_API_KEY, ...WS_DIAG } }));
   } else {
     res.writeHead(404); res.end("not found");
   }
@@ -123,12 +123,35 @@ async function postJson(url, body, headers, ms) {
   const tm = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(headers || {}) }, body: JSON.stringify(body), signal: ctl.signal });
-    if (!r.ok) throw new Error("http " + r.status);
+    if (!r.ok) {
+      let why = "";
+      try { const e = await r.json(); why = (e && e.error && (e.error.status || e.error.code) || "") + " " + (e && e.error && e.error.message || ""); } catch (x) {}
+      throw new Error(("http " + r.status + " " + why).replace(/AIza[\w-]+/g, "***").slice(0, 200).trim());
+    }
     return await r.json();
   } finally { clearTimeout(tm); }
 }
+// 诊断信息（不含 key），挂在 /health 上方便排查
+const WS_DIAG = { model: "", ok: 0, err: "", errAt: "" };
+let wsGemModel = "";
 async function askGemini(key, sys, msgs) {
-  const model = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  // 模型别名偶尔会改名：404 就换下一个试
+  const list = [process.env.GEMINI_MODEL, wsGemModel, "gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"].filter(Boolean);
+  let last;
+  for (const m of [...new Set(list)]) {
+    try {
+      const t = await askGeminiModel(m, key, sys, msgs);
+      wsGemModel = m; WS_DIAG.model = m; WS_DIAG.ok++;
+      return t;
+    } catch (e) {
+      last = e;
+      WS_DIAG.err = m + ": " + e.message; WS_DIAG.errAt = new Date().toISOString();
+      if (!/http 404/.test(e.message)) break;
+    }
+  }
+  throw last;
+}
+async function askGeminiModel(model, key, sys, msgs) {
   const j = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     systemInstruction: { parts: [{ text: sys }] },
     contents: msgs.map(m => ({ role: m.r === "u" ? "user" : "model", parts: [{ text: m.t }] })),
