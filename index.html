@@ -4733,11 +4733,25 @@ function accMsg(text, err) {
   el.textContent = text || "";
   el.classList.toggle("err", !!err);
 }
+// ---------- 新人奖励：每只猫送 10000 功德（账号只领一次，记在存档里） ----------
+const GIFT = { id: "welcome10000", amt: 10000 };
+let GIFTS = [];
+function grantGift() {
+  if (!started || GIFTS.includes(GIFT.id)) return;
+  GIFTS.push(GIFT.id);
+  merit += GIFT.amt;
+  updateHud();
+  AU.bell(); setTimeout(() => AU.chime(), 300);
+  showToast("新人奖励 · 功德 +" + GIFT.amt + " · 拿去换道具吧");
+  setTimeout(() => crossFloat(player.x, player.y - 90, "新人奖励 功德 +" + GIFT.amt, "#C8992E", 24), 200);
+  for (let i = 0; i < 30; i++) particles.push({ type: "spark", x: player.x + rand(-40, 40), y: player.y - rand(10, 80), vx: rand(-40, 40), vy: rand(-70, -20), life: rand(0.8, 1.6), max: 1.6 });
+  if (ACC.user) { ACC.lastSave = ""; accSaveNow(); }
+}
 function collectSave() {
   return {
     merit, coins, xp: Math.floor(CULT.xp), realm: CULT.realm,
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
-    grannies: CR.count, pull: RC.pull,
+    grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(),
   };
 }
 function applySave(d) {
@@ -4757,7 +4771,9 @@ function applySave(d) {
   SafeStore.setItem("guanyinsi_grannies", CR.count);
   RC.pull = clamp(Math.floor(+d.pull || 0), 0, 999);
   savePullCards();
+  GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
   updateHud();
+  grantGift();          // 这个账号还没领过新人奖励就补发
 }
 function accShowUser() {
   const logged = !!ACC.user;
@@ -6224,6 +6240,7 @@ function setupMenu() {
     syncPoseBar();
     started = true;
     updateHud();
+    setTimeout(grantGift, 1600);
     $("chat").classList.remove("hidden");
     netStart();
     setTimeout(() => {
