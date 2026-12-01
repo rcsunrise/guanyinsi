@@ -379,6 +379,18 @@
   .life-row.center { justify-content: center; margin: 10px 0; }
   .life-btn { font-family: inherit; font-size: 13px; letter-spacing: 1px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(62,56,48,.25); background: var(--paper-2); color: var(--ink); cursor: pointer; }
   .life-btn.main { background: var(--teal-deep); color: var(--paper); border-color: var(--teal-deep); }
+  /* 文殊殿 · 对话 */
+  .ws-log { max-height: 48vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
+  .ws-msg { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+  .ws-msg.ws { align-self: flex-start; background: #E4EDEE; border: 1px solid rgba(47,102,114,.25); border-top-left-radius: 4px; }
+  .ws-msg.ws b { display: block; font-size: 12px; color: #2F6672; letter-spacing: 2px; margin-bottom: 2px; }
+  .ws-msg.me { align-self: flex-end; background: var(--paper-2); border: 1px solid rgba(62,56,48,.18); border-top-right-radius: 4px; }
+  .ws-msg.think span { color: var(--ink-dim); }
+  .ws-row { display: flex; gap: 8px; margin-top: 8px; }
+  .ws-row input { flex: 1; min-width: 0; font-family: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(62,56,48,.25); background: #FFFDF8; color: var(--ink); }
+  .ws-row input:focus { outline: 2px solid rgba(47,102,114,.35); }
+  .ws-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ws-chips .life-btn { font-size: 12px; padding: 4px 10px; }
   .life-btn.big { font-size: 20px; padding: 14px 40px; letter-spacing: 4px; background: var(--cinnabar); border-color: var(--cinnabar); color: var(--paper); }
   .life-list { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px dashed rgba(200,153,46,.35); font-size: 13.5px; }
   .life-list > span { flex: 1; min-width: 120px; }
@@ -927,6 +939,8 @@ const buildings = [
   { id: "cushion2", x: 1300, y: 705, type: "cushion", color: "#5B7A6C", title: "蒲团", act: "cushion", range: 82 },
   { id: "cushion3", x: 1450, y: 695, type: "cushion", color: "#C8992E", title: "蒲团", act: "cushion", range: 82 },
   { id: "woodfish", x: 1600, y: 700, type: "woodfish", title: "木鱼", act: "woodfish", range: 96 },
+  // 观音大殿右侧：文殊殿（和文殊菩萨聊天）
+  { id: "wenshu",  x: 1900, y: 640,  w: 320, h: 130, tier: 1, type: "hall", title: "文殊殿", act: "wenshu", range: 165 },
 ];
 
 // ---------- 场景系统 ----------
@@ -977,6 +991,7 @@ const ROADS = [
   { x1: 700,  y1: 1430, x2: 1900, y2: 1430, wd: 100 },
   { x1: 700,  y1: 1160, x2: 950,  y2: 1210, wd: 80 },
   { x1: 1650, y1: 1210, x2: 1900, y2: 1430, wd: 80 },
+  { x1: 1900, y1: 650,  x2: 1900, y2: 920, wd: 80 },   // 文殊殿门口小路
 ];
 
 // 静态装饰（一次性生成）
@@ -1492,6 +1507,8 @@ function drawHall(g, b) {
 
   // 观音大殿：龛中菩萨
   if (b.id === "guanyin") drawGuanyin(g, x, y - dh * 0.55, 1.2);
+  // 文殊殿：骑青狮、执慧剑的文殊菩萨
+  if (b.id === "wenshu") drawWenshu(g, x, y - 15, 0.78);
 
   // 匾额
   plaque(g, x, wallTop + 26, Math.min(w * 0.42, 190), 40, b.title, 24);
@@ -1821,6 +1838,61 @@ function drawGuanyin(g, x, y, s) {
   g.beginPath(); g.arc(20.5, -3, 1.2, 0, TAU); g.stroke();
   g.strokeStyle = "#C87F3C"; g.lineWidth = 1.6;
   g.beginPath(); g.moveTo(8, 0); g.quadraticCurveTo(3, -4, 4, -10); g.stroke();
+  g.restore();
+}
+
+// 文殊菩萨：五髻、右手慧剑、左手经卷托青莲，坐在打盹的青狮背上（原点在狮子脚下）
+function drawWenshu(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  // 圆光
+  g.fillStyle = "rgba(217,169,59,.3)";
+  g.beginPath(); g.arc(0, -64, 30, 0, TAU); g.fill();
+  g.strokeStyle = "rgba(217,169,59,.85)"; g.lineWidth = 2;
+  g.beginPath(); g.arc(0, -64, 30, 0, TAU); g.stroke();
+  // 青狮：身子、腿、卷尾、鬃毛脑袋（眯着眼打盹）
+  const lion = "#5A97A3", mane = "#2F6672";
+  g.fillStyle = lion;
+  [-22, -10, 10, 22].forEach(lx => g.fillRect(lx - 4, -12, 8, 12));
+  g.beginPath(); g.ellipse(0, -16, 30, 11, 0, 0, TAU); g.fill();
+  g.strokeStyle = mane; g.lineWidth = 3; g.lineCap = "round";
+  g.beginPath(); g.moveTo(-28, -18); g.quadraticCurveTo(-42, -24, -36, -34); g.quadraticCurveTo(-31, -38, -30, -31); g.stroke();
+  g.fillStyle = mane;
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + animT * 0.2; g.beginPath(); g.arc(30 + Math.cos(a) * 10, -24 + Math.sin(a) * 10, 5, 0, TAU); g.fill(); }
+  g.fillStyle = lion; g.beginPath(); g.arc(30, -24, 9, 0, TAU); g.fill();
+  g.strokeStyle = "#1F3F47"; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(26, -27); g.lineTo(29, -26.5); g.stroke();
+  g.beginPath(); g.moveTo(32, -26.5); g.lineTo(35, -27); g.stroke();
+  g.fillStyle = "#C8412F"; g.beginPath(); g.ellipse(33, -19.5, 2.4, 1.6, 0, 0, TAU); g.fill();
+  // 鞍上的莲座
+  g.fillStyle = "#C8412F"; g.beginPath(); g.ellipse(0, -26, 18, 5, 0, 0, TAU); g.fill();
+  // 身（浅金僧衣）
+  g.fillStyle = "#F3E3B5";
+  g.beginPath(); g.moveTo(-17, -26); g.quadraticCurveTo(-19, -52, 0, -54); g.quadraticCurveTo(19, -52, 17, -26); g.closePath(); g.fill();
+  g.strokeStyle = "#2F6672"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-12, -50); g.quadraticCurveTo(0, -36, 13, -30); g.stroke();
+  // 头 + 五髻
+  g.fillStyle = "#F6EEDD"; g.beginPath(); g.arc(0, -64, 10, 0, TAU); g.fill();
+  g.fillStyle = "#33424A";
+  g.beginPath(); g.arc(0, -67, 10, Math.PI * 1.02, Math.PI * 1.98); g.fill();
+  [-8, -4, 0, 4, 8].forEach((hx, i) => { g.beginPath(); g.arc(hx, -76 - (i === 2 ? 3 : i % 2 ? 1.5 : 0), 3.2, 0, TAU); g.fill(); });
+  g.strokeStyle = "#6E665B"; g.lineWidth = 1.3; g.lineCap = "round";
+  g.beginPath(); g.moveTo(-5, -65); g.lineTo(-1.8, -64.6); g.stroke();
+  g.beginPath(); g.moveTo(1.8, -64.6); g.lineTo(5, -65); g.stroke();
+  g.beginPath(); g.arc(0, -61.5, 2.4, 0.2, Math.PI - 0.2); g.stroke();
+  g.fillStyle = "#C8412F"; g.beginPath(); g.arc(0, -68, 1.2, 0, TAU); g.fill();
+  // 左手：经卷托青莲
+  g.fillStyle = "#E8D9A8"; g.fillRect(-21, -44, 9, 6);
+  g.fillStyle = "#6E9CC8";
+  [-1, 0, 1].forEach(k => { g.beginPath(); g.ellipse(-16.5 + k * 3, -49, 2, 5, k * 0.5, 0, TAU); g.fill(); });
+  // 右手：慧剑，剑尖一点火焰（斩烦恼）
+  g.save(); g.translate(14, -42); g.rotate(-0.35);
+  g.fillStyle = "#8C5A3C"; g.fillRect(-1.5, -2, 3, 8);
+  g.fillStyle = "#C8992E"; g.fillRect(-5, -3.5, 10, 2.5);
+  g.fillStyle = "#DCE3E6"; g.beginPath(); g.moveTo(-2, -4); g.lineTo(2, -4); g.lineTo(0, -34); g.closePath(); g.fill();
+  const fl = 1 + Math.sin(animT * 6) * 0.15;
+  g.fillStyle = "rgba(232,140,60,.9)"; g.beginPath(); g.ellipse(0, -37, 3 * fl, 5.5 * fl, 0, 0, TAU); g.fill();
+  g.fillStyle = "rgba(255,226,140,.95)"; g.beginPath(); g.ellipse(0, -36, 1.5, 3, 0, 0, TAU); g.fill();
+  g.restore();
   g.restore();
 }
 
@@ -8217,6 +8289,7 @@ const LIFE_ACTS = {
   pstall: b => renderPStall(b.peer),
   mystall: () => openMyStall(),
   pawn: () => renderPawn(),
+  wenshu: () => openWenshu(),
 };
 const LIFE_HINTS = {
   fish: () => fishHint(),
@@ -8228,6 +8301,7 @@ const LIFE_HINTS = {
   pstall: () => "逛逛这个地摊",
   mystall: () => "看看自己的摊",
   pawn: () => "什么都收 · 把用不着的东西换成功德",
+  wenshu: () => "向文殊菩萨请教 · 聊聊天",
 };
 function lifeDyn() {
   if (sceneId !== "overworld") return [];
@@ -8446,10 +8520,117 @@ function uiTick(dt) {
   mmTick(dt);
 }
 
+// ======================================================================
+// 文殊殿：和文殊菩萨聊天
+// 服务器 /api/wenshu 转接免费大模型（人设在服务器端）；连不上就念一句老话兜底
+// ======================================================================
+const WS = { log: [], busy: false };
+try { const v = JSON.parse(sessionStorage.getItem("guanyinsi_wenshu") || "[]"); if (Array.isArray(v)) WS.log = v.filter(m => m && m.t).slice(-20); } catch (e) {}
+const WS_HELLO = "小猫，来啦，坐。心里打了什么结，说给我听听——我这把剑不斩猫，只斩烦恼。";
+const WS_QUICK = ["最近好烦，怎么办？", "怎样才能变聪明？", "给我一句今天的开示", "有件事该不该放下？", "猫为什么要修行？"];
+const WS_OLD = [
+  "念头像云，你是天。云来云去，天从来没动过。",
+  "烦恼来了先别急着赶。看清楚它长什么样，它就小了一半。",
+  "《金刚经》说「应无所住而生其心」。大白话：别被一件事钉死，心才活得过来。",
+  "想不通的时候，先去做一件能做完的小事。拧好一颗螺丝，也是修行。",
+  "你问的事，答案多半你心里已经有了，只是还差一点胆子。",
+  "把「我必须」换成「我可以」，再看一遍你的烦恼，还剩多少？",
+  "慧剑斩的是糊涂，不是你。对自己说话，温柔一点。",
+  "今天先睡个好觉。很多结，是困出来的。",
+];
+// 连不上云端时，按话题回一句（不是 AI，是菩萨的老话）
+const WS_CRISIS = /不想活|想死|去死|自杀|轻生|活着没意思|活不下去|结束生命|了结自己|伤害自己|自残|割腕|跳楼|吃药死|撑不下去了/;
+const WS_HELPLINE = "你此刻的痛苦是真的，我在听。请现在就联系一个你信得过的人，告诉他你的感受；也可以拨打心理援助热线 12356（中国大陆），如果有危险请马上拨 110 或 120。你值得被好好接住。";
+const WS_TOPICS = [
+  [/你是谁|文殊|菩萨|青狮|剑/, ["我是文殊，管智慧的。这把剑只斩烦恼和糊涂，不斩猫；底下这头青狮，一天要打八个盹。", "五台山住久了，被请到猫猫小寺坐殿。来问事的多是小猫，问的多是心事。"]],
+  [/工作|上班|老板|加班|同事|kpi|绩效|辞职/i, ["事情多的时候，先分清：哪些是老板要的，哪些是你怕的。把要的写下来，排个先后，怕的那部分就小了。", "累了就去敏华厂拧颗螺丝——拧得紧的是螺丝，松下来的是你。真想换条路，先把下一步想清楚，再迈脚。"]],
+  [/考试|学习|作业|读书|聪明|笨|成绩|背书/, ["聪明不是天生多一点，是每天弄懂一点。今天只挑一个最不懂的地方，把它弄明白。", "读书像打坐，坐得住比坐得久要紧。先专心二十五分钟，再起来伸个懒腰。"]],
+  [/喜欢|恋爱|分手|失恋|暗恋|对象|男朋友|女朋友|感情|结婚/, ["喜欢一个人，是心里多了一盏灯；灯要点在自己屋里，别全挂在别人门口。", "缘分像风铃，风来自然响。你先把自己照顾好，这是最不会错的一步。"]],
+  [/钱|穷|赚钱|股票|基金|投资|理财|彩票|发财/, ["钱的事我不替你算——那归专业的人和你自己的账本。我只提醒一句：急着发财的心，最容易被人骗。", "财神庙就在隔壁，他管钱，我管脑子。买卖之前先问三遍：我真懂吗？亏得起吗？"]],
+  [/睡不着|失眠|熬夜|好困|做梦/, ["睡不着就别跟自己较劲。放下手机，数呼吸，一呼一吸算一下，数到十再从一开始。", "很多结是困出来的。今晚早点躺下，明早再看，事情会小一号。"]],
+  [/生病|病了|疼|难受|医院|吃药|发烧|头痛/, ["身子不舒服，先别硬扛，去看医生，这是最大的智慧。我这里只给你一句：好好照顾自己。"]],
+  [/烦|焦虑|压力|累|难过|伤心|委屈|生气|郁闷|迷茫|孤独|害怕|紧张/, ["烦恼来了先别急着赶。看清楚它长什么样，它就小了一半。你最烦的，具体是哪一件？", "把「我必须」换成「我可以」，再看一遍心里那件事，还剩多少？", "心乱的时候，去忘忧湖边坐坐，钓上来的都是烦恼，放生了就轻了。"]],
+];
+function wsLocal(text) {
+  if (WS_CRISIS.test(text)) return WS_HELPLINE;
+  for (const [re, lines] of WS_TOPICS) if (re.test(text)) return pick(lines);
+  return pick(WS_OLD);
+}
+function wsSave() { try { sessionStorage.setItem("guanyinsi_wenshu", JSON.stringify(WS.log.slice(-20))); } catch (e) {} }
+function wsBubble(r, t, think) {
+  const d = el("div", "ws-msg " + (r === "u" ? "me" : "ws") + (think ? " think" : ""));
+  if (r !== "u") d.append(el("b", null, "文殊菩萨"));
+  d.append(el("span", null, t));
+  return d;
+}
+function wsOpenNow() { return LM.view === "wenshu" && !$("lifeModal").classList.contains("hidden"); }
+function openWenshu() {
+  renderWenshu();
+  AU.chime();
+  if (VW > 640) setTimeout(() => { const i = $("wsInput"); if (i) i.focus(); }, 60);
+}
+function renderWenshu() {
+  const prev = $("wsInput") ? $("wsInput").value : "";
+  const body = lmOpen("文殊菩萨", "大智文殊 · 骑青狮、执慧剑，专斩烦恼 · 想不通的事，尽管问", "wenshu");
+  const log = el("div", "ws-log");
+  log.append(wsBubble("a", WS_HELLO));
+  WS.log.forEach(m => log.append(wsBubble(m.r, m.t)));
+  if (WS.busy) log.append(wsBubble("a", "（青狮抬了抬眼皮）菩萨在想……", true));
+  body.append(log);
+  if (!WS.busy && WS.log.length < 2) {
+    const chips = el("div", "ws-chips");
+    WS_QUICK.forEach(q => chips.append(lmBtn(q, () => wsSend(q))));
+    body.append(chips);
+  }
+  const row = el("form", "ws-row");
+  const inp = document.createElement("input");
+  inp.id = "wsInput"; inp.maxLength = 200; inp.autocomplete = "off"; inp.value = prev;
+  inp.placeholder = WS.busy ? "菩萨在想，稍等……" : "向文殊菩萨请教……（回车发送）";
+  const go = lmBtn(WS.busy ? "思量中" : "请教", () => {}, true);
+  go.type = "submit"; go.disabled = WS.busy;
+  row.append(inp, go);
+  row.addEventListener("submit", e => { e.preventDefault(); wsSend(inp.value); });
+  body.append(row);
+  const foot = el("div", "ws-chips");
+  if (WS.log.length) foot.append(lmBtn("换个话题", () => { WS.log = []; wsSave(); renderWenshu(); }));
+  body.append(foot);
+  body.append(el("div", "wish-tip", "菩萨的话图个开怀，代替不了医生、律师和真正关心你的人。\n对话由免费的 AI 模型生成，别说密码、住址、电话这些隐私。"));
+  requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+}
+async function wsSend(text) {
+  text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!text || WS.busy) return;
+  if ($("wsInput")) $("wsInput").value = "";
+  WS.log.push({ r: "u", t: text });
+  WS.busy = true; wsSave(); renderWenshu();
+  let reply = "";
+  try {
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 35000);
+    const r = await fetch("/api/wenshu", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+      body: JSON.stringify({ n: player.name, rl: CULT.realm > 0 ? REALMS[CULT.realm].n : "", m: WS.log.slice(-10) }),
+    });
+    clearTimeout(tm);
+    const j = await r.json().catch(() => null);
+    if (j && j.ok && j.t) reply = j.t;
+    else if (j && j.err === "busy") reply = "（青狮打了个哈欠）问得急了些。喝口茶，过一会儿再问我。";
+  } catch (e) {}
+  if (!reply) reply = WS_CRISIS.test(text) ? WS_HELPLINE : "（香火太旺，云端一时没听清，菩萨先这么说）" + wsLocal(text);
+  else if (WS_CRISIS.test(text) && !/12356|110|120|热线/.test(reply)) reply += "\n\n" + WS_HELPLINE;
+  WS.busy = false;
+  WS.log.push({ r: "a", t: reply });
+  WS.log = WS.log.slice(-20); wsSave();
+  if (wsOpenNow()) {
+    renderWenshu();
+    if (VW > 640) { const i = $("wsInput"); if (i) i.focus(); }
+  } else showToast("文殊菩萨回了你的话 · 回文殊殿看看");
+}
+
 // ---------- 小地图 ----------
 const MM = { big: false, bg: null, sig: "", t: 0 };
 const MM_LABELS = [
-  [1300, 470, "观音大殿"], [690, 530, "敏华厂"], [700, 820, "财神庙"], [1900, 820, "文曲星殿"], [700, 1330, "求子殿"], [1900, 1330, "罗汉堂"],
+  [1300, 470, "观音大殿"], [690, 530, "敏华厂"], [1900, 515, "文殊殿"], [700, 820, "财神庙"], [1900, 820, "文曲星殿"], [700, 1330, "求子殿"], [1900, 1330, "罗汉堂"],
   [1780, 1210, "许愿池"], [950, 1150, "许愿树"], [1300, 1760, "山门"], [1640, 2040, "扭蛋机"], [1300, 2430, "红尘路口"], [1300, 2700, "菜市场"],
   [1300, 3180, "万国非遗市集"], [1300, 3500, "自在摆摊街"], [600, 3390, "貔貅当铺"], [480, 3600, "健身房"], [1500, 3930, "忘忧湖"],
 ];
