@@ -206,6 +206,16 @@ function onMessage(sock, c, msg) {
     c.user = null;
     return;
   }
+  // 点对点小消息（摆摊买卖）：只转给指定的那只猫，限长限频
+  if (msg.t === "dm" && typeof msg.to === "string" && msg.d && typeof msg.d === "object") {
+    const now = Date.now();
+    c.dmT = (c.dmT || []).filter(t => now - t < 10000);
+    if (c.dmT.length >= 30) return;
+    c.dmT.push(now);
+    if (JSON.stringify(msg.d).length > 512) return;
+    clients.forEach((o, s) => { if (o.peer === msg.to && s !== sock) send(s, { t: "dm", from: c.peer, d: msg.d }); });
+    return;
+  }
   if (msg.t === "pres" && msg.patch && typeof msg.patch === "object") {
     // 合并 presence（顶层字段覆盖，null 删除）
     for (const k of Object.keys(msg.patch).slice(0, 16)) {

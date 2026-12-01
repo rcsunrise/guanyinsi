@@ -102,6 +102,18 @@
     cursor: pointer; user-select: none; white-space: nowrap;
     transition: opacity .2s;
   }
+  #hint { z-index: 25; font-size: 16px; padding: 11px 28px; transition: opacity .2s, bottom .15s; }
+  #hint:active { transform: translateX(-50%) scale(.96); }
+  #socialBar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; gap: 6px; align-items: center;
+    flex-wrap: wrap; justify-content: center; max-width: min(640px, calc(100vw - 24px)); padding: 6px 8px; border-radius: 16px;
+    background: rgba(251,241,228,.92); border: 1px solid rgba(200,153,46,.5); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .soc-name { font-weight: 700; color: var(--teal-deep); padding: 0 6px; letter-spacing: 1px; font-size: 14px; }
+  .soc-btn { font-family: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(62,56,48,.2);
+    background: var(--paper-2); color: var(--ink); letter-spacing: 1px; cursor: pointer; }
+  .soc-btn.hot { background: var(--cinnabar); color: var(--paper); border-color: var(--cinnabar); }
+  #miniMap { position: fixed; right: 16px; top: 64px; z-index: 21; pointer-events: auto; cursor: zoom-in; border-radius: 10px;
+    border: 2px solid rgba(200,153,46,.7); box-shadow: 0 6px 18px rgba(0,0,0,.2); background: #D5E2C4; }
+  #miniMap.big { cursor: zoom-out; }
   #hint .key {
     display: inline-block; margin-right: 8px; padding: 1px 9px;
     border: 1px solid rgba(251,241,228,.7); border-radius: 6px;
@@ -136,6 +148,17 @@
   @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   .modal-title { font-size: 21px; letter-spacing: 6px; text-indent: 6px; }
   .modal-title .from { font-size: 13px; color: var(--ink-dim); letter-spacing: 3px; margin-top: 4px; }
+  .modal-title.from { font-size: 13px; color: var(--ink-dim); letter-spacing: 2px; text-indent: 0; margin-top: 4px; line-height: 1.6; }
+  /* 侧栏面板：不挡住自己的猫，镜头会往左让一让 */
+  .modal.side { justify-content: flex-end; background: transparent; backdrop-filter: none; pointer-events: none; padding: 12px 16px 12px 0; }
+  .modal.side .modal-box { pointer-events: auto; width: min(460px, 48vw) !important; max-height: calc(100vh - 24px); overflow-y: auto;
+    padding: 18px 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.28); }
+  .modal.side .life-body { max-height: none; }
+  .modal.side .gacha-stage { max-height: none; }
+  @media (max-width: 640px) {
+    .modal.side { align-items: flex-end; justify-content: center; padding: 0 8px 8px; }
+    .modal.side .modal-box { width: 100% !important; max-height: 56vh; }
+  }
 
   /* ===== 求签 ===== */
   #tubeWrap { height: 190px; display: flex; align-items: flex-end; justify-content: center;
@@ -336,6 +359,40 @@
   .gacha-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .gacha-btns .modal-btn { padding: 11px 26px; }
   .gacha-btns .modal-btn:disabled { opacity: .4; cursor: default; }
+  .life-body { max-height: 60vh; overflow-y: auto; margin-top: 10px; text-align: left; padding: 2px 4px; }
+  .life-body .wish-tip { white-space: pre-line; text-align: center; }
+  .life-line { font-size: 13.5px; line-height: 1.7; color: var(--ink); margin: 6px 2px; }
+  .life-line.strong { color: var(--cinnabar); font-weight: 700; text-align: center; font-size: 15px; }
+  .life-h { margin: 12px 2px 6px; font-weight: 700; letter-spacing: 2px; color: var(--teal-deep); font-size: 14px; }
+  .life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .life-card { border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.65); border: 2px solid var(--tc); display: flex; flex-direction: column; gap: 3px; }
+  .life-card.dim { opacity: .55; }
+  .life-card.big { max-width: 360px; margin: 8px auto; padding: 14px 16px; animation: gachaPop .5s both; }
+  .life-card.big b { font-size: 19px; }
+  .life-card.SSR { box-shadow: 0 0 14px rgba(200,153,46,.55); }
+  .life-card.UR { background: linear-gradient(135deg, #FFF1D6, #FFD9D0, #E6DCFF); box-shadow: 0 0 20px rgba(200,65,47,.55); }
+  .life-card .tier { align-self: flex-start; font-size: 11px; color: #fff; background: var(--tc); padding: 0 9px; border-radius: 999px; letter-spacing: 2px; }
+  .life-card b { font-size: 15px; letter-spacing: 1px; }
+  .life-card small { font-size: 11.5px; color: var(--ink-dim); line-height: 1.5; }
+  .life-card small.note { color: var(--tc); font-weight: 700; }
+  .life-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
+  .life-row.center { justify-content: center; margin: 10px 0; }
+  .life-btn { font-family: inherit; font-size: 13px; letter-spacing: 1px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(62,56,48,.25); background: var(--paper-2); color: var(--ink); cursor: pointer; }
+  .life-btn.main { background: var(--teal-deep); color: var(--paper); border-color: var(--teal-deep); }
+  .life-btn.big { font-size: 20px; padding: 14px 40px; letter-spacing: 4px; background: var(--cinnabar); border-color: var(--cinnabar); color: var(--paper); }
+  .life-list { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px dashed rgba(200,153,46,.35); font-size: 13.5px; }
+  .life-list > span { flex: 1; min-width: 120px; }
+  .life-input { font-family: inherit; font-size: 14px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(200,153,46,.5); background: rgba(255,255,255,.75); color: var(--ink); width: 150px; outline: none; }
+  .life-input.num { width: 72px; }
+  .life-mus { display: flex; align-items: center; gap: 10px; margin: 6px 2px; font-size: 14px; }
+  .life-mus span { width: 190px; }
+  .life-bar { flex: 1; height: 12px; border-radius: 999px; background: rgba(62,56,48,.12); overflow: hidden; }
+  .life-bar i { display: block; height: 100%; border-radius: 999px; }
+  .life-bar.tall { height: 28px; max-width: 360px; width: 100%; margin: 0 auto; }
+  .life-stage { display: flex; justify-content: center; align-items: center; min-height: 160px; }
+  .life-ring { position: relative; width: 132px; height: 132px; border-radius: 50%; border: 3px solid rgba(62,56,48,.25); }
+  .life-ring .win { position: absolute; left: 50%; bottom: -10px; width: 64px; height: 18px; margin-left: -32px; border-radius: 9px; background: rgba(91,155,144,.6); }
+  .life-ring .dot { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--cinnabar); }
   .bag-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; text-align: left; }
   .bag-item { border: 1px solid rgba(200,153,46,.45); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,.5);
     display: flex; flex-direction: column; gap: 4px; }
@@ -438,6 +495,8 @@
   <div class="hud-right">
     <button class="hud-btn" id="gachaBtn">扭蛋 L <span class="gold" id="gachaLeft"></span></button>
     <button class="hud-btn" id="bagBtn">背包 B</button>
+    <button class="hud-btn" id="packBtn">行囊 K</button>
+    <canvas id="miniMap" title="小地图 · 点一下或按 M 放大"></canvas>
     <button class="hud-btn" id="cultBtn">修炼 C</button>
     <button class="hud-btn" id="screenBtn">大屏</button>
     <button id="soundBtn">音 · 开</button>
@@ -456,7 +515,7 @@
 </div>
 
 <!-- 菩萨扭蛋机 -->
-<div id="gachaModal" class="modal hidden">
+<div id="gachaModal" class="modal side hidden">
   <div class="modal-box" style="width:min(560px,94vw)">
     <div class="modal-title">菩萨扭蛋机</div>
     <div class="modal-title from">抽的不是道具，是缘分 · 新猫送 15 次 · 每 3 小时补到 3 次</div>
@@ -465,6 +524,16 @@
     <div class="gacha-btns"><button class="modal-btn" id="gachaOne">扭一次</button><button class="modal-btn" id="gachaAll" style="background:var(--cinnabar)">全扭了</button></div>
     <div class="wish-tip">概率：离谱 1% · 传说 4% · 史诗 12% · 稀有 25% · 普通 58% · 15 抽保底传说 · 重复的道具化成功德</div>
     <button class="modal-btn" id="gachaClose" style="background:transparent;color:var(--ink-dim);margin-top:6px">回去逛</button>
+  </div>
+</div>
+
+<!-- 红尘人间：行囊 / 非遗摊 / 地摊 / 图鉴 / 健身房 共用 -->
+<div id="lifeModal" class="modal side hidden">
+  <div class="modal-box" style="width:min(620px,94vw)">
+    <div class="modal-title" id="lifeTitle"></div>
+    <div class="modal-title from" id="lifeSub"></div>
+    <div id="lifeBody" class="life-body"></div>
+    <button class="modal-btn" id="lifeClose" style="background:transparent;color:var(--ink-dim);margin-top:6px">回去逛</button>
   </div>
 </div>
 
@@ -507,6 +576,7 @@
 </div>
 
 <div id="hint" class="hidden"></div>
+<div id="socialBar" class="hidden"></div>
 <div id="bless"><span id="blessText"></span><span class="from" id="blessFrom">—— 菩萨曰</span></div>
 <div id="touchPad">
   <button class="tbtn" id="tUp">↑</button><button class="tbtn" id="tLeft">←</button>
@@ -835,7 +905,7 @@ window.addEventListener("resize", resize);
 resize();
 
 // ---------- 世界 ----------
-const WORLD = { w: 2600, h: 2860 };   // 2160 以南是山门外的红尘路口
+const WORLD = { w: 2600, h: 4300 };   // 2160 以南是山门外的红尘路口；再往南是非遗市集、摆摊街、健身房和忘忧湖
 const PLAYER_SPEED = 190;
 
 const buildings = [
@@ -1214,6 +1284,7 @@ function drawCat(g, o) {
   const bodyRY = cfg.ry;
   g.fillStyle = cat.c;
   g.beginPath(); g.ellipse(0, bodyY, bodyRX, bodyRY, 0, 0, TAU); g.fill(); ink();
+  if (o.mus) drawMuscle(g, o.mus, cat, bodyY, bodyRX, bodyRY, side, back);
 
   // 花纹（身体）—— 随身体胖瘦等比缩放
   const py = bodyRY / 10, pxk = bodyRX / 14;
@@ -2530,6 +2601,7 @@ function drawGround() {
   ctx.fillStyle = "rgba(150,160,140,.5)";
   stones.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); });
   drawRoadGround();
+  lifeGround();
   // 石板路
   ROADS.forEach(r => {
     const dx = r.x2 - r.x1, dy = r.y2 - r.y1;
@@ -2652,7 +2724,8 @@ function modalOpen() {
     || !$("screwGame").classList.contains("hidden")
     || !$("bagModal").classList.contains("hidden")
     || !$("cultModal").classList.contains("hidden")
-    || !$("gachaModal").classList.contains("hidden");
+    || !$("gachaModal").classList.contains("hidden")
+    || !$("lifeModal").classList.contains("hidden");
 }
 
 // ---------- 姿势 / 物件交互 ----------
@@ -2820,7 +2893,7 @@ let nearTarget = null;
 function findNear() {
   nearTarget = null;
   let best = Infinity;
-  curObjs().forEach(b => {
+  curObjs().concat(lifeDyn()).forEach(b => {
     if (!b.act) return;
     const by = b.y;
     const d = dist(player.x, player.y, b.x, by);
@@ -2866,8 +2939,10 @@ function findNear() {
       : nearTarget.act === "gacha" ? (LT.left > 0 ? "扭一扭 · 还有 " + LT.left + " 次" : "看看下次补货时间")
       : nearTarget.act === "warden" ? (CR.slot ? "听大爷唠两句" : "10 功德换一件过马路法宝")
       : nearTarget.act === "lamp" ? (loadLamps() >= 9 ? "九盏灯都已点亮" : "供奉招财灯 · 50 功德")
+      : LIFE_HINTS[nearTarget.act] ? LIFE_HINTS[nearTarget.act](nearTarget)
       : "驻足片刻";
-    hint.innerHTML = '<span class="key">E</span>' + nearTarget.title + " · " + label;
+    hint.innerHTML = '<span class="key">E</span>';
+    hint.append(nearTarget.title + " · " + label);   // 地摊名是别人起的，只当文字
     hint.classList.remove("hidden");
   } else {
     hint.classList.add("hidden");
@@ -2878,7 +2953,7 @@ $("hint").addEventListener("click", () => { if (hintRide) togglePassenger(); els
 // Esc 关掉背包 / 修炼面板
 window.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  ["bagModal", "cultModal", "gachaModal"].forEach(id => $(id).classList.add("hidden"));
+  ["bagModal", "cultModal", "gachaModal", "lifeModal"].forEach(id => $(id).classList.add("hidden"));
 });
 
 function interact(b) {
@@ -2930,6 +3005,9 @@ function interact(b) {
     return;
   } else if (b.act === "warden") {
     wardenInteract();
+    return;
+  } else if (LIFE_ACTS[b.act]) {
+    LIFE_ACTS[b.act](b);
     return;
   } else if (b.act === "stay") {
     merit += 1;
@@ -3886,7 +3964,13 @@ function collide(nx, ny, scene) {
     } else if (b.type === "dog") {
       const d = dist(nx, ny, b.x, b.y);
       if (d < 68) { const a = Math.atan2(ny - b.y, nx - b.x); nx = b.x + Math.cos(a) * 68; ny = b.y + Math.sin(a) * 68; }
-    } else if (b.type === "pond") {
+    } else if (b.box) {
+      const [x0, y0, x1, y1] = b.box;
+      if (nx > x0 && nx < x1 && ny > y0 && ny < y1) {
+        const m = Math.min(nx - x0, x1 - nx, ny - y0, y1 - ny);
+        if (m === y1 - ny) ny = y1; else if (m === ny - y0) ny = y0; else if (m === nx - x0) nx = x0; else nx = x1;
+      }
+    } else if (b.type === "pond" || b.type === "lake") {
       const ex = (nx - b.x) / (b.rx + 20), ey = (ny - b.y) / (b.ry + 18);
       if (ex * ex + ey * ey < 1) {
         const a = Math.atan2(ey, ex);
@@ -3909,6 +3993,7 @@ function loop(now) {
     updateRemotes(dt);
     updateParticles(dt);
     crossTick(dt);
+    lifeTick(dt);
     drawScreen();
   } else {
     update(dt);
@@ -3917,10 +4002,23 @@ function loop(now) {
     crossTick(dt);
     rideCardTick(dt);
     gachaTick(dt);
+    lifeTick(dt);
     netTick(dt);
     draw();
   }
   requestAnimationFrame(loop);
+}
+
+function sidePanelShift() {
+  for (const id of ["gachaModal", "lifeModal"]) {
+    const m = $(id);
+    if (m.classList.contains("hidden")) continue;
+    const box = m.querySelector(".modal-box");
+    if (!box) continue;
+    if (VW <= 640) return { x: 0, y: Math.min(box.offsetHeight + 8, VH * 0.6) / 2 };
+    return { x: (box.offsetWidth + 16) / 2, y: 0 };
+  }
+  return { x: 0, y: 0 };
 }
 
 function update(dt) {
@@ -3938,7 +4036,7 @@ function update(dt) {
       dx /= len; dy /= len;
       const rd = player.ride ? RIDES[player.ride] : null;
       let sp = (rd ? rd.speed : PLAYER_SPEED * (1 + 0.04 * CULT.realm)) * (player.bowTimer > 0 ? 0.3 : 1);
-      sp *= gachaSpeed(rd);
+      sp *= gachaSpeed(rd) * lifeSpeed(rd);
       if (grannyHeld()) sp = Math.min(sp, grannySpeed() + 16);   // 牵着奶奶，只能跟她一样慢
       const sc = curScene();
       let nx = player.x + dx * sp * dt, ny = player.y + dy * sp * dt;
@@ -3981,10 +4079,11 @@ function update(dt) {
   if (woodfishHit > 0) woodfishHit = Math.max(0, woodfishHit - dt * 2.2);
   // 相机
   const sc2 = curScene();
-  const tx = sc2.w <= VW ? sc2.w / 2 : clamp(player.x, VW / 2, sc2.w - VW / 2);
+  const sh = sidePanelShift();   // 侧栏开着：镜头让一让，猫露在没被挡住的那边
+  const tx = sc2.w <= VW ? sc2.w / 2 : clamp(player.x + sh.x, VW / 2, sc2.w - VW / 2);
   // 内景镜头略微上抬，让神像始终留在画面里；往外走时镜头再跟着往下
   const ty = sc2.h <= VH ? sc2.h / 2
-    : clamp(player.y - (sceneId === "caishen" ? 180 : 0), VH / 2, sc2.h - VH / 2);
+    : clamp(player.y - (sceneId === "caishen" ? 180 : 0) + sh.y, VH / 2, sc2.h - VH / 2);
   cam.x += (tx - cam.x) * Math.min(1, dt * 4);
   cam.y += (ty - cam.y) * Math.min(1, dt * 4);
 }
@@ -4021,6 +4120,7 @@ function draw() {
     } });
   });
   crossDrawables(list);
+  lifeDrawables(list);
   // 其他在线玩家（同一场景）；搭车的人由司机那辆车一起画
   remotes.forEach(r => {
     if (!r.hasPos || r.scene !== sceneId) return;
@@ -4045,6 +4145,7 @@ function draw() {
   // 名牌 + 聊天气泡（在线时才显示名牌）
   drawTagsAndBubbles();
   drawCrossTop();
+  lifeTop();
   ctx.restore();
   drawParticles();
   if (sceneId === "overworld") drawWeather();
@@ -4230,6 +4331,7 @@ function cultRate() {
   if (INV.eq === "gourd") r += 1;
   if (INV.eq === "holyscrew") r *= 1.3;
   if (INV.eq === "putuan") r *= 1.5;
+  r *= lifeCultMul();                                   // 禅茶 / 瑜伽垫
   if (sceneId === "overworld" && WX.rain > 0.3) r *= (INV.eq === "umbrella" ? 1.4 : 1.2);   // 雨中悟道
   if (sceneId === "overworld" && WX.snow > 0.3) r *= 1.3;                                   // 雪夜清修
   return r;
@@ -4332,12 +4434,7 @@ function drawActor(g, a, pax) {
     drawRide(g, a, pax || []);
     return;
   }
-  drawAura(g, a, S);
-  drawCat(g, {
-    x: a.x, y: a.y, scale: S, t: animT + (a.phase || 0), walk: a.walkT, facing: a.facing,
-    cat: a.cat, acc: a.acc, bow: a.bow || 0, still: !a.moving, pose: a.pose,
-  });
-  drawHeld(g, a, S);
+  drawActorLife(g, a, S);   // 肌肉 / 装扮 / 猫 / 手上道具
 }
 
 // 滑雪板：猫站在板上，手里两根雪杖
@@ -4701,7 +4798,7 @@ function makeWsRoom(url) {
   let ws = null, me = null, conn = false, dead = false, retry = 800;
   const others = new Map();          // peer -> presence
   let myPres = {};
-  const peerFns = [], connFns = [], msgFns = [], welcomeFns = [];
+  const peerFns = [], connFns = [], msgFns = [], welcomeFns = [], dmFns = [];
   let snap = Object.freeze([]);
   const rebuild = (joined, left, updated) => {
     const list = [];
@@ -4730,6 +4827,8 @@ function makeWsRoom(url) {
         });
         rebuild([...others.keys()].concat(me), [], []);
         welcomeFns.forEach(fn => { try { fn(); } catch (e) {} });
+      } else if (m.t === "dm") {
+        dmFns.forEach(fn => { try { fn(m.from, m.d); } catch (e) {} });
       } else if (m.t === "auth") {
         msgFns.forEach(fn => { try { fn(m); } catch (e) {} });
       } else if (m.t === "pres") {
@@ -4766,6 +4865,7 @@ function makeWsRoom(url) {
     send(obj) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); return true; } return false; },
     close() { dead = true; try { ws && ws.close(); } catch (e) {} },
     onAuth(fn) { msgFns.push(fn); },
+    onDm(fn) { dmFns.push(fn); },
     onWelcome(fn) { welcomeFns.push(fn); if (conn) setTimeout(fn, 0); },
     onConnection(fn) { connFns.push(fn); setTimeout(() => fn(conn), 0); return () => {}; },
   };
@@ -4796,7 +4896,7 @@ function collectSave() {
   return {
     merit, coins, xp: Math.floor(CULT.xp), realm: CULT.realm,
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
-    grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT,
+    grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT, life: lifeSave(),
   };
 }
 function applySave(d) {
@@ -4818,6 +4918,7 @@ function applySave(d) {
   savePullCards();
   LT = parseLT(d.lotto) || newLT();      // 老账号没有抽奖记录：当新猫送 15 次
   saveLT();
+  lifeApplySave(d.life);
   GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
   updateHud();
   grantGift();          // 这个账号还没领过新人奖励就补发
@@ -5027,6 +5128,7 @@ function applyPeer(pe) {
     const q = pos.q;
     r.q = q && typeof q === "object" && typeof q.to === "string" && (q.k === "inv" || q.k === "pull") && isFinite(q.at)
       ? { to: q.to, k: q.k, at: +q.at } : null;
+    lifePeer(r, pos.z);      // 装扮 / 肌肉 / 钓鱼 / 地摊
     if (!r.announced && !pe.isMe) { r.announced = true; sysMsg(displayName(r.nick, r.uid) + " 进了寺院"); }
   }
   // 聊天：presence 里的最新一句
@@ -5082,7 +5184,7 @@ function netTick(dt) {
     c: player.cat.id, a: player.acc.id, r: player.ride, o: player.pose,
     f: player.facing, h: player.hFace, m: player.moving ? 1 : 0,
     w: player.with || null, i: INV.eq || null, l: CULT.realm,
-    g: grannyNet(), q: RC.sent,
+    g: grannyNet(), q: RC.sent, z: lifeNet(),
   };
   const sig = JSON.stringify(p) + player.name;
   if (sig === NET.lastSent) return;
@@ -5096,8 +5198,8 @@ function drawTagsAndBubbles() {
   const online = remotes.size > 0 || screenMode;
   ctx.save();
   const now = Date.now();
-  const one = (x, y, ride, name, say, mine) => {
-    const top = y - (ride === "plane" ? 150 : ride ? 100 : 62);
+  const one = (x, y, ride, name, say, mine, sz) => {
+    const top = y - (ride === "plane" ? 150 : ride ? 100 : 62 * (sz || 1));
     if (online && name) {
       const fs = 12 * tagK;
       ctx.font = "700 " + fs + "px Kaiti, STKaiti, serif";
@@ -5133,7 +5235,7 @@ function drawTagsAndBubbles() {
   // 搭车的人：名牌挪到后座位置
   const anchor = a => {
     const d = driverOf(a);
-    if (!d) return { x: a.x, y: a.y, ride: a.ride };
+    if (!d) return { x: a.x, y: a.y, ride: a.ride, sz: a.ride ? 1 : actorSize(a) };
     const s2 = SEAT2[d.ride] || { x: -30 };
     return { x: d.x + s2.x * 1.25 * (d.hFace === "left" ? -1 : 1), y: d.y + 18, ride: d.ride };
   };
@@ -5141,12 +5243,12 @@ function drawTagsAndBubbles() {
   remotes.forEach(r => {
     if (!r.hasPos || r.scene !== sceneId) return;
     const an = anchor(r);
-    one(an.x, an.y, an.ride, tagName(displayName(r.nick, r.uid), r.realm || 0), r.say, false);
+    one(an.x, an.y, an.ride, tagName(displayName(r.nick, r.uid), r.realm || 0), r.say, false, an.sz);
   });
   if (started) {
     const s = mySay ? { t: mySay.t, at: mySay.at } : null;
     const an = anchor(player);
-    one(an.x, an.y, an.ride, online ? tagName(displayName(player.name, NET.myId), CULT.realm) : "", s, true);
+    one(an.x, an.y, an.ride, online ? tagName(displayName(player.name, NET.myId), CULT.realm) : "", s, true, an.sz);
   }
   ctx.restore();
 }
@@ -5304,7 +5406,7 @@ const ROAD_OBJS = [
   { id: "market", x: RD.cw, y: 2790, w: 560, type: "market", title: "红尘菜市场" },
 ];
 buildings.push(GR, ...ROAD_OBJS);
-if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); draw(); }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; } };
+if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); lifeTick(dt); netTick(dt); draw(); }, get LIFE() { return { FS, GD, ST, MS, LK, GYM, LF, BUFF, LM, SPOTS, fishPress, gymPress, lifeDm, stallBuy, stallOpen, stallList, gymEnd, openCatch, rollFish }; }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; } };
 
 function crossSay(text, sec) { GR.say = { t: text, at: Date.now() }; GR.sayT = sec || 3.2; }
 function crossFloat(x, y, text, col, size) {
@@ -5385,7 +5487,7 @@ function trafficTick(dt) {
 }
 // 这个位置有没有车撞上来
 function carAt(x, y) {
-  if (CR.freeze > 0 || INV.eq === "deed") return null;     // 路主撞不到
+  if (CR.freeze > 0 || INV.eq === "deed" || musImmune()) return null;     // 路主撞不到
   for (const L of LANES) {
     if (y < L.base - 46 || y > L.base + 10) continue;
     for (const c of L.cars) if (c.v > 25 && Math.abs(c.x - x) < c.len / 2 + 10) return c;
@@ -6586,6 +6688,1858 @@ function drawGachaMachine(g, b) {
     g.restore();
   }
 }
+
+// ======================================================================
+// 红尘人间：万国非遗市集 · 自在摆摊街 · 忘忧湖钓鱼 · 哼哈金刚健身房
+// 出了山门、过了红尘路口、穿过菜市场一路往南。
+// ======================================================================
+const LAKE = { id: "lake", x: 1500, y: 3930, rx: 560, ry: 205, type: "lake", title: "忘忧湖" };
+const SLOTS = ["head", "face", "back", "foot", "fx"];
+const SLOT_NAME = { head: "头上", face: "脸上", back: "背上", foot: "脚下", fx: "特效" };
+const SLOT_COL = { head: "#C8412F", face: "#7A4E8C", back: "#B4832A", foot: "#3E6E62", fx: "#C8992E" };
+
+// ---------- 鱼：钓上来的都是烦恼 ----------
+const FISH = [
+  { id: "moyu", n: "摸鱼", t: "N", c: "#8FA6B8", cm: [12, 30], v: 3, d: "上班时间被钓上来的，眼神很虚。" },
+  { id: "xianyu", n: "咸鱼", t: "N", c: "#D9C9A3", cm: [20, 45], v: 3, d: "已经放弃挣扎，也不打算翻身。" },
+  { id: "luosi", n: "螺丝鲫", t: "N", c: "#9AA0A6", cm: [10, 25], v: 4, d: "鳞片是螺纹的，听说是从敏华厂下水道游过来的。" },
+  { id: "yidu", n: "已读不回鲫", t: "N", c: "#B8C4CC", cm: [10, 28], v: 3, d: "看见你的饵了，就是不回。今天破例咬了一口。" },
+  { id: "bag", n: "塑料袋", t: "N", junk: 1, c: "#E8E4DA", cm: [30, 30], v: 5, d: "不是鱼。湖也需要被扶一把——捡起来扔掉，功德照算。" },
+  { id: "slipper", n: "一只拖鞋", t: "N", junk: 1, c: "#5B9B90", cm: [26, 26], v: 2, d: "左脚的。右脚在别的猫鱼篓里。" },
+  { id: "dagong", n: "打工鲨", t: "R", c: "#6A7FA0", cm: [60, 140], v: 15, d: "背鳍上挂着工牌，游得很累，但不敢停。" },
+  { id: "kpi", n: "KPI 鳗", t: "R", c: "#5B7A6C", cm: [80, 200], v: 15, d: "越拉越长，永远差一点点。" },
+  { id: "hetun", n: "社恐河豚", t: "R", c: "#E7C46A", cm: [15, 30], v: 12, d: "被你看了一眼，当场鼓成了球。" },
+  { id: "aoye", n: "熬夜鲈", t: "R", c: "#7A6E8C", cm: [25, 50], v: 12, d: "黑眼圈比鳞片还深，凌晨三点最精神。" },
+  { id: "zhoubao", n: "周报鲳", t: "R", c: "#C9D3DC", cm: [20, 40], v: 12, d: "身上写满了「本周无进展」。" },
+  { id: "neijuan", n: "内卷鲤", t: "SR", c: "#C8412F", cm: [30, 60], v: 45, d: "一直追着自己的尾巴转圈，转得比谁都快。" },
+  { id: "fangdai", n: "房贷龟", t: "SR", c: "#5B8C3E", cm: [30, 80], v: 45, d: "背着三十年的壳，慢慢爬，不敢停。" },
+  { id: "tangping", n: "躺平鲶", t: "SR", c: "#8C7A5B", cm: [40, 90], v: 45, d: "肚皮朝天浮着，但活得好好的。" },
+  { id: "nianzhong", n: "年终奖鱼", t: "SR", c: "#D9A93B", cm: [1, 5], v: 60, d: "传说中存在过。摸起来像空气。" },
+  { id: "jinli", n: "转发锦鲤", t: "SSR", c: "#E8603C", cm: [40, 80], v: 160, d: "转发这条锦鲤，好运自动续费。" },
+  { id: "jinyu", n: "莲池小金鱼", t: "SSR", c: "#F0B43C", cm: [8, 16], v: 180, d: "在菩萨莲池里偷听了三百年经，会背大悲咒前两句。" },
+  { id: "kun", n: "赛博鲲", t: "SSR", c: "#3E6E62", cm: [300, 900], v: 200, d: "北冥有鱼，其名为鲲。这条自带 Wi-Fi，信号满格。" },
+  { id: "boss", n: "老板鱼", t: "UR", c: "#2B2622", cm: [170, 180], v: 600, d: "西装革履，张口第一句：周报写完了吗？放生是最温柔的报复。" },
+  { id: "self", n: "湖里的另一个你", t: "UR", c: "#F7F1E3", cm: [20, 40], v: 666, d: "它也在钓你。你们对视了三秒，都笑了。" },
+];
+const FISH_BY = {};
+FISH.forEach((f, i) => { f.i = i; FISH_BY[f.id] = f; });
+
+// ---------- 装扮：头上 / 脸上 / 背上 / 脚下 / 特效 ----------
+const LOOKS = [
+  { id: "h_paper", s: "head", gl: "花", n: "窗花头饰", p: 80, d: "剪纸婆婆一剪刀剪出来的，红红火火别在耳朵边。" },
+  { id: "x_butterfly", s: "fx", gl: "蝶", n: "剪纸蝴蝶", p: 280, d: "三只红纸蝴蝶绕着你飞，一直飞。" },
+  { id: "x_shadow", s: "fx", gl: "影", n: "皮影分身", p: 380, d: "身后跟着一个皮影的你。你走它也走，你停了它还在演。" },
+  { id: "f_opera", s: "face", gl: "脸", n: "京剧脸谱", p: 150, d: "红脸主忠勇。画上以后，连木鱼都敲得理直气壮。" },
+  { id: "x_steam", s: "fx", gl: "烟", n: "头顶茶烟", p: 120, d: "头上一直冒着一缕茶香，看起来像在思考人生。" },
+  { id: "b_crane", s: "back", gl: "鹤", n: "和纸纸鹤", p: 160, d: "一只和纸折的纸鹤蹲在肩上，偶尔扑扇一下翅膀。" },
+  { id: "b_baguette", s: "back", gl: "棍", n: "法棍佩剑", p: 120, d: "背一根法棍走江湖。饿了能啃，啃完还能长出来（不能）。" },
+  { id: "h_pizza", s: "head", gl: "饼", n: "披萨帽", p: 140, d: "那不勒斯师傅亲手甩出来的饼，顶在头上刚刚好。" },
+  { id: "t_carpet", s: "foot", gl: "毯", n: "波斯飞毯", p: 520, d: "不会飞，但能让你离地三厘米。走路快 15%。" },
+  { id: "h_marigold", s: "head", gl: "菊", n: "万寿菊花环", p: 130, d: "橘黄色的花环，据说能给想念的人指路。" },
+  { id: "f_skull", s: "face", gl: "骷", n: "糖骷髅彩绘", p: 200, d: "脸上画满花和糖霜，笑着记住每一个人。" },
+  { id: "f_rose", s: "face", gl: "玫", n: "叼一朵玫瑰", p: 110, d: "弗拉明戈的气势，全在嘴边这朵花上。" },
+  { id: "b_fiddle", s: "back", gl: "琴", n: "马头琴", p: 220, d: "背着一把马头琴，琴头那匹小马会跟着你点头。" },
+  { id: "t_yoga", s: "foot", gl: "垫", n: "瑜伽垫", p: 180, d: "走到哪铺到哪。打坐修为 ×1.3。" },
+  { id: "x_wifi", s: "fx", gl: "网", n: "头顶 Wi-Fi", p: 233, d: "头上三格信号，满格。连不上，但很安心。" },
+  { id: "h_bulb", s: "head", gl: "灯", n: "灵光一闪灯泡", p: 99, d: "头顶常驻一个灯泡，代表你刚想到一个好主意（并没有）。" },
+  { id: "b_speaker", s: "back", gl: "音", n: "自带 BGM 音箱", p: 166, d: "背着一个小音箱，走到哪都飘着音符。" },
+];
+const LOOK_BY = {};
+LOOKS.forEach(l => { LOOK_BY[l.id] = l; });
+const FOODS = [
+  { id: "tea", gl: "茶", n: "一盏禅茶", p: 15, d: "喝完 60 秒内，打坐修为 ×2。", buff: "tea", sec: 60, say: "一盏禅茶下肚，心静了 · 60 秒内打坐修为 ×2" },
+  { id: "pizza", gl: "披", n: "玛格丽特披萨", p: 20, d: "吃完 40 秒内，走路快 35%。", buff: "pizza", sec: 40, say: "Mamma mia！40 秒内走路快 35%" },
+  { id: "coffee", gl: "啡", n: "土耳其咖啡", p: 10, d: "喝完把杯子倒扣，看咖啡渣给你算一卦。功德 +3。", m: 3, fortune: true },
+  { id: "kimchi", gl: "辣", n: "一罐越冬泡菜", p: 15, d: "辣！吃完 30 秒内嘴里喷火。功德 +5。", buff: "fire", sec: 30, m: 5, say: "辣辣辣！30 秒内嘴里喷火 · 功德 +5" },
+  { id: "puer", gl: "普", n: "普洱茶饼", p: 30, d: "掰一块泡上，三分钟内打坐修为 ×2。", buff: "tea", sec: 180, say: "掰一块普洱泡上 · 3 分钟内打坐修为 ×2" },
+  { id: "bread", gl: "面", n: "一根法棍", p: 8, d: "咔嚓！边走边啃，20 秒内走路快 35%。", buff: "pizza", sec: 20, say: "咔嚓！嚼着法棍，20 秒内走路快 35%" },
+  { id: "lokum", gl: "糖", n: "土耳其软糖", p: 8, d: "玫瑰味，甜到心里。功德 +2。", m: 2, say: "玫瑰味的，甜到心里 · 功德 +2" },
+  { id: "sugarskull", gl: "甜", n: "糖骷髅", p: 10, d: "笑眯眯的糖做的小骷髅。吃完功德 +3。", m: 3, say: "甜甜的。你想起了一个很久没见的人 · 功德 +3" },
+  { id: "milktea", gl: "奶", n: "蒙古咸奶茶", p: 10, d: "咸的！暖到尾巴尖。40 秒打坐修为 ×2，功德 +1。", buff: "tea", sec: 40, m: 1, say: "咸的！一口暖到尾巴尖 · 40 秒打坐修为 ×2" },
+  { id: "chai", gl: "香", n: "香料奶茶", p: 10, d: "姜、肉桂、豆蔻。45 秒打坐修为 ×2。", buff: "tea", sec: 45, say: "香料奶茶下肚，冥想更深了 · 45 秒打坐修为 ×2" },
+  { id: "tteok", gl: "糕", n: "年糕", p: 8, d: "黏糊糊，越嚼越香。功德 +2。", m: 2, say: "黏糊糊，越嚼越香 · 功德 +2" },
+  { id: "chickenrice", gl: "鸡", n: "海南鸡饭", p: 12, d: "小贩中心的招牌。30 秒走路快 35%，功德 +2。", buff: "pizza", sec: 30, m: 2, say: "小贩中心的味道！30 秒走路快 · 功德 +2" },
+  { id: "kaya", gl: "吐", n: "咖椰吐司", p: 6, d: "咖椰酱配半熟蛋。功德 +1。", m: 1, say: "咖椰吐司配半熟蛋，早餐就该这样 · 功德 +1" },
+  { id: "mystery", gl: "？", n: "没有标签的罐头", p: 5, d: "打开之前，谁也不知道里面是什么。", mystery: true },
+];
+// 特产：不能吃，拿出来显摆；别的猫也看得到
+const CRAFTS = [
+  { id: "cut_window", gl: "窗", n: "窗花「猫拜观音」", p: 12, d: "一只猫在给观音磕头，剪得惟妙惟肖。", show: "举起窗花：一只猫在给观音磕头" },
+  { id: "shadow_cat", gl: "偶", n: "皮影小猫", p: 25, d: "对着光一照，地上就演起戏来。", show: "皮影小猫开演：《猫猫扶奶奶》" },
+  { id: "opera_ticket", gl: "票", n: "戏票《大闹天宫》", p: 18, d: "前排的票。拿出来就忍不住想唱两句。", show: "咿——呀——（清了清嗓子）" },
+  { id: "washi_fan", gl: "扇", n: "和纸团扇", p: 20, d: "扇一扇，风里有纸的味道。", show: "扇一扇，风里有纸的味道" },
+  { id: "coaster", gl: "杯", n: "迷你波斯杯垫", p: 15, d: "跟飞毯同一个奶奶织的，只是小了一点点。", show: "铺在地上踩了踩，很满意" },
+  { id: "castanets", gl: "板", n: "弗拉明戈响板", p: 22, d: "咔哒咔哒，不会跳也能有气势。", show: "咔哒咔哒——Olé！" },
+];
+const CRAFT_BY = {};
+CRAFTS.forEach(c => { CRAFT_BY[c.id] = c; });
+const PERMIT = { id: "permit", gl: "布", n: "地摊布", p: 30, d: "一块蓝格子布，铺开就能摆摊。永久有效，自己留着。" };
+
+// 所有能放进行囊、能摆摊卖的东西
+const GOOD = {};
+FISH.forEach(f => { GOOD["y_" + f.id] = { id: "y_" + f.id, kind: "fish", n: f.n, v: f.v, c: GACHA_TIERS[f.t].c, f }; });
+LOOKS.forEach(l => { GOOD[l.id] = { id: l.id, kind: "look", n: l.n, v: l.p, c: SLOT_COL[l.s], gl: l.gl, d: l.d, s: l.s }; });
+FOODS.forEach(f => { GOOD[f.id] = { id: f.id, kind: "food", n: f.n, v: f.p, c: "#B4832A", gl: f.gl, d: f.d }; });
+GOOD.permit = { id: "permit", kind: "permit", n: PERMIT.n, v: PERMIT.p, c: "#3E6E62", gl: PERMIT.gl, d: PERMIT.d };
+CRAFTS.forEach(c => { GOOD[c.id] = { id: c.id, kind: "craft", n: c.n, v: c.p, c: "#5B7A6C", gl: c.gl, d: c.d }; });
+
+// ---------- 万国非遗市集：每个摊主都是一只猫 ----------
+const BAZAAR = [
+  { k: "剪纸", from: "中国", who: "剪纸婆婆", cat: "lihua", aw: ["#C8412F", "#FBF1E4"], goods: ["h_paper", "x_butterfly"],
+    line: "一张红纸，一把剪刀，什么都剪得出来。要不要剪个你？", info: "中国剪纸 · 2009 年列入联合国教科文组织人类非物质文化遗产代表作名录" },
+  { k: "皮影戏", from: "中国", who: "皮影师傅", cat: "black", aw: ["#B4832A", "#3A342C"], goods: ["x_shadow"],
+    line: "灯一亮，影子就活了。买个分身吧，它比你还会演。", info: "中国皮影戏 · 2011 年列入人类非物质文化遗产代表作名录" },
+  { k: "京剧", from: "中国", who: "京剧班主", cat: "calico", aw: ["#C8412F", "#D9A93B"], goods: ["f_opera"],
+    line: "红脸忠勇，白脸奸诈。你今天想当哪个？", info: "京剧 · 2010 年列入人类非物质文化遗产代表作名录" },
+  { k: "制茶", from: "中国", who: "茶婆婆", cat: "orange", aw: ["#5B7A6C", "#E8E0C8"], goods: ["tea", "x_steam"],
+    line: "坐下喝口茶，烦恼先放一边。", info: "中国传统制茶技艺及其相关习俗 · 2022 年列入人类非物质文化遗产代表作名录" },
+  { k: "和纸", from: "日本", who: "和纸匠", cat: "ragdoll", aw: ["#F3EEE4", "#6A7FA0"], goods: ["b_crane"],
+    line: "一张纸要抄上百遍。折只鹤给你，保平安。", info: "和纸：日本手工造纸技艺 · 2014 年列入人类非物质文化遗产代表作名录" },
+  { k: "法棍", from: "法国", who: "法棍师傅", cat: "orange", aw: ["#3E5A8C", "#FBF1E4"], goods: ["b_baguette"],
+    line: "Bonjour！法棍要背着才帅，啃着才香。", info: "法棍面包的手艺与文化 · 2022 年列入人类非物质文化遗产代表作名录" },
+  { k: "披萨", from: "意大利", who: "披萨师傅", cat: "calico", aw: ["#5B8C3E", "#C8412F"], goods: ["pizza", "h_pizza"],
+    line: "Mamma mia！饼要甩，帽子也要甩。", info: "那不勒斯披萨师的艺术 · 2017 年列入人类非物质文化遗产代表作名录" },
+  { k: "咖啡", from: "土耳其", who: "咖啡大叔", cat: "black", aw: ["#8C3B2E", "#E8C877"], goods: ["coffee"],
+    line: "喝完别急着走，杯底有你的运气。", info: "土耳其咖啡文化与传统 · 2013 年列入人类非物质文化遗产代表作名录" },
+  { k: "织毯", from: "伊朗", who: "织毯奶奶", cat: "lihua", aw: ["#8C2E3E", "#D9A93B"], goods: ["t_carpet"],
+    line: "一根线一根线织了三年。飞？它只是不想沾地。", info: "法尔斯地毯编织传统技艺 · 2010 年列入人类非物质文化遗产代表作名录" },
+  { k: "亡灵节", from: "墨西哥", who: "花环阿姨", cat: "calico", aw: ["#E7883C", "#7A4E8C"], goods: ["h_marigold", "f_skull"],
+    line: "记得一个人，他就一直都在。", info: "墨西哥亡灵节（献给亡者的土著节日）· 2008 年列入人类非物质文化遗产代表作名录" },
+  { k: "弗拉明戈", from: "西班牙", who: "舞娘猫", cat: "black", aw: ["#C8412F", "#2B2622"], goods: ["f_rose"],
+    line: "Olé！先叼朵花，舞步自然就会了。", info: "弗拉明戈 · 2010 年列入人类非物质文化遗产代表作名录" },
+  { k: "马头琴", from: "蒙古", who: "琴师", cat: "lihua", aw: ["#3E6EA0", "#FBF1E4"], goods: ["b_fiddle"],
+    line: "琴声一响，草原就来了。", info: "蒙古马头琴传统音乐 · 2008 年列入人类非物质文化遗产代表作名录" },
+  { k: "瑜伽", from: "印度", who: "瑜伽大师", cat: "sphynx", aw: ["#E7883C", "#F3E0B0"], goods: ["t_yoga"],
+    line: "吸气——呼气——你看，你已经比刚才柔软了。", info: "瑜伽 · 2016 年列入人类非物质文化遗产代表作名录" },
+  { k: "泡菜", from: "韩国", who: "泡菜大婶", cat: "ragdoll", aw: ["#C8412F", "#5B8C3E"], goods: ["kimchi"],
+    line: "冬天来之前，全村一起腌。尝一口？", info: "越冬泡菜：腌制与分享泡菜 · 2013 年列入人类非物质文化遗产代表作名录" },
+  { k: "小贩", from: "新加坡", who: "小贩中心阿姨", cat: "orange", aw: ["#3E6E62", "#E8C877"], goods: ["permit"],
+    line: "想摆摊啊？买块地摊布，铺开就能开张。卖什么都行，就是不能卖菩萨。", info: "新加坡小贩文化 · 2020 年列入人类非物质文化遗产代表作名录" },
+  { k: "来历不明", from: "山门外的外面", who: "可疑的猫", cat: "black", aw: ["#7A4E8C", "#2B2622"], goods: ["x_wifi", "h_bulb", "b_speaker"],
+    line: "嘘——别问从哪来的。问就是非遗：非常遗憾。", info: "这个摊不在任何名录里。老板坚持说「非遗」是「非常遗憾」的意思。" },
+];
+// 每个摊的特色货（装扮 + 吃的 + 特产）
+const BZ_GOODS = {
+  "剪纸": ["cut_window", "h_paper", "x_butterfly"], "皮影戏": ["shadow_cat", "x_shadow"], "京剧": ["opera_ticket", "f_opera"],
+  "制茶": ["tea", "puer", "x_steam"], "和纸": ["washi_fan", "b_crane"], "法棍": ["bread", "b_baguette"], "披萨": ["pizza", "h_pizza"],
+  "咖啡": ["coffee", "lokum"], "织毯": ["coaster", "t_carpet"], "亡灵节": ["sugarskull", "h_marigold", "f_skull"],
+  "弗拉明戈": ["castanets", "f_rose"], "马头琴": ["milktea", "b_fiddle"], "瑜伽": ["chai", "t_yoga"], "泡菜": ["kimchi", "tteok"],
+  "小贩": ["chickenrice", "kaya", "permit"], "来历不明": ["mystery", "x_wifi", "h_bulb", "b_speaker"],
+};
+BAZAAR.forEach(S => { if (BZ_GOODS[S.k]) S.goods = BZ_GOODS[S.k]; });
+const BZ_XS = [500, 680, 860, 1060, 1540, 1740, 1920, 2100];
+const BZ_ROWS = [3060, 3300];
+const BAZAAR_OBJS = BAZAAR.map((S, i) => {
+  const x = BZ_XS[i % 8], y = BZ_ROWS[Math.floor(i / 8)];
+  return { id: "bz" + i, x, y, type: "bazaar", title: S.from + " · " + S.k, act: "bazaar", range: 100, S, box: [x - 76, y - 50, x + 76, y + 4] };
+});
+
+// ---------- 钓位 · 钓鱼佬 · 健身房 · 招牌 ----------
+const SPOTS = [-90, -125, -55, 180, 0, 145, 35].map((deg, i) => {
+  const a = deg * Math.PI / 180;
+  return {
+    id: "spot" + i, type: "fishspot", title: "钓位", act: "fish", range: 72,
+    x: LAKE.x + (LAKE.rx + 40) * Math.cos(a), y: LAKE.y + (LAKE.ry + 34) * Math.sin(a),
+    bx: LAKE.x + LAKE.rx * 0.62 * Math.cos(a), by: LAKE.y + LAKE.ry * 0.62 * Math.sin(a),
+  };
+});
+const LIFE_OBJS = [
+  LAKE,
+  { id: "laochen", x: 1320, y: 3672, type: "laochen", title: "钓鱼佬老陈", act: "fishnpc", range: 95 },
+  { id: "gym", x: 480, y: 3766, w: 300, h: 120, tier: 1, type: "hall", title: "金刚健身房", act: "gym", range: 150 },
+  { id: "coachHeng", x: 392, y: 3850, type: "coach", k: "thick", title: "哼将 · 厚肌教练", act: "gym_thick", range: 95 },
+  { id: "coachHa", x: 572, y: 3850, type: "coach", k: "lean", title: "哈将 · 薄肌教练", act: "gym_lean", range: 95 },
+  { id: "bzArch", x: 1300, y: 2950, type: "bzarch", title: "万国非遗市集" },
+  { id: "stSign", x: 860, y: 3480, type: "lsign", title: "自在摆摊街", sub: "铺块地摊布 · 哪里都能开张" },
+  { id: "lakeSign", x: 1720, y: 3655, type: "lsign", title: "忘忧湖", sub: "钓上来的 · 都是烦恼" },
+  { id: "pawn", x: 600, y: 3530, w: 230, type: "pawn", title: "貔貅当铺", act: "pawn", range: 125, box: [482, 3420, 718, 3536] },
+  ...BAZAAR_OBJS, ...SPOTS,
+];
+buildings.push(...LIFE_OBJS);
+ROADS.push(
+  { x1: 1300, y1: 2830, x2: 1300, y2: 3640, wd: 110 },
+  { x1: 1300, y1: 3640, x2: 1480, y2: 3680, wd: 90 },
+  { x1: 1300, y1: 3570, x2: 520, y2: 3800, wd: 80 },
+);
+const LILIES = Array.from({ length: 14 }, () => {
+  const a = rand(0, TAU), r = Math.sqrt(rand(0.15, 0.9));
+  return { x: LAKE.x + Math.cos(a) * LAKE.rx * r * 0.92, y: LAKE.y + Math.sin(a) * LAKE.ry * r * 0.92, s: rand(0.7, 1.3), ph: rand(0, 6), fl: Math.random() < 0.35 };
+});
+
+// ---------- 状态 ----------
+const LF = { pump: 0, caught: 0, bait: 0, lastCatch: null, floats: [], hengT: 3, dmHooked: false, sec: 0 };
+let GD = {};                                   // 行囊：id -> 数量
+let LK = {};                                   // 穿戴：slot -> id
+let FD = {};                                   // 图鉴：鱼 id -> 最大尺寸
+const MS = { thick: 0, lean: 0, show: true };  // 肌肉：练过的次数
+const BUFF = { tea: 0, pizza: 0, fire: 0 };
+const ST = { open: false, x: 0, y: 0, n: "", g: [], sold: 0 };   // 自己的地摊
+const PB = new Map();                          // 等对方确认的购买
+const FS = { st: null, spot: null, t: 0, bx: 0, by: 0, fish: null, cm: 0, hits: 0, miss: 0, need: 1, m: 0, mv: 1, dir: 1, z: 0.5, zw: 0.3, nib: 0, flyT: 0 };
+const GYM = { on: false, mode: null, t: 0, reps: 0, power: 0, ang: 0, sp: 200, armed: false, combo: 0, hop: 0, els: null };
+
+function lifeState() {
+  return { gd: GD, lk: LK, dex: FD, n: LF.caught, bait: LF.bait, ms: [MS.thick, MS.lean, MS.show ? 1 : 0] };
+}
+function saveLife() {
+  try { SafeStore.setItem("guanyinsi_life", JSON.stringify(lifeState())); } catch (e) {}
+  try { SafeStore.setItem("guanyinsi_stall", JSON.stringify(ST.open ? ST : null)); } catch (e) {}
+  NET.lastSent = "";
+}
+function cleanGd(v) {
+  const o = {};
+  if (v && typeof v === "object") Object.keys(v).slice(0, 80).forEach(k => {
+    const n = Math.floor(+v[k] || 0);
+    if (GOOD[k] && n > 0) o[k] = Math.min(999, n);
+  });
+  return o;
+}
+function lifeLoad(d) {
+  if (!d || typeof d !== "object") return false;
+  GD = cleanGd(d.gd);
+  LK = {};
+  if (d.lk && typeof d.lk === "object") SLOTS.forEach(s => { const id = d.lk[s]; if (LOOK_BY[id] && LOOK_BY[id].s === s && GD[id]) LK[s] = id; });
+  FD = {};
+  if (d.dex && typeof d.dex === "object") Object.keys(d.dex).forEach(k => { if (FISH_BY[k]) FD[k] = clamp(Math.floor(+d.dex[k] || 0), 1, 9999); });
+  LF.caught = Math.max(0, Math.floor(+d.n || 0));
+  LF.bait = clamp(Math.floor(+d.bait || 0), 0, 999);
+  const ms = Array.isArray(d.ms) ? d.ms : [];
+  MS.thick = clamp(Math.floor(+ms[0] || 0), 0, 99999);
+  MS.lean = clamp(Math.floor(+ms[1] || 0), 0, 99999);
+  MS.show = ms[2] !== 0;
+  return true;
+}
+(function lifeBoot() {
+  try { lifeLoad(JSON.parse(SafeStore.getItem("guanyinsi_life") || "null")); } catch (e) {}
+  // 上次关页面时摊还开着：货退回行囊
+  try {
+    const s = JSON.parse(SafeStore.getItem("guanyinsi_stall") || "null");
+    if (s && Array.isArray(s.g)) s.g.forEach(r => { if (Array.isArray(r) && GOOD[r[0]]) GD[r[0]] = Math.min(999, (GD[r[0]] || 0) + clamp(Math.floor(+r[2] || 0), 0, 999)); });
+  } catch (e) {}
+  ST.open = false; ST.g = [];
+  if (!ST.n) ST.n = "";
+  saveLife();
+})();
+// 账号存档：摆在摊上的货也算自己的
+function lifeSave() {
+  const s = lifeState();
+  const gd = Object.assign({}, GD);
+  ST.g.forEach(r => { gd[r[0]] = Math.min(999, (gd[r[0]] || 0) + r[2]); });
+  return Object.assign({}, s, { gd });
+}
+function lifeApplySave(d) {
+  if (!lifeLoad(d)) { saveLife(); return; }       // 老账号没有这块：保留这台电脑上的
+  ST.open = false; ST.g = [];
+  saveLife();
+}
+
+function gdAdd(id, n) {
+  if (!GOOD[id]) return;
+  const v = Math.min(999, Math.max(0, (GD[id] || 0) + n));
+  if (v) GD[id] = v; else delete GD[id];
+  SLOTS.forEach(s => { if (LK[s] && !GD[LK[s]]) delete LK[s]; });
+  saveLife();
+}
+const musLv = x => Math.min(1, Math.sqrt(Math.max(0, x) / 260));
+const THICK_RANKS = [[0, "软乎乎"], [0.15, "有点料"], [0.35, "健身房常客"], [0.55, "金刚猫"], [0.75, "哼将亲传"], [0.95, "巨无霸 · 金刚不坏"]];
+const LEAN_RANKS = [[0, "没线条"], [0.15, "隐约马甲线"], [0.35, "四块腹肌"], [0.55, "六块腹肌"], [0.75, "八块腹肌"], [0.95, "哈将同款 · 薄如蝉翼"]];
+const rankOf = (list, lv) => { let r = list[0][1]; list.forEach(([k, n]) => { if (lv >= k) r = n; }); return r; };
+function musCalc(T, L, pump) {
+  if (T < 0.01 && L < 0.01 && !pump) return null;
+  return { T, L, k: 1 + 1.3 * T + 0.35 * L + (pump ? 0.12 : 0), w: 1 + 0.28 * T - 0.06 * L, h: 1 + 0.1 * L };
+}
+function actorMus(a) {
+  if (a.coachMus) return a.coachMus;
+  if (a === player) return MS.show ? musCalc(musLv(MS.thick), musLv(MS.lean), LF.pump > 0) : null;
+  return a.mu ? musCalc(a.mu.T, a.mu.L, a.mu.pump) : null;
+}
+const actorLook = a => a === player ? LK : (a.lk || {});
+function actorSize(a) {
+  const M = actorMus(a);
+  const lift = actorLook(a).foot === "t_carpet" ? 0.12 : 0;
+  return (M ? M.k * M.h : 1) + lift;
+}
+function musImmune() { return MS.show && musLv(MS.thick) >= 0.6; }
+function lifeSpeed(rd) {
+  if (rd) return 1;
+  let m = 1;
+  if (BUFF.pizza > 0) m *= 1.35;
+  if (LK.foot === "t_carpet") m *= 1.15;
+  m *= 1 + 0.2 * musLv(MS.lean);
+  return m;
+}
+function lifeCultMul() {
+  let m = 1;
+  if (BUFF.tea > 0) m *= 2;
+  if (LK.foot === "t_yoga") m *= 1.3;
+  return m;
+}
+
+// ======================================================================
+// 画猫身上的东西：肌肉 / 装扮
+// ======================================================================
+function drawMuscle(g, M, cat, by, rx, ry, side, back) {
+  if (!M) return;
+  g.save();
+  const ink = "rgba(74,60,46,.6)";
+  if (M.T > 0.05) {
+    const r = 3 + 6.5 * M.T;
+    g.fillStyle = cat.c; g.strokeStyle = ink; g.lineWidth = 1;
+    const arms = side ? [[rx * 0.25, by - 1]] : [[-rx - r * 0.35, by - 3], [rx + r * 0.35, by - 3]];
+    arms.forEach(([x, y]) => {
+      g.beginPath(); g.ellipse(x, y, r, r * 0.82, 0, 0, TAU); g.fill(); g.stroke();
+      g.beginPath(); g.arc(x, y + r * 0.25, r * 0.55, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    });
+    if (!back && !side) {
+      g.beginPath();
+      g.moveTo(-rx * 0.6, by - ry * 0.4);
+      g.quadraticCurveTo(-rx * 0.28, by - ry * 0.02, 0, by - ry * 0.32);
+      g.quadraticCurveTo(rx * 0.28, by - ry * 0.02, rx * 0.6, by - ry * 0.4);
+      g.stroke();
+    }
+  }
+  if (M.L > 0.05 && !back) {
+    g.strokeStyle = "rgba(74,60,46," + (0.25 + 0.45 * M.L) + ")"; g.lineWidth = 1;
+    const cx = side ? rx * 0.3 : 0;
+    const n = M.L > 0.75 ? 4 : M.L > 0.5 ? 3 : 2;
+    const top = by - ry * 0.25, step = ry * 0.26;
+    for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(cx - 4, top + i * step); g.lineTo(cx + 4, top + i * step); g.stroke(); }
+    g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, top + n * step); g.stroke();
+  }
+  g.restore();
+}
+// 和 drawCat 一样的姿势几何，好把装扮挂到头上
+function catGeo(a) {
+  const pose = a.pose || "stand", face = a.facing || "down";
+  const side = face === "left" || face === "right", back = face === "up";
+  const C = { stand: [-19, -32, -30, 13], sit: [-21, -35, -33, 11], crouch: [-11, -19, -18, 15], meditate: [-20, -35, -33, 10] }[pose] || [-19, -32, -30, 13];
+  const t = animT + (a.phase || 0);
+  const bob = pose !== "stand" ? Math.sin(t * 1.7) * 0.54 : !a.moving ? Math.sin(t * 2.2) * 0.7 : Math.sin((a.walkT || 0) * 2) * 1.6;
+  const droop = (a.bow || 0) * 10;
+  return { side, back, dir: face === "left" ? -1 : 1, hx: side ? C[3] : 0, hy: (side ? C[2] : C[1]) + bob * 1.3 + droop * 1.4, by: C[0] + bob + droop * 0.5 };
+}
+function lookLocal(g, a, S, G, fn) {
+  g.save(); g.translate(a.x, a.y); g.scale(S, S); if (G.dir < 0) g.scale(-1, 1); fn(); g.restore();
+}
+function drawLookUnder(g, a, S, lk) {
+  if (lk.foot === "t_carpet") {
+    const fl = Math.sin(animT * 2 + (a.phase || 0)) * 1.5;
+    lookLocal(g, a, S, { dir: 1 }, () => {
+      g.fillStyle = "rgba(60,50,40,.12)"; g.beginPath(); g.ellipse(0, 4, 26, 5, 0, 0, TAU); g.fill();
+      g.translate(0, -4 + fl);
+      g.fillStyle = "#8C2E3E";
+      g.beginPath(); g.moveTo(-26, 2); g.lineTo(22, 2); g.lineTo(28, -6); g.lineTo(-20, -6); g.closePath(); g.fill();
+      g.strokeStyle = "#D9A93B"; g.lineWidth = 1.4; g.stroke();
+      g.fillStyle = "#D9A93B"; g.beginPath(); g.moveTo(1, -5); g.lineTo(6, -2); g.lineTo(1, 1); g.lineTo(-4, -2); g.closePath(); g.fill();
+      g.strokeStyle = "#E8C877"; g.lineWidth = 1;
+      for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-26 - i * 1.5, 2 - i * 2); g.lineTo(-30 - i * 1.5, 3 - i * 2); g.stroke(); g.beginPath(); g.moveTo(28 - i * 1.5, -6 + i * 2); g.lineTo(32 - i * 1.5, -6 + i * 2); g.stroke(); }
+    });
+    return (7 - fl) * S;
+  }
+  if (lk.foot === "t_yoga") {
+    lookLocal(g, a, S, { dir: 1 }, () => {
+      g.fillStyle = "#7A4E8C";
+      g.beginPath(); g.roundRect ? g.roundRect(-24, -4, 48, 9, 4) : g.rect(-24, -4, 48, 9); g.fill();
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(-20, -1, 40, 2);
+      g.fillStyle = "#5E3A6E"; g.beginPath(); g.ellipse(24, 0.5, 3, 4.5, 0, 0, TAU); g.fill();
+    });
+  }
+  return 0;
+}
+function drawLookBack(g, a, S, lk, G) {
+  const id = lk.back;
+  if (!id || id === "b_crane") return;
+  lookLocal(g, a, S, G, () => {
+    const by = G.by, x0 = G.side ? -6 : 0;
+    if (id === "b_baguette") {
+      g.lineCap = "round"; g.strokeStyle = "#B07A3E"; g.lineWidth = 7.5;
+      g.beginPath(); g.moveTo(x0 - 14, by + 9); g.lineTo(x0 + 13, by - 32); g.stroke();
+      g.strokeStyle = "#D9A066"; g.lineWidth = 5.5; g.stroke();
+      g.strokeStyle = "#F3D7A8"; g.lineWidth = 1.2;
+      for (let i = 0; i < 4; i++) { const t = 0.2 + i * 0.2, px = x0 - 14 + 27 * t, py = by + 9 - 41 * t; g.beginPath(); g.moveTo(px - 2, py + 1); g.lineTo(px + 2, py - 2); g.stroke(); }
+    } else if (id === "b_fiddle") {
+      const nod = Math.sin(animT * 3 + (a.phase || 0)) * 0.12;
+      g.fillStyle = "#8C5A3C"; g.strokeStyle = "rgba(60,40,28,.7)"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x0 - 20, by - 6); g.lineTo(x0 - 8, by - 6); g.lineTo(x0 - 6, by + 8); g.lineTo(x0 - 22, by + 8); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = "#6E4630"; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(x0 - 14, by - 6); g.lineTo(x0 - 12, by - 40); g.stroke();
+      g.save(); g.translate(x0 - 12, by - 41); g.rotate(nod);
+      g.fillStyle = "#6E4630"; g.beginPath(); g.ellipse(2, -2, 5, 3, -0.4, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(-1, -4); g.lineTo(0, -8); g.lineTo(2, -4); g.fill();
+      g.restore();
+      g.strokeStyle = "rgba(255,240,210,.7)"; g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(x0 - 15, by + 6); g.lineTo(x0 - 12.5, by - 38); g.moveTo(x0 - 13, by + 6); g.lineTo(x0 - 11.5, by - 38); g.stroke();
+    } else if (id === "b_speaker") {
+      g.fillStyle = "#3A342C";
+      g.beginPath(); g.roundRect ? g.roundRect(x0 - 24, by - 16, 16, 12, 3) : g.rect(x0 - 24, by - 16, 16, 12); g.fill();
+      const pulse = 1 + Math.abs(Math.sin(animT * 8)) * 0.25;
+      g.fillStyle = "#8A8276"; g.beginPath(); g.arc(x0 - 19.5, by - 10, 2.6 * pulse, 0, TAU); g.arc(x0 - 12.5, by - 10, 2.6 * pulse, 0, TAU); g.fill();
+      g.strokeStyle = "#C8992E"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0 - 22, by - 16); g.quadraticCurveTo(x0 - 16, by - 22, x0 - 10, by - 16); g.stroke();
+    }
+  });
+}
+function drawLookFront(g, a, S, lk, G) {
+  lookLocal(g, a, S, G, () => {
+    const hx = G.hx, hy = G.hy, by = G.by;
+    // 脸
+    if (lk.face && !G.back) {
+      const f = lk.face;
+      if (f === "f_opera") {
+        g.fillStyle = "rgba(200,65,47,.8)";
+        g.beginPath(); g.ellipse(hx + (G.side ? 1 : 0), hy - 7.5, G.side ? 6 : 7.5, 3.2, 0, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(hx - 6.5 + (G.side ? 3 : 0), hy + 3, 3.4, 2.6, 0, 0, TAU); g.fill();
+        if (!G.side) { g.beginPath(); g.ellipse(hx + 6.5, hy + 3, 3.4, 2.6, 0, 0, TAU); g.fill(); }
+        g.strokeStyle = "#2B2622"; g.lineWidth = 1.5; g.lineCap = "round";
+        g.beginPath(); g.moveTo(hx - 8 + (G.side ? 3 : 0), hy - 3); g.lineTo(hx - 2 + (G.side ? 3 : 0), hy - 6); g.stroke();
+        if (!G.side) { g.beginPath(); g.moveTo(hx + 8, hy - 3); g.lineTo(hx + 2, hy - 6); g.stroke(); }
+        g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(hx + (G.side ? 4 : 0), hy - 10); g.lineTo(hx + (G.side ? 5 : 0), hy - 4); g.stroke();
+      } else if (f === "f_skull") {
+        const eyes = G.side ? [hx - 4.5] : [hx - 4.5, hx + 4.5];
+        g.lineWidth = 1.3;
+        eyes.forEach((ex, i) => { g.strokeStyle = i ? "#E86A9A" : "#5B9BD5"; g.beginPath(); g.arc(ex, hy - 1.5, 4, 0, TAU); g.stroke(); });
+        ["#E86A9A", "#F2B33D", "#5B9BD5", "#8FC46E"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(hx + (G.side ? 2 : 0) + Math.cos(i * 1.57) * 2.2, hy - 8 + Math.sin(i * 1.57) * 2.2, 1.5, 0, TAU); g.fill(); });
+        g.strokeStyle = "#3A342C"; g.lineWidth = 0.8;
+        for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(hx + (G.side ? 6 : 0) + i * 1.6, hy + 7.5); g.lineTo(hx + (G.side ? 6 : 0) + i * 1.6, hy + 9.5); g.stroke(); }
+      } else if (f === "f_rose") {
+        const mx = hx + (G.side ? 8 : 0), my = hy + 7;
+        g.strokeStyle = "#5B8C3E"; g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(mx - 8, my + 1); g.lineTo(mx + 6, my - 1); g.stroke();
+        g.fillStyle = "#5B8C3E"; g.beginPath(); g.ellipse(mx - 2, my - 1.5, 2.4, 1.2, -0.5, 0, TAU); g.fill();
+        g.fillStyle = "#C8412F"; g.beginPath(); g.arc(mx + 8, my - 2, 3.6, 0, TAU); g.fill();
+        g.strokeStyle = "#8C1E1E"; g.lineWidth = 0.8; g.beginPath(); g.arc(mx + 8, my - 2, 1.8, 0, 4.5); g.stroke();
+      }
+    }
+    // 头
+    const h = lk.head;
+    if (h === "h_paper") {
+      const x = hx + 6, y = hy - 10;
+      g.fillStyle = "#C8412F";
+      for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(x + Math.cos(i * 1.047) * 3.6, y + Math.sin(i * 1.047) * 3.6, 2.6, 0, TAU); g.fill(); }
+      g.fillStyle = "#FBF1E4"; g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill();
+      g.fillStyle = "#C8412F"; g.beginPath(); g.moveTo(x - 4, y + 3); g.lineTo(x - 9, y + 6); g.lineTo(x - 5, y + 7); g.closePath(); g.fill();
+    } else if (h === "h_pizza") {
+      g.fillStyle = "#F2C94C";
+      g.beginPath(); g.moveTo(hx - 11, hy - 8); g.lineTo(hx + 11, hy - 8); g.lineTo(hx + 1, hy - 30); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(140,90,40,.6)"; g.lineWidth = 0.8; g.stroke();
+      g.strokeStyle = "#C88A4A"; g.lineWidth = 4; g.lineCap = "round";
+      g.beginPath(); g.moveTo(hx - 12, hy - 8); g.quadraticCurveTo(hx, hy - 5, hx + 12, hy - 8); g.stroke();
+      g.fillStyle = "#C8412F"; [[-3, -14], [3, -18], [0, -23], [-5, -11], [5, -11]].forEach(([dx, dy]) => { g.beginPath(); g.arc(hx + dx, hy + dy, 1.8, 0, TAU); g.fill(); });
+      g.fillStyle = "#5B8C3E"; g.beginPath(); g.ellipse(hx + 2, hy - 13, 1.8, 1, 0.5, 0, TAU); g.fill();
+    } else if (h === "h_marigold") {
+      for (let i = 0; i < 9; i++) {
+        const an = Math.PI + 0.1 + i * (Math.PI - 0.2) / 8;
+        g.fillStyle = i % 2 ? "#F2B33D" : "#E7883C";
+        g.beginPath(); g.arc(hx + Math.cos(an) * 11.5, hy - 1 + Math.sin(an) * 10.5, 3.2, 0, TAU); g.fill();
+      }
+      g.fillStyle = "#C8412F"; g.beginPath(); g.arc(hx, hy - 11.5, 1.3, 0, TAU); g.fill();
+    } else if (h === "h_bulb") {
+      const y = hy - 31 + Math.sin(animT * 2 + (a.phase || 0)) * 2;
+      const gl = g.createRadialGradient(hx, y, 1, hx, y, 18);
+      gl.addColorStop(0, "rgba(255,230,140,.75)"); gl.addColorStop(1, "rgba(255,230,140,0)");
+      g.fillStyle = gl; g.beginPath(); g.arc(hx, y, 18, 0, TAU); g.fill();
+      g.fillStyle = "#FFE58A"; g.strokeStyle = "rgba(140,110,40,.7)"; g.lineWidth = 1;
+      g.beginPath(); g.arc(hx, y, 6, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#9A948A"; g.fillRect(hx - 3, y + 5, 6, 4);
+      g.strokeStyle = "#D9A93B"; g.beginPath(); g.moveTo(hx - 2, y + 1); g.lineTo(hx, y - 2); g.lineTo(hx + 2, y + 1); g.stroke();
+    }
+    // 肩上的纸鹤
+    if (lk.back === "b_crane") {
+      const fl = Math.sin(animT * 5 + (a.phase || 0)) > 0.85 ? -4 : 0;
+      const x = G.side ? -6 : -11, y = by - 11;
+      g.fillStyle = "#F7F3EA"; g.strokeStyle = "rgba(106,127,160,.8)"; g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x - 7, y); g.lineTo(x + 6, y); g.lineTo(x + 1, y - 5); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x - 1, y - 3); g.lineTo(x - 5, y - 11 + fl); g.lineTo(x + 2, y - 4); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x + 5, y); g.lineTo(x + 9, y - 8); g.lineTo(x + 10, y - 7); g.stroke();
+      g.fillStyle = "#C8412F"; g.beginPath(); g.arc(x + 9.5, y - 8, 0.9, 0, TAU); g.fill();
+    }
+    // 头顶的特效
+    if (lk.fx === "x_steam") {
+      g.lineCap = "round"; g.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const ph = (animT * 0.5 + i / 3) % 1;
+        g.strokeStyle = "rgba(255,255,255," + (0.75 * (1 - ph)) + ")";
+        const x = hx - 4 + i * 4, y = hy - 12 - ph * 22;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.sin(animT * 3 + i) * 4, y - 5, x, y - 10); g.stroke();
+      }
+    } else if (lk.fx === "x_wifi") {
+      const y = hy - 16, lit = Math.floor(animT * 2.5) % 4;
+      g.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = i < lit ? "#3E6E62" : "rgba(62,110,98,.25)"; g.lineWidth = 1.8;
+        g.beginPath(); g.arc(hx, y, 4 + i * 4, -Math.PI * 0.78, -Math.PI * 0.22); g.stroke();
+      }
+      g.fillStyle = "#3E6E62"; g.beginPath(); g.arc(hx, y, 1.6, 0, TAU); g.fill();
+    }
+  });
+}
+// 不跟着猫缩放的特效：蝴蝶 / 音符 / 皮影分身
+function drawLookPre(g, a, S, lk) {
+  if (lk.fx !== "x_shadow") return;
+  const dir = a.facing === "left" ? 1 : a.facing === "right" ? -1 : -1;
+  const lag = Math.sin(animT * 2.4 + (a.phase || 0)) * 3;
+  g.save();
+  g.globalAlpha = 0.42;
+  drawCat(g, {
+    x: a.x + dir * 30 * (S / 1.25), y: a.y - 4 + lag, scale: S * 0.96, t: animT + (a.phase || 0) + 0.4, walk: (a.walkT || 0) - 0.6,
+    facing: a.facing, cat: SHADOW_CAT, acc: ACCS[3], still: !a.moving, pose: a.pose, noShadow: true,
+  });
+  g.restore();
+}
+const SHADOW_CAT = { id: "shadow", c: "#5A3A28", d: "#3A2418", e: "#E8C877", p: "solid", tail: "fluff" };
+function drawLookPost(g, a, S, lk) {
+  if (lk.fx === "x_butterfly") {
+    for (let i = 0; i < 3; i++) {
+      const an = animT * 1.5 + i * 2.09 + (a.phase || 0);
+      const x = a.x + Math.cos(an) * 30 * S / 1.25, y = a.y - 38 * S / 1.25 + Math.sin(an * 1.3) * 14;
+      const fl = Math.abs(Math.sin(animT * 13 + i));
+      g.save(); g.translate(x, y);
+      g.fillStyle = "#C8412F";
+      g.beginPath(); g.ellipse(-3 * fl, -2, 4 * fl + 0.5, 3, -0.4, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(3 * fl, -2, 4 * fl + 0.5, 3, 0.4, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(-2 * fl, 2, 2.6 * fl + 0.4, 2, 0.4, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(2 * fl, 2, 2.6 * fl + 0.4, 2, -0.4, 0, TAU); g.fill();
+      g.fillStyle = "#7A2418"; g.fillRect(-0.5, -4, 1, 7);
+      g.restore();
+    }
+  }
+  if (lk.back === "b_speaker") {
+    g.save();
+    g.font = "700 " + Math.round(13 * S / 1.25) + "px serif"; g.textAlign = "center";
+    for (let i = 0; i < 2; i++) {
+      const ph = (animT * 0.55 + i * 0.5 + (a.phase || 0)) % 1;
+      g.globalAlpha = 1 - ph;
+      g.fillStyle = i ? "#7A4E8C" : "#C8412F";
+      g.fillText(i ? "♫" : "♪", a.x - 22 * S / 1.25 + Math.sin(ph * 6) * 6, a.y - 46 * S / 1.25 - ph * 30);
+    }
+    g.restore();
+  }
+}
+// 健身动作：头顶举鼎 / 跳绳
+function drawGymFx(g, a, S) {
+  const gy = a === player ? (GYM.on ? (GYM.mode === "thick" ? 1 : 2) : 0) : a.gy;
+  if (!gy) return;
+  if (gy === 1) {
+    const p = a === player ? GYM.power : 0.5 + Math.sin(animT * 5 + (a.phase || 0)) * 0.4;
+    drawDing(g, a.x, a.y - (52 + p * 22) * S / 1.25 * (S / 1.25 > 1.5 ? 1.15 : 1), 0.9 * S / 1.25);
+  } else {
+    const ph = a === player ? GYM.ang * Math.PI / 180 : animT * 6;
+    const k = S / 1.25;
+    g.save();
+    g.strokeStyle = "#C8412F"; g.lineWidth = 1.6;
+    const ry = 34 * k * Math.cos(ph);
+    g.beginPath(); g.moveTo(a.x - 18 * k, a.y - 24 * k); g.quadraticCurveTo(a.x, a.y - 24 * k - ry * 1.6, a.x + 18 * k, a.y - 24 * k); g.stroke();
+    g.restore();
+  }
+}
+function drawDing(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = "#8C6A2E"; g.strokeStyle = "rgba(60,40,20,.7)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-16, -8); g.lineTo(16, -8); g.quadraticCurveTo(16, 10, 0, 11); g.quadraticCurveTo(-16, 10, -16, -8); g.fill(); g.stroke();
+  g.fillRect(-12, 9, 3, 7); g.fillRect(9, 9, 3, 7);
+  g.strokeStyle = "#8C6A2E"; g.lineWidth = 2.6;
+  g.beginPath(); g.arc(-12, -11, 4, Math.PI, 0); g.stroke(); g.beginPath(); g.arc(12, -11, 4, Math.PI, 0); g.stroke();
+  g.fillStyle = "#D9A93B"; g.font = "700 9px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("香", 0, 1);
+  g.restore();
+}
+
+// 统一画一个角色（替换原来的 drawActor）：灵光 + 肌肉 + 装扮 + 猫 + 手上道具
+function drawActorLife(g, a, S0) {
+  const M = actorMus(a), lk = actorLook(a);
+  const S = S0 * (M ? M.k : 1);
+  drawAura(g, a, S);
+  drawLookPre(g, a, S, lk);
+  g.save();
+  if (M) { g.translate(a.x, a.y); g.scale(M.w, M.h); g.translate(-a.x, -a.y); }
+  const lift = drawLookUnder(g, a, S, lk);
+  if (lift) g.translate(0, -lift);
+  const b = a;
+  const G = catGeo(a);
+  if (G.back) drawLookFront(g, b, S, lk, G);
+  else drawLookBack(g, b, S, lk, G);
+  drawCat(g, {
+    x: b.x, y: b.y, scale: S, t: animT + (a.phase || 0), walk: a.walkT, facing: a.facing,
+    cat: a.cat, acc: a.acc, bow: a.bow || 0, still: !a.moving, pose: a.pose, mus: M,
+  });
+  if (G.back) drawLookBack(g, b, S, lk, G);
+  else drawLookFront(g, b, S, lk, G);
+  drawHeld(g, b, S);
+  g.restore();
+  drawLookPost(g, a, S, lk);
+  drawGymFx(g, a, S);
+}
+
+// ======================================================================
+// 地面 / 物件绘制
+// ======================================================================
+function lifeGround() {
+  const g = ctx;
+  const vy0 = cam.y - VH / 2 - 200, vy1 = cam.y + VH / 2 + 200;
+  if (vy1 < 2900) return;
+  // 非遗市集铺地
+  g.fillStyle = "#E6DCC4";
+  g.beginPath(); g.roundRect ? g.roundRect(400, 2960, 1800, 440, 26) : g.rect(400, 2960, 1800, 440); g.fill();
+  g.strokeStyle = "rgba(160,140,110,.18)"; g.lineWidth = 1;
+  for (let x = 440; x < 2180; x += 60) { g.beginPath(); g.moveTo(x, 2970); g.lineTo(x, 3390); g.stroke(); }
+  for (let y = 3000; y < 3400; y += 60) { g.beginPath(); g.moveTo(410, y); g.lineTo(2190, y); g.stroke(); }
+  // 自在摆摊街：蓝格子摊位线
+  g.fillStyle = "#E2D6BC";
+  g.beginPath(); g.roundRect ? g.roundRect(400, 3420, 1800, 150, 20) : g.rect(400, 3420, 1800, 150); g.fill();
+  g.setLineDash([8, 8]); g.strokeStyle = "rgba(62,110,160,.25)"; g.lineWidth = 1.5;
+  for (let x = 1000; x < 2160; x += 150) { g.strokeRect(x, 3445, 120, 100); }
+  g.setLineDash([]);
+  // 健身房前的胶皮地
+  g.fillStyle = "#CDB894";
+  g.beginPath(); g.roundRect ? g.roundRect(300, 3770, 360, 140, 14) : g.rect(300, 3770, 360, 140); g.fill();
+  g.strokeStyle = "rgba(90,70,40,.2)"; g.lineWidth = 1;
+  for (let x = 320; x < 660; x += 40) { g.beginPath(); g.moveTo(x, 3775); g.lineTo(x, 3905); g.stroke(); }
+  // 湖
+  const L = LAKE;
+  if (vy1 > L.y - L.ry - 60 && vy0 < L.y + L.ry + 60) {
+    g.fillStyle = "#E4D6B0";
+    g.beginPath(); g.ellipse(L.x, L.y, L.rx + 34, L.ry + 30, 0, 0, TAU); g.fill();
+    const wg = g.createRadialGradient(L.x, L.y - 50, 40, L.x, L.y, L.rx);
+    wg.addColorStop(0, "#A7CFCB"); wg.addColorStop(1, "#6E9FA2");
+    g.fillStyle = wg;
+    g.beginPath(); g.ellipse(L.x, L.y, L.rx + 8, L.ry + 8, 0, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(L.x, L.y, L.rx + 8, L.ry + 8, 0, 0, TAU); g.stroke();
+    // 波纹
+    g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1.4;
+    for (let i = 0; i < 12; i++) {
+      const ph = (animT * 0.12 + i * 0.37) % 1;
+      const x = L.x + Math.cos(i * 2.4) * L.rx * 0.7, y = L.y + Math.sin(i * 1.7) * L.ry * 0.6;
+      g.globalAlpha = 1 - ph;
+      g.beginPath(); g.ellipse(x, y, 10 + ph * 30, 3 + ph * 8, 0, 0, TAU); g.stroke();
+    }
+    g.globalAlpha = 1;
+    // 荷叶
+    LILIES.forEach(p => {
+      const y = p.y + Math.sin(animT * 0.8 + p.ph) * 1.5;
+      g.fillStyle = "#6E9A5A";
+      g.beginPath(); g.ellipse(p.x, y, 16 * p.s, 8 * p.s, 0, 0.3, TAU - 0.1); g.lineTo(p.x, y); g.fill();
+      if (p.fl) { g.fillStyle = "#F3B6C2"; g.beginPath(); g.arc(p.x + 4, y - 3, 4 * p.s, 0, TAU); g.fill(); g.fillStyle = "#F7E08A"; g.beginPath(); g.arc(p.x + 4, y - 3, 1.5, 0, TAU); g.fill(); }
+    });
+    // 钓位：小木台 + 马扎
+    SPOTS.forEach(s => {
+      g.fillStyle = "#A9825A";
+      g.beginPath(); g.roundRect ? g.roundRect(s.x - 26, s.y - 12, 52, 24, 4) : g.rect(s.x - 26, s.y - 12, 52, 24); g.fill();
+      g.strokeStyle = "rgba(90,60,30,.4)"; g.lineWidth = 1;
+      for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(s.x - 24, s.y + i * 7); g.lineTo(s.x + 24, s.y + i * 7); g.stroke(); }
+    });
+  }
+}
+function drawFishShape(g, x, y, len, col, flip, wig) {
+  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.rotate(wig || 0);
+  const L = len;
+  g.fillStyle = col; g.strokeStyle = "rgba(60,50,40,.55)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-L * 0.45, 0); g.lineTo(-L * 0.75, -L * 0.22); g.lineTo(-L * 0.75, L * 0.22); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0, 0, L * 0.5, L * 0.24, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#2C2824"; g.beginPath(); g.arc(L * 0.3, -L * 0.05, Math.max(1, L * 0.04), 0, TAU); g.fill();
+  g.restore();
+}
+function goodIcon(g, id, x, y, r) {
+  const G = GOOD[id];
+  if (!G) return;
+  if (G.kind === "fish") { drawFishShape(g, x, y, r * 2.2, G.f.c, false, 0); return; }
+  g.fillStyle = "#FBF1E4"; g.strokeStyle = G.c; g.lineWidth = 1.6;
+  g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = G.c; g.font = "700 " + Math.round(r * 1.15) + "px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(G.gl || "?", x, y + 1);
+}
+const CAT_BY = id => CATS.find(c => c.id === id) || CATS[0];
+function drawBazaarStall(g, b) {
+  const S = b.S, x = b.x, y = b.y;
+  g.save();
+  g.fillStyle = "rgba(60,50,40,.12)"; g.fillRect(x - 76, y - 2, 152, 8);
+  g.fillStyle = "#7A5C3E"; g.fillRect(x - 72, y - 112, 4, 110); g.fillRect(x + 68, y - 112, 4, 110);
+  drawCat(g, { x, y: y - 30, scale: 1.1, t: animT + b.x * 0.01, walk: 0, facing: "down", cat: CAT_BY(S.cat), acc: ACCS[3], still: true, pose: "stand", noShadow: true });
+  // 柜台
+  g.fillStyle = "#A07A52";
+  g.beginPath(); g.roundRect ? g.roundRect(x - 72, y - 42, 144, 40, 4) : g.rect(x - 72, y - 42, 144, 40); g.fill();
+  g.fillStyle = S.aw[1]; g.fillRect(x - 72, y - 42, 144, 9);
+  g.strokeStyle = "rgba(70,50,30,.3)"; g.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x - 72 + i * 36, y - 32); g.lineTo(x - 72 + i * 36, y - 2); g.stroke(); }
+  // 柜台上的货 + 价签
+  const gap = S.goods.length > 3 ? 35 : 44;
+  S.goods.forEach((id, i) => {
+    const gx = x + (i - (S.goods.length - 1) / 2) * gap;
+    goodIcon(g, id, gx, y - 22, 10);
+    g.fillStyle = "#FBF1E4"; g.font = "700 10px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(GOOD[id].v, gx, y - 6);
+  });
+  // 雨棚
+  for (let j = 0; j < 6; j++) {
+    g.fillStyle = S.aw[j % 2];
+    g.fillRect(x - 78 + j * 26, y - 126, 26, 16);
+    g.beginPath(); g.arc(x - 65 + j * 26, y - 110, 13, 0, Math.PI); g.fill();
+  }
+  g.strokeStyle = "rgba(60,50,40,.25)"; g.strokeRect(x - 78, y - 126, 156, 16);
+  const t = S.from + " · " + S.k;
+  g.font = "700 13px Kaiti, STKaiti, serif";
+  plaque(g, x, y - 140, Math.min(176, g.measureText(t).width + 22), 24, t, 13);
+  g.restore();
+}
+function drawBzArch(g, b) {
+  const x = b.x, y = b.y;
+  g.save();
+  g.fillStyle = "#B5442F"; g.fillRect(x - 160, y - 120, 12, 120); g.fillRect(x + 148, y - 120, 12, 120);
+  g.fillStyle = "#3E3830"; g.fillRect(x - 172, y - 132, 344, 14);
+  g.fillStyle = "#B5442F"; g.fillRect(x - 160, y - 112, 320, 8);
+  plaque(g, x, y - 150, 210, 34, b.title, 19);
+  [-120, 120].forEach(dx => drawLantern(g, x + dx, y - 100, animT + dx));
+  g.restore();
+}
+function drawLSign(g, b) {
+  const x = b.x, y = b.y;
+  g.save();
+  g.fillStyle = "#7A5C3E"; g.fillRect(x - 3, y - 70, 6, 70);
+  plaque(g, x, y - 76, 132, 30, b.title, 17);
+  g.fillStyle = "rgba(251,241,228,.92)";
+  g.beginPath(); g.roundRect ? g.roundRect(x - 78, y - 56, 156, 20, 8) : g.rect(x - 78, y - 56, 156, 20); g.fill();
+  g.fillStyle = "#5A5048"; g.font = "12px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(b.sub, x, y - 45);
+  g.restore();
+}
+function drawLaochen(g, b) {
+  const x = b.x, y = b.y;
+  g.save();
+  // 马扎 + 水桶
+  g.fillStyle = "#7A5C3E"; g.fillRect(x - 12, y - 6, 24, 4);
+  g.fillStyle = "#6A7FA0"; g.beginPath(); g.roundRect ? g.roundRect(x + 22, y - 18, 16, 18, 3) : g.rect(x + 22, y - 18, 16, 18); g.fill();
+  drawFishShape(g, x + 30, y - 20, 14, "#8FA6B8", false, Math.sin(animT * 4) * 0.3);
+  drawCat(g, { x, y, scale: 1.25, t: animT + 2, walk: 0, facing: "down", cat: CAT_BY("lihua"), acc: ACCS[3], still: true, pose: "sit" });
+  // 斗笠
+  g.fillStyle = "#D9B36B"; g.strokeStyle = "rgba(120,90,40,.7)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x - 24, y - 50); g.lineTo(x + 24, y - 50); g.lineTo(x, y - 66); g.closePath(); g.fill(); g.stroke();
+  // 鱼竿
+  g.strokeStyle = "#8C6A4A"; g.lineWidth = 2; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x + 10, y - 22); g.lineTo(x + 46, y - 74); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 0.8;
+  g.beginPath(); g.moveTo(x + 46, y - 74); g.quadraticCurveTo(x + 70, y - 30, x + 80, y + 18); g.stroke();
+  g.restore();
+}
+const COACH_MUS = {
+  thick: { T: 1, L: 0.1, k: 2.0, w: 1.3, h: 1 },
+  lean: { T: 0.1, L: 1, k: 1.65, w: 0.95, h: 1.1 },
+};
+function drawCoach(g, b) {
+  const thick = b.k === "thick";
+  const M = COACH_MUS[b.k];
+  const a = { x: b.x, y: b.y, phase: thick ? 0 : 1.7, walkT: 0, moving: false, facing: "down", pose: "stand",
+    cat: CAT_BY(thick ? "orange" : "lihua"), acc: ACCS[thick ? 1 : 2], coachMus: M, lk: {}, gy: 0 };
+  g.save();
+  g.translate(a.x, a.y); g.scale(M.w, M.h); g.translate(-a.x, -a.y);
+  drawCat(g, { x: a.x, y: a.y, scale: 1.25 * M.k, t: animT + a.phase, walk: 0, facing: "down", cat: a.cat, acc: a.acc, still: true, pose: "stand", mus: M });
+  g.restore();
+  if (thick) drawDing(g, b.x - 52, b.y - 4 - Math.max(0, Math.sin(animT * 1.6)) * 6, 1.1);
+  else {
+    g.save(); g.strokeStyle = "#C8412F"; g.lineWidth = 1.8;
+    const ry = 50 * Math.cos(animT * 5);
+    g.beginPath(); g.moveTo(b.x + 40, b.y - 34); g.quadraticCurveTo(b.x + 62, b.y - 34 - ry, b.x + 84, b.y - 34); g.stroke();
+    g.restore();
+  }
+  g.save();
+  g.font = "700 13px Kaiti, STKaiti, serif"; g.textAlign = "center";
+  g.fillStyle = "rgba(251,241,228,.9)";
+  g.beginPath(); g.roundRect ? g.roundRect(b.x - 38, b.y + 8, 76, 18, 9) : g.rect(b.x - 38, b.y + 8, 76, 18); g.fill();
+  g.fillStyle = thick ? "#C8412F" : "#3E6E62"; g.textBaseline = "middle";
+  g.fillText(thick ? "哼将 · 厚肌" : "哈将 · 薄肌", b.x, b.y + 17);
+  g.restore();
+}
+// 貔貅当铺：只进不出的貔貅，今天破例往外吐功德
+const PIXIU_CAT = { id: "pixiu", c: "#E8C877", d: "#C8992E", e: "#3E6E62", p: "solid", tail: "fluff" };
+function drawPawn(g, b) {
+  const x = b.x, y = b.y, hw = b.w / 2;
+  g.save();
+  g.fillStyle = "rgba(60,50,40,.14)"; g.fillRect(x - hw - 6, y - 4, b.w + 12, 10);
+  g.fillStyle = "#5A3E2B"; g.fillRect(x - hw, y - 104, b.w, 104);
+  roofTier(g, x, y - 132, hw + 12, 26, "#3E3830");
+  // 高柜台的窗口，貔貅在里面
+  g.fillStyle = "#2B2622"; g.fillRect(x - hw + 22, y - 92, b.w - 44, 54);
+  drawCat(g, { x, y: y - 40, scale: 1.15, t: animT + 3, walk: 0, facing: "down", cat: PIXIU_CAT, acc: ACCS[0], still: true, pose: "stand", noShadow: true });
+  g.strokeStyle = "#E8C877"; g.lineWidth = 2.2; g.lineCap = "round";
+  [-1, 1].forEach(d => { g.beginPath(); g.moveTo(x + d * 5, y - 84); g.quadraticCurveTo(x + d * 9, y - 96, x + d * 4, y - 100); g.stroke(); });
+  g.strokeStyle = "rgba(200,153,46,.75)"; g.lineWidth = 2;
+  for (let i = 1; i < 8; i++) { const bx = x - hw + 22 + i * (b.w - 44) / 8; g.beginPath(); g.moveTo(bx, y - 92); g.lineTo(bx, y - 38); g.stroke(); }
+  // 柜台 + 一摞铜钱
+  g.fillStyle = "#8C5A3C"; g.fillRect(x - hw + 12, y - 40, b.w - 24, 38);
+  g.fillStyle = "#6E4630"; g.fillRect(x - hw + 12, y - 40, b.w - 24, 6);
+  for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? "#E8C877" : "#C8992E"; g.beginPath(); g.ellipse(x + 62, y - 44 - i * 3, 11, 4, 0, 0, TAU); g.fill(); }
+  // 门口挂的大「当」字幌子
+  const sw = Math.sin(animT * 1.3) * 0.05;
+  g.save(); g.translate(x - hw - 18, y - 118); g.rotate(sw);
+  g.strokeStyle = "#3E3830"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 4); g.stroke();
+  g.fillStyle = "#B5442F"; g.fillRect(-15, 4, 30, 62);
+  g.fillStyle = "#E8C877"; g.font = "900 22px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("当", 0, 35);
+  g.restore();
+  plaque(g, x, y - 146, 128, 28, b.title, 16);
+  g.fillStyle = "rgba(251,241,228,.92)";
+  g.beginPath(); g.roundRect ? g.roundRect(x - 70, y + 6, 140, 18, 8) : g.rect(x - 70, y + 6, 140, 18); g.fill();
+  g.fillStyle = "#5A5048"; g.font = "12px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("什么都收 · 只进不出（今天破例）", x, y + 15);
+  g.restore();
+}
+const PAWN_K = 0.6;
+function pawnPrice(id) { const G = GOOD[id]; return G.kind === "fish" ? G.v : Math.max(1, Math.floor(G.v * PAWN_K)); }
+function itemPawnPrice(it) { return it.gacha ? (GACHA_TIERS[it.gacha].dup || 30) : Math.max(1, Math.floor(it.price * 0.5)); }
+function sellGood(id, n, who) {
+  n = Math.min(n, GD[id] || 0);
+  if (!n || id === "permit") return;
+  const p = pawnPrice(id) * n;
+  gdAdd(id, -n);
+  merit += p; updateHud();
+  AU.pop(); setTimeout(() => AU.bell(), 160);
+  showToast((who || "貔貅") + " 收下了「" + GOOD[id].n + "」×" + n + " · 功德 +" + p);
+}
+function sellItem(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it || !INV.owned.includes(id)) return;
+  const p = itemPawnPrice(it);
+  INV.owned = INV.owned.filter(x => x !== id);
+  if (INV.eq === id) INV.eq = null;
+  saveInv();
+  merit += p; updateHud(); NET.lastSent = "";
+  AU.pop(); setTimeout(() => AU.bell(), 160);
+  showToast("貔貅收下了「" + it.name + "」· 功德 +" + p);
+}
+function renderPawn() {
+  const body = lmOpen("貔貅当铺", "只进不出的貔貅，今天破例往外吐功德 · 你的功德 " + merit, "pawn");
+  body.append(el("div", "life-line", "貔貅：「" + pick(["只进不出，是我的原则。今天心情好。", "东西放下，功德拿走，不问来路。", "当了的东西就别惦记了。放下，也是修行。", "收！", "这个……也行吧，收了。"]) + "」"));
+  const goods = Object.keys(GD).filter(id => GD[id] > 0 && id !== "permit");
+  if (goods.length) {
+    body.append(el("div", "life-h", "行囊里的（鱼按全价，装扮和吃的按六成）"));
+    goods.forEach(id => {
+      const p = pawnPrice(id), n = GD[id];
+      const row = el("div", "life-list");
+      row.append(el("span", null, GOOD[id].n + " ×" + n + " · 每个 " + p + " 功德" + (GOOD[id].s && LK[GOOD[id].s] === id ? "（穿着）" : "")));
+      row.append(lmBtn("卖一个", () => { sellGood(id, 1); renderPawn(); }, true));
+      if (n > 1) row.append(lmBtn("全卖 +" + p * n, () => { sellGood(id, n); renderPawn(); }));
+      body.append(row);
+    });
+  }
+  const items = INV.owned.map(id => ITEMS.find(x => x.id === id)).filter(Boolean);
+  if (items.length) {
+    body.append(el("div", "life-h", "背包里的（普通道具半价，扭蛋道具按稀有度）"));
+    items.forEach(it => {
+      const row = el("div", "life-list");
+      row.append(el("span", null, (it.gacha ? "【" + GACHA_TIERS[it.gacha].n + "】" : "") + it.name + " · " + itemPawnPrice(it) + " 功德" + (INV.eq === it.id ? "（拿在手上）" : "")));
+      row.append(lmBtn("卖掉", () => { sellItem(it.id); renderPawn(); }, true));
+      body.append(row);
+    });
+  }
+  if (!goods.length && !items.length) body.append(el("div", "gacha-empty", "你身上空空的，貔貅很失望。\n去市集买点、去湖边钓点、去扭蛋机抽点再来。"));
+  body.append(el("div", "wish-tip", "卖掉就没了，背包里的普通道具还能在背包（B）里再换。\n想卖个好价钱？自己铺块地摊布，卖给别的猫。"));
+}
+
+// 地摊（自己的 / 别人的）
+function drawStall(g, s, owner, mine) {
+  const x = s.x, y = s.y;
+  g.save();
+  // 蓝格子布
+  g.fillStyle = "#E8EEF6";
+  g.beginPath(); g.roundRect ? g.roundRect(x - 58, y - 26, 116, 40, 5) : g.rect(x - 58, y - 26, 116, 40); g.fill();
+  g.strokeStyle = "rgba(62,90,160,.45)"; g.lineWidth = 1.5;
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(x + i * 23, y - 26); g.lineTo(x + i * 23, y + 14); g.stroke(); }
+  for (let j = 0; j < 2; j++) { g.beginPath(); g.moveTo(x - 58, y - 12 + j * 14); g.lineTo(x + 58, y - 12 + j * 14); g.stroke(); }
+  const goods = s.g.slice(0, 6);
+  goods.forEach((r, i) => goodIcon(g, r[0], x - 45 + (i % 6) * 18, y - 6 + (i % 2 ? 6 : -4), 8));
+  if (!goods.length) { g.fillStyle = "rgba(90,80,70,.6)"; g.font = "12px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("卖完了", x, y - 6); }
+  // 小招牌
+  g.fillStyle = "#7A5C3E"; g.fillRect(x + 52, y - 62, 3, 50);
+  const title = (s.n || ((owner || "无名") + "的摊")).slice(0, 10);
+  g.font = "700 12px Kaiti, STKaiti, serif";
+  const w = g.measureText(title).width + 16;
+  g.fillStyle = mine ? "#C8412F" : "#3E6E62";
+  g.beginPath(); g.roundRect ? g.roundRect(x + 54 - w / 2, y - 78, w, 20, 5) : g.rect(x + 54 - w / 2, y - 78, w, 20); g.fill();
+  g.fillStyle = "#FBF1E4"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(title, x + 54, y - 67);
+  g.restore();
+}
+function drawRod(g, ax, ay, bx, by, st, S, nib) {
+  const k = S / 1.25;
+  const base = { x: ax, y: ay - 22 * k };
+  const dx = bx - base.x, dy = by - base.y, d = Math.hypot(dx, dy) || 1;
+  const tip = { x: base.x + dx / d * 34 * k, y: base.y + dy / d * 20 * k - 34 * k };
+  g.save();
+  g.strokeStyle = "#8C6A4A"; g.lineWidth = 2.2 * Math.min(k, 1.6); g.lineCap = "round";
+  g.beginPath(); g.moveTo(base.x, base.y); g.lineTo(tip.x, tip.y); g.stroke();
+  const bob = by + Math.sin(animT * 3) * 1.5 + (st === 1 ? 5 : 0) + (nib || 0);
+  g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 0.9;
+  g.beginPath(); g.moveTo(tip.x, tip.y); g.quadraticCurveTo((tip.x + bx) / 2, Math.max(tip.y, bob) + 18, bx, bob - 3); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1;
+  const rp = (animT * 0.8) % 1;
+  g.globalAlpha = 1 - rp; g.beginPath(); g.ellipse(bx, by + 2, 6 + rp * 14, 2 + rp * 4, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = "#FBF1E4"; g.beginPath(); g.arc(bx, bob, 4.2, 0, Math.PI); g.fill();
+  g.fillStyle = "#C8412F"; g.beginPath(); g.arc(bx, bob, 4.2, Math.PI, TAU); g.fill();
+  g.restore();
+}
+
+function lifeDrawables(list) {
+  if (sceneId !== "overworld") return;
+  const vy0 = cam.y - VH / 2 - 260, vy1 = cam.y + VH / 2 + 260;
+  LIFE_OBJS.forEach(b => {
+    if (b.y < vy0 || b.y > vy1 + 200) return;
+    if (b.type === "bazaar") list.push({ y: b.y, draw: () => drawBazaarStall(ctx, b) });
+    else if (b.type === "bzarch") list.push({ y: b.y, draw: () => drawBzArch(ctx, b) });
+    else if (b.type === "lsign") list.push({ y: b.y, draw: () => drawLSign(ctx, b) });
+    else if (b.type === "laochen") list.push({ y: b.y, draw: () => drawLaochen(ctx, b) });
+    else if (b.type === "coach") list.push({ y: b.y, draw: () => drawCoach(ctx, b) });
+    else if (b.type === "pawn") list.push({ y: b.y, draw: () => drawPawn(ctx, b) });
+  });
+  // 地摊（画在人下面一点）
+  if (ST.open) list.push({ y: ST.y - 30, draw: () => drawStall(ctx, ST, player.name, true) });
+  remotes.forEach(r => {
+    if (r.st && r.hasPos) list.push({ y: r.st.y - 30, draw: () => drawStall(ctx, r.st, displayName(r.nick, r.uid), false) });
+    if (r.fs && r.hasPos && r.scene === "overworld") list.push({ y: r.y + 2, draw: () => drawRod(ctx, r.x, r.y, r.fs.x, r.fs.y, r.fs.st, 1.25 * actorSize(r), 0) });
+  });
+  if (FS.st && FS.st !== "cast" && FS.st !== "land") list.push({ y: player.y + 2, draw: () => drawRod(ctx, player.x, player.y, FS.bx, FS.by, FS.st === "bite" ? 1 : 0, 1.25 * actorSize(player), FS.nib > 0 ? 3 : 0) });
+}
+// 最上层：咬钩感叹号、拉鱼条、飞起来的鱼
+function lifeTop() {
+  if (sceneId !== "overworld") return;
+  const g = ctx;
+  if (FS.st === "cast") {
+    const p = 1 - FS.t / 0.5;
+    const x = player.x + (FS.bx - player.x) * p, y = player.y - 40 + (FS.by - player.y + 40) * p - Math.sin(p * Math.PI) * 60;
+    g.fillStyle = "#C8412F"; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill();
+  }
+  if (FS.st === "bite") {
+    g.save();
+    g.font = "900 34px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 5; g.strokeStyle = "rgba(251,241,228,.95)";
+    const s = 1 + Math.sin(animT * 20) * 0.1;
+    g.translate(FS.bx, FS.by - 30); g.scale(s, s);
+    g.strokeText("！", 0, 0); g.fillStyle = "#C8412F"; g.fillText("！", 0, 0);
+    g.restore();
+  }
+  if (FS.st === "reel") {
+    const W = 170, H = 16, x = player.x - W / 2, y = player.y - 70 * actorSize(player) - 46;
+    g.save();
+    g.fillStyle = "rgba(251,241,228,.95)"; g.strokeStyle = "rgba(62,56,48,.6)"; g.lineWidth = 1.5;
+    g.beginPath(); g.roundRect ? g.roundRect(x - 8, y - 26, W + 16, H + 36, 10) : g.rect(x - 8, y - 26, W + 16, H + 36); g.fill(); g.stroke();
+    g.fillStyle = "#3E3830"; g.font = "700 13px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("按 E / 空格：竖线进绿区就拉！ " + FS.hits + "/" + FS.need, player.x, y - 13);
+    g.fillStyle = "#D8CFBE"; g.fillRect(x, y, W, H);
+    g.fillStyle = "rgba(91,155,144,.85)"; g.fillRect(x + (FS.z - FS.zw / 2) * W, y, FS.zw * W, H);
+    g.fillStyle = "#C8412F"; g.fillRect(x + FS.m * W - 2, y - 4, 4, H + 8);
+    for (let i = 0; i < 3; i++) { g.fillStyle = i < FS.miss ? "#C8412F" : "rgba(62,56,48,.2)"; g.beginPath(); g.arc(x + W - 6 - i * 12, y + H + 9, 3.5, 0, TAU); g.fill(); }
+    g.restore();
+  }
+  if (FS.st === "land" && FS.fish) {
+    const p = 1 - FS.flyT / 0.7;
+    const x = FS.bx + (player.x - FS.bx) * p, y = FS.by + (player.y - 60 - FS.by) * p - Math.sin(p * Math.PI) * 90;
+    drawFishShape(g, x, y, FS.fish.id === "kun" ? 70 : 30, FS.fish.c, false, animT * 12);
+  }
+}
+
+// ======================================================================
+// 钓鱼
+// ======================================================================
+const ESCAPE_LINES = ["鱼跑了。它说：下次一定。", "差一点！鱼回头看了你一眼。", "空军了……钓鱼佬的事，能叫空军吗？", "鱼：已读。", "它挣脱了，顺便带走了你的饵。"];
+function fishHint() {
+  if (!FS.st) return "甩一竿" + (LF.bait > 0 ? " · 开光鱼饵 ×" + LF.bait : "");
+  if (FS.st === "wait") return "等鱼咬钩…（E 收竿）";
+  if (FS.st === "bite") return "咬钩了！快按 E";
+  if (FS.st === "reel") return "按 E 拉！";
+  return "……";
+}
+function fishCancel(msg) {
+  FS.st = null; FS.fish = null;
+  if (msg) showToast(msg);
+  NET.lastSent = "";
+}
+function rollFish() {
+  const rain = WX.rain > 0.3 ? 1.3 : 1, bait = LF.bait > 0 ? 2 : 1;
+  const ws = {};
+  let sum = 0;
+  GACHA_TIER_ORDER.forEach(t => { ws[t] = GACHA_TIERS[t].p * (t === "N" ? 1 : rain * bait); sum += ws[t]; });
+  let r = Math.random() * sum, tier = "N";
+  for (const t of GACHA_TIER_ORDER) { r -= ws[t]; if (r <= 0) { tier = t; break; } }
+  const pool = FISH.filter(f => f.t === tier);
+  return pick(pool);
+}
+function fishPress() {
+  if (!FS.st) return;
+  if (FS.st === "wait") { fishCancel("收竿……什么都没有。鱼在水下笑。"); AU.soft(); return; }
+  if (FS.st === "bite") {
+    const f = rollFish();
+    if (LF.bait > 0) { LF.bait--; saveLife(); }
+    FS.fish = f; FS.st = "reel";
+    const T = { N: [1, 0.36, 0.9], R: [2, 0.28, 1.1], SR: [2, 0.22, 1.3], SSR: [3, 0.17, 1.5], UR: [3, 0.13, 1.7] }[f.t];
+    FS.need = f.junk ? 1 : T[0]; FS.zw = T[1]; FS.mv = T[2]; FS.hits = 0; FS.miss = 0; FS.m = 0; FS.dir = 1;
+    FS.z = rand(0.25, 0.75); FS.t = 14;
+    AU.pop();
+    NET.lastSent = "";
+    return;
+  }
+  if (FS.st === "reel") {
+    if (Math.abs(FS.m - FS.z) <= FS.zw / 2) {
+      FS.hits++; AU.knock();
+      crossFloat(player.x + rand(-20, 20), player.y - 90 * actorSize(player), "拉！", "#3E6E62", 16);
+      if (FS.hits >= FS.need) { FS.st = "land"; FS.flyT = 0.7; AU.bell(); NET.lastSent = ""; return; }
+      FS.z = rand(0.15, 0.85); FS.mv *= 1.12;
+    } else {
+      FS.miss++; AU.soft();
+      if (FS.miss >= 3) { fishCancel(pick(ESCAPE_LINES)); }
+    }
+  }
+}
+function fishInteract(spot) {
+  if (FS.st) { fishPress(); return; }
+  if (player.ride || player.with) { showToast("先下车再钓鱼"); return; }
+  if (grannyHeld()) { showToast("先把奶奶送到再说"); return; }
+  if (GYM.on) return;
+  FS.spot = spot; FS.st = "cast"; FS.t = 0.5;
+  FS.bx = spot.bx + rand(-30, 30); FS.by = spot.by + rand(-16, 16);
+  player.x = spot.x; player.y = spot.y + 2;
+  const dx = FS.bx - player.x, dy = FS.by - player.y;
+  player.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  if (dx) player.hFace = dx > 0 ? "right" : "left";
+  setPose("sit", true);
+  AU.pop();
+  NET.lastSent = "";
+}
+function fishLanded() {
+  const f = FS.fish;
+  const cm = Math.round(rand(f.cm[0], f.cm[1]));
+  const rec = !FD[f.id] || cm > FD[f.id];
+  const isNew = !FD[f.id];
+  if (rec) FD[f.id] = cm;
+  LF.caught++;
+  LF.lastCatch = [f.i, cm, Date.now()];
+  saveLife();
+  FS.st = null; FS.fish = null;
+  NET.lastSent = "";
+  if (f.t === "SSR" || f.t === "UR") {
+    for (let i = 0; i < 40; i++) particles.push({ type: "spark", x: player.x + rand(-50, 50), y: player.y - rand(0, 90), vx: rand(-50, 50), vy: rand(-90, -20), life: rand(0.8, 1.8), max: 1.8 });
+    setTimeout(() => AU.chime(), 200);
+  }
+  openCatch(f, cm, isNew, rec);
+}
+
+// ======================================================================
+// 健身房：哼将教厚肌（举鼎），哈将教薄肌（跳绳）
+// ======================================================================
+const GYM_COST = 10;
+function gymStart(mode) {
+  if (GYM.on) return;
+  if (player.ride || player.with) { showToast("先下车，车不能带进健身房"); return; }
+  if (FS.st) fishCancel();
+  if (merit < GYM_COST) { AU.soft(); showToast("练一组要 " + GYM_COST + " 功德，还差 " + (GYM_COST - merit) + " 点"); return; }
+  merit -= GYM_COST; updateHud();
+  Object.assign(GYM, { on: true, mode, t: mode === "thick" ? 10 : 12, reps: 0, power: 0.2, ang: 0, sp: 220, armed: false, combo: 0, hop: 0 });
+  setPose("stand", true);
+  player.facing = "down";
+  renderGymGame();
+  AU.pop();
+  NET.lastSent = "";
+}
+function gymPress() {
+  if (!GYM.on) return;
+  if (GYM.mode === "thick") {
+    GYM.power = Math.min(1.2, GYM.power + 0.11);
+    if (Math.random() < 0.4) AU.soft();
+  } else {
+    const a = ((GYM.ang % 360) + 360) % 360;
+    if (Math.abs(a - 180) < 30 && GYM.armed) {
+      GYM.armed = false; GYM.reps++; GYM.combo++; GYM.hop = 0.35; GYM.sp = Math.min(520, GYM.sp + 16);
+      AU.knock();
+      crossFloat(player.x + rand(-20, 20), player.y - 80 * actorSize(player), GYM.combo > 4 ? "连跳 ×" + GYM.combo : "跳！", "#3E6E62", 15);
+    } else if (Math.abs(a - 180) >= 30) {
+      GYM.combo = 0; AU.soft();
+    }
+  }
+}
+function gymTick(dt) {
+  if (!GYM.on) return;
+  if ($("lifeModal").classList.contains("hidden")) { gymEnd(); return; }
+  GYM.t -= dt;
+  if (GYM.mode === "thick") {
+    GYM.power -= dt * 0.38;
+    if (GYM.power >= 1) {
+      GYM.reps++; GYM.power = 0.3; AU.knock();
+      crossFloat(player.x + rand(-20, 20), player.y - 100 * actorSize(player), "嘿！举起来了 ×" + GYM.reps, "#C8412F", 16);
+      for (let i = 0; i < 10; i++) particles.push({ type: "spark", x: player.x + rand(-30, 30), y: player.y - rand(60, 110), vx: rand(-30, 30), vy: rand(-40, -10), life: 0.7, max: 0.7 });
+    }
+    GYM.power = Math.max(0, GYM.power);
+  } else {
+    const before = ((GYM.ang % 360) + 360) % 360;
+    GYM.ang += GYM.sp * dt;
+    const a = ((GYM.ang % 360) + 360) % 360;
+    if (before < 150 && a >= 150) GYM.armed = true;
+    if (before < 210 && a >= 210 && GYM.armed) { GYM.armed = false; GYM.combo = 0; crossFloat(player.x, player.y - 80 * actorSize(player), "绊了一下", "#8A8276", 13); }
+    GYM.hop = Math.max(0, GYM.hop - dt);
+  }
+  updateGymGame();
+  if (GYM.t <= 0) gymEnd();
+}
+function gymEnd() {
+  if (!GYM.on) return;
+  GYM.on = false;
+  const mode = GYM.mode, reps = GYM.reps;
+  const key = mode === "thick" ? "thick" : "lean";
+  const before = musLv(MS[key]);
+  const rbefore = rankOf(mode === "thick" ? THICK_RANKS : LEAN_RANKS, before);
+  MS[key] += reps;
+  MS.show = true;
+  LF.pump = reps > 0 ? 45 : 0;
+  saveLife();
+  const after = musLv(MS[key]);
+  const rafter = rankOf(mode === "thick" ? THICK_RANKS : LEAN_RANKS, after);
+  NET.lastSent = "";
+  if (!$("lifeModal").classList.contains("hidden")) renderGym(reps ? (mode === "thick" ? "这组举了 " + reps + " 下鼎！" : "这组跳了 " + reps + " 下！")
+    + (rafter !== rbefore ? " 升级：「" + rafter + "」" : "") : "一下都没成……哼将说：功德不退，下次加油。");
+  if (rafter !== rbefore) { AU.bell(); setTimeout(() => AU.chime(), 250); crossFloat(player.x, player.y - 120 * actorSize(player), "「" + rafter + "」", "#C8992E", 22); }
+}
+
+// ======================================================================
+// 地摊：买卖都走服务器的点对点消息
+// ======================================================================
+function canStallHere() {
+  if (sceneId !== "overworld") return "只能在寺外摆摊";
+  if (player.y > RD.top - 60 && player.y < RD.bot + 60) return "马路上不能摆摊，车会撞翻";
+  if (player.y < 2000) return "寺里清净，去山门外摆吧（红尘路口往南）";
+  if (Math.hypot((player.x - LAKE.x) / (LAKE.rx + 60), (player.y - LAKE.y) / (LAKE.ry + 60)) < 1) return "离湖太近了，货会被鱼叼走";
+  let clash = false;
+  remotes.forEach(r => { if (r.st && Math.hypot(r.st.x - player.x, r.st.y - player.y) < 130) clash = true; });
+  if (clash) return "这里已经有别人的摊了，挪一挪";
+  if (BAZAAR_OBJS.some(b => Math.abs(b.x - player.x) < 110 && Math.abs(b.y - player.y) < 90)) return "别挡着非遗摊主做生意";
+  return "";
+}
+function stallOpen() {
+  if (!GD.permit) { showToast("先去新加坡小贩摊买一块地摊布"); return; }
+  const why = canStallHere();
+  if (why) { AU.soft(); showToast(why); return; }
+  ST.open = true; ST.x = Math.round(player.x); ST.y = Math.round(player.y + 40); ST.sold = 0;
+  saveLife(); AU.bell();
+  showToast("开张了！别的猫走到摊前按 E 就能买");
+}
+function stallClose(quiet) {
+  if (!ST.open) return;
+  ST.g.forEach(r => { GD[r[0]] = Math.min(999, (GD[r[0]] || 0) + r[2]); });
+  ST.g = []; ST.open = false;
+  saveLife();
+  if (!quiet) showToast("收摊了，货都回了行囊" + (ST.sold ? " · 今天卖了 " + ST.sold + " 件" : ""));
+}
+function stallList(id, price, qty) {
+  price = clamp(Math.floor(+price || 0), 1, 99999);
+  qty = clamp(Math.floor(+qty || 0), 1, GD[id] || 0);
+  if (!GOOD[id] || id === "permit" || !qty) return;
+  const ex = ST.g.find(r => r[0] === id && r[1] === price);
+  if (!ex && ST.g.length >= 6) { showToast("一个摊最多摆 6 样"); return; }
+  gdAdd(id, -qty);
+  if (ex) ex[2] += qty; else ST.g.push([id, price, qty]);
+  saveLife();
+}
+function stallUnlist(i) {
+  const r = ST.g[i];
+  if (!r) return;
+  ST.g.splice(i, 1);
+  gdAdd(r[0], r[2]);
+}
+function parseStall(s) {
+  if (!s || typeof s !== "object" || !isFinite(s.x) || !isFinite(s.y) || !Array.isArray(s.g)) return null;
+  const g = [];
+  s.g.slice(0, 6).forEach(r => {
+    if (!Array.isArray(r) || !GOOD[r[0]] || r[0] === "permit") return;
+    const p = Math.floor(+r[1]), q = Math.floor(+r[2]);
+    if (p >= 1 && p <= 99999 && q >= 1 && q <= 999) g.push([r[0], p, q]);
+  });
+  return { x: clamp(+s.x, 0, WORLD.w), y: clamp(+s.y, 0, WORLD.h), n: cleanText(s.n).slice(0, 10), g };
+}
+function lifeDm(from, d) {
+  if (!d || typeof d !== "object") return;
+  if (d.k === "buy") {
+    const id = String(d.g || ""), p = Math.floor(+d.p), nonce = String(d.id || "").slice(0, 24);
+    const r = ST.open && ST.g.find(x => x[0] === id && x[1] === p && x[2] > 0);
+    if (!r) { NET.room.send({ t: "dm", to: from, d: { k: "no", id: nonce } }); return; }
+    r[2]--;
+    if (!r[2]) ST.g.splice(ST.g.indexOf(r), 1);
+    merit += p; ST.sold++;
+    updateHud(); saveLife();
+    NET.room.send({ t: "dm", to: from, d: { k: "ok", id: nonce } });
+    const who = remotes.get(from);
+    AU.bell();
+    showToast((who ? displayName(who.nick, who.uid) : "有只猫") + " 买走了「" + GOOD[id].n + "」· 功德 +" + p);
+    crossFloat(ST.x, ST.y - 90, "卖出 +" + p, "#C8992E", 18);
+    if (!$("lifeModal").classList.contains("hidden") && LM.view === "mystall") renderMyStall();
+  } else if (d.k === "gift") {
+    const n = clamp(Math.floor(+d.n || 0), 1, 100);
+    const who = remotes.get(from);
+    merit += n; updateHud(); AU.bell();
+    showToast((who ? displayName(who.nick, who.uid) : "有只猫") + " 送了你 " + n + " 功德");
+    crossFloat(player.x, player.y - 100 * actorSize(player), "收到功德 +" + n, "#C8992E", 18);
+  } else if (d.k === "ok" || d.k === "no") {
+    const pb = PB.get(String(d.id));
+    if (!pb || pb.peer !== from) return;
+    PB.delete(String(d.id));
+    if (d.k === "ok") {
+      gdAdd(pb.g, 1);
+      AU.bell();
+      showToast("买到了「" + GOOD[pb.g].n + "」· 功德 -" + pb.p + " · 在行囊（K）里");
+    } else {
+      merit += pb.p; updateHud();
+      AU.soft(); showToast("没买成，卖完了或者改价了 · 功德退回");
+    }
+    if (LM.view === "pstall" && !$("lifeModal").classList.contains("hidden")) renderPStall(LM.peer);
+  }
+}
+function stallBuy(peer, id, p) {
+  const r = remotes.get(peer);
+  if (!r || !r.st) { showToast("摊主已经走了"); return; }
+  if (!NET.room || !NET.room.send) { showToast("没连上服务器，买不了"); return; }
+  if (PB.size >= 3) { showToast("慢点慢点，上一笔还没成交"); return; }
+  if (merit < p) { AU.soft(); showToast("功德还差 " + (p - merit) + " 点"); return; }
+  const nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  merit -= p; updateHud();
+  PB.set(nonce, { peer, g: id, p, at: Date.now() });
+  if (!NET.room.send({ t: "dm", to: peer, d: { k: "buy", id: nonce, g: id, p } })) {
+    PB.delete(nonce); merit += p; updateHud(); showToast("网络断了，没买成");
+    return;
+  }
+  showToast("讨价还价中……");
+}
+
+// ======================================================================
+// 吃的
+// ======================================================================
+const COFFEE_FORTUNES = [
+  "杯底是一只猫：最近会有人主动找你说话。", "杯底像一座桥：过了红尘路口，好事在对面。", "杯底像条鱼：去忘忧湖，今天手气不错。",
+  "杯底一团乱：说明你最近想太多，喝口茶吧。", "杯底什么都没有：恭喜，没有烦恼。", "杯底像个鼎：去健身房，你缺的是肌肉，不是运气。",
+  "杯底像个扭蛋：菩萨说，下一抽有戏。", "杯底像位老奶奶：她在路口等你。",
+];
+function eatFood(id) {
+  let F = FOODS.find(f => f.id === id);
+  if (!GD[id] || !F) return;
+  gdAdd(id, -1);
+  AU.pop();
+  if (F.mystery) {
+    const r = Math.random();
+    if (r < 0.2) { showToast("罐头里是……空气。包装上写着「仅供参考」。"); return; }
+    if (r < 0.3) { merit += 50; updateHud(); showToast("罐头里塞着一卷功德！功德 +50"); AU.bell(); return; }
+    F = pick(FOODS.filter(f => !f.mystery));
+    showToast("罐头里是「" + F.n + "」！");
+  }
+  if (F.buff) BUFF[F.buff] = Math.max(BUFF[F.buff], F.sec);
+  if (F.m) { merit += F.m; updateHud(); }
+  if (F.fortune) setTimeout(() => showToast("咖啡渣占卜：" + pick(COFFEE_FORTUNES) + " 功德 +" + F.m), F === FOODS.find(f => f.id === id) ? 0 : 1400);
+  else if (F.say) setTimeout(() => showToast(F.say), F.id === id ? 0 : 1400);
+}
+function showCraft(id) {
+  const C = CRAFT_BY[id];
+  if (!C || !GD[id]) return;
+  if (LF.craftCd > 0) { showToast("刚显摆过，歇一会儿"); return; }
+  LF.craftCd = 4;
+  doEmote(id);
+  for (let i = 0; i < 14; i++) particles.push({ type: "spark", x: player.x + rand(-30, 30), y: player.y - rand(30, 90), vx: rand(-30, 30), vy: rand(-50, -15), life: rand(0.6, 1.2), max: 1.2 });
+  AU.chime();
+}
+
+// ======================================================================
+// 通用弹窗：行囊 / 非遗摊 / 地摊 / 图鉴 / 钓到了 / 健身房
+// ======================================================================
+const LM = { view: null, peer: null, b: null };
+function lmOpen(title, sub, view) {
+  LM.view = view;
+  $("lifeTitle").textContent = title;
+  $("lifeSub").textContent = sub || "";
+  $("lifeBody").textContent = "";
+  $("lifeModal").classList.remove("hidden");
+  return $("lifeBody");
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function lmBtn(text, fn, main) {
+  const b = el("button", "life-btn" + (main ? " main" : ""), text);
+  b.addEventListener("click", fn);
+  return b;
+}
+function goodCard(id, extra) {
+  const G = GOOD[id];
+  const c = el("div", "life-card");
+  c.style.setProperty("--tc", G.c);
+  const tag = G.kind === "fish" ? GACHA_TIERS[G.f.t].n : G.kind === "look" ? SLOT_NAME[G.s] : G.kind === "food" ? "吃的" : G.kind === "craft" ? "特产" : "道具";
+  c.append(el("span", "tier", tag), el("b", null, G.n));
+  if (G.kind === "fish") c.append(el("small", null, G.f.d));
+  else c.append(el("small", null, G.d));
+  if (extra) extra(c);
+  return c;
+}
+function openBazaar(b) {
+  LM.b = b;
+  renderBazaar();
+}
+function renderBazaar() {
+  const S = LM.b.S;
+  const body = lmOpen(S.from + " · " + S.k, S.info, "bazaar");
+  body.append(el("div", "life-line", S.who + "：「" + S.line + "」"));
+  const grid = el("div", "life-grid");
+  S.goods.forEach(id => {
+    const G = GOOD[id];
+    grid.append(goodCard(id, c => {
+      const have = GD[id] || 0;
+      c.append(el("small", "note", (G.kind === "permit" ? (have ? "已经有了" : "") : "行囊里有 " + have)));
+      const row = el("div", "life-row");
+      if (!(G.kind === "permit" && have)) row.append(lmBtn(G.v + " 功德 · 买", () => {
+        if (merit < G.v) { AU.soft(); showToast("功德还差 " + (G.v - merit) + " 点"); return; }
+        merit -= G.v; updateHud();
+        gdAdd(id, 1);
+        if (G.kind === "look" && !LK[G.s]) { LK[G.s] = id; saveLife(); }
+        AU.pop(); setTimeout(() => AU.bell(), 180);
+        showToast("买到「" + G.n + "」· 功德 -" + G.v + (G.kind === "look" && LK[G.s] === id ? " · 已经穿上了" : ""));
+        renderBazaar();
+      }, true));
+      if (G.kind === "look" && have) row.append(lmBtn(LK[G.s] === id ? "脱下" : "穿上", () => { toggleLook(id); renderBazaar(); }));
+      if (G.kind === "food" && have) row.append(lmBtn("吃一个", () => { eatFood(id); renderBazaar(); }));
+      if (G.kind === "craft" && have) row.append(lmBtn("显摆一下", () => { $("lifeModal").classList.add("hidden"); showCraft(id); }));
+      if (G.kind !== "permit" && have) row.append(lmBtn("卖回给摊主 +" + pawnPrice(id), () => { sellGood(id, 1, S.who); renderBazaar(); }));
+      if (G.kind === "permit" && have) row.append(lmBtn("去摆摊", () => openMyStall(), true));
+      c.append(row);
+    }));
+  });
+  body.append(grid);
+  body.append(el("div", "wish-tip", "功德：" + merit + " · 买到的东西在行囊（K）里 · 摊主按六成价回收自家的货\n别的东西拿去摆摊街西头的「貔貅当铺」，什么都收"));
+}
+function toggleLook(id) {
+  const L = LOOK_BY[id];
+  if (!L || !GD[id]) return;
+  if (LK[L.s] === id) { delete LK[L.s]; showToast("脱下了" + L.n); }
+  else { LK[L.s] = id; showToast("换上了" + L.n); AU.pop(); }
+  saveLife();
+}
+function openPack() {
+  if (!started || modalOpen()) return;
+  renderPack();
+}
+function renderPack() {
+  const body = lmOpen("行 囊", "装扮 · 吃的 · 鱼篓 · 肌肉 · 摆摊", "pack");
+  // 肌肉
+  const T = musLv(MS.thick), Lv = musLv(MS.lean);
+  const M = musCalc(T, Lv, false);
+  const mus = el("div", "life-line");
+  mus.textContent = "厚肌「" + rankOf(THICK_RANKS, T) + "」· 薄肌「" + rankOf(LEAN_RANKS, Lv) + "」· 体型 ×" + (M ? M.k.toFixed(2) : "1.00") + (MS.show ? "" : "（肌肉收起来了）");
+  body.append(mus);
+  const top = el("div", "life-row center");
+  if (MS.thick || MS.lean) top.append(lmBtn(MS.show ? "收起肌肉" : "亮出肌肉", () => { MS.show = !MS.show; saveLife(); renderPack(); }));
+  top.append(lmBtn(ST.open ? "管理我的摊" : "摆摊", () => openMyStall(), true));
+  top.append(lmBtn("钓鱼图鉴", () => openDex()));
+  body.append(top);
+  const ids = Object.keys(GD).filter(id => GD[id] > 0);
+  const sec = (name, list, fn) => {
+    if (!list.length) return;
+    body.append(el("div", "life-h", name));
+    const grid = el("div", "life-grid");
+    list.forEach(id => grid.append(goodCard(id, c => { c.append(el("small", "note", "×" + GD[id])); const row = el("div", "life-row"); fn(id, row); c.append(row); })));
+    body.append(grid);
+  };
+  sec("装扮", ids.filter(id => GOOD[id].kind === "look"), (id, row) => row.append(lmBtn(LK[GOOD[id].s] === id ? "脱下" : "穿上", () => { toggleLook(id); renderPack(); }, LK[GOOD[id].s] !== id)));
+  sec("吃的", ids.filter(id => GOOD[id].kind === "food"), (id, row) => row.append(lmBtn("吃一个", () => { eatFood(id); renderPack(); }, true)));
+  sec("特产", ids.filter(id => GOOD[id].kind === "craft"), (id, row) => row.append(lmBtn("拿出来显摆", () => { $("lifeModal").classList.add("hidden"); showCraft(id); }, true)));
+  const fish = ids.filter(id => GOOD[id].kind === "fish");
+  sec("鱼篓", fish, (id, row) => row.append(lmBtn((GOOD[id].f.junk ? "扔掉 +" : "放生 +") + GOOD[id].v, () => { releaseFish(id, 1); renderPack(); }, true)));
+  if (fish.length > 1) {
+    const sum = fish.reduce((s, id) => s + GOOD[id].v * GD[id], 0);
+    const allRow = el("div", "life-row center"); body.append(allRow);
+    allRow.append(lmBtn("全部放生 · 功德 +" + sum, () => { fish.forEach(id => releaseFish(id, GD[id], true)); showToast("鱼篓空了 · 功德 +" + sum); AU.bell(); renderPack(); }, true));
+  }
+  if (!ids.length) body.append(el("div", "gacha-empty", "行囊还是空的。\n出山门、过红尘路口一直往南：\n万国非遗市集逛逛，忘忧湖钓钓鱼，健身房练练肌肉。"));
+}
+function releaseFish(id, n, quiet) {
+  const G = GOOD[id];
+  if (!G || G.kind !== "fish" || !GD[id]) return;
+  n = Math.min(n, GD[id]);
+  gdAdd(id, -n);
+  merit += G.v * n; updateHud();
+  if (!quiet) { AU.chime(); showToast((G.f.junk ? "把「" + G.n + "」扔进了垃圾桶" : "放生了「" + G.n + "」，它游走前回头看了你一眼") + " · 功德 +" + G.v * n); }
+}
+function openCatch(f, cm, isNew, rec) {
+  const T = GACHA_TIERS[f.t];
+  const body = lmOpen(f.junk ? "钓上来一个……" : "钓到了！", "忘忧湖 · 第 " + LF.caught + " 条", "catch");
+  const card = el("div", "life-card big " + f.t);
+  card.style.setProperty("--tc", T.c);
+  card.append(el("span", "tier", T.n), el("b", null, f.n + " · " + cm + " cm"), el("small", null, f.d));
+  if (isNew) card.append(el("small", "note", "图鉴新收录！"));
+  else if (rec) card.append(el("small", "note", "破纪录了！"));
+  body.append(card);
+  const row = el("div", "life-row center");
+  row.append(lmBtn((f.junk ? "捡去扔掉 · 功德 +" : "放生 · 功德 +") + f.v, () => {
+    merit += f.v; updateHud(); AU.chime();
+    showToast(f.junk ? "湖干净了一点 · 功德 +" + f.v : "放生了「" + f.n + "」· 功德 +" + f.v);
+    crossFloat(player.x, player.y - 100, "功德 +" + f.v, "#C8992E", 18);
+    $("lifeModal").classList.add("hidden");
+  }, true));
+  if (!f.junk) row.append(lmBtn("收进鱼篓（能摆摊卖）", () => { gdAdd("y_" + f.id, 1); showToast("「" + f.n + "」进了鱼篓"); $("lifeModal").classList.add("hidden"); }));
+  body.append(row);
+}
+function openDex() {
+  const seen = Object.keys(FD).length;
+  const body = lmOpen("忘忧湖图鉴", "钓鱼佬老陈的小本本 · 已收录 " + seen + " / " + FISH.length + " · 一共钓上来 " + LF.caught + " 条", "dex");
+  body.append(el("div", "life-line", "老陈：「" + pick(["钓鱼佬永不空军。", "鱼不咬钩，是因为你心不静。", "下雨天，大鱼多。", "放生也是功德。钓上来再放下，才算真放下。", "开光鱼饵，稀有鱼翻倍，不信你试试。"]) + "」"));
+  const row = el("div", "life-row center");
+  row.append(lmBtn("开光鱼饵 ×5 · 20 功德（现有 " + LF.bait + "）", () => {
+    if (merit < 20) { AU.soft(); showToast("功德还差 " + (20 - merit) + " 点"); return; }
+    merit -= 20; LF.bait += 5; updateHud(); saveLife(); AU.pop();
+    showToast("开光鱼饵 +5 · 稀有鱼概率翻倍");
+    openDex();
+  }, true));
+  body.append(row);
+  const grid = el("div", "life-grid");
+  FISH.forEach(f => {
+    const T = GACHA_TIERS[f.t];
+    const c = el("div", "life-card" + (FD[f.id] ? "" : " dim"));
+    c.style.setProperty("--tc", T.c);
+    c.append(el("span", "tier", T.n), el("b", null, FD[f.id] ? f.n : "？？？"));
+    c.append(el("small", null, FD[f.id] ? f.d : "还没钓到过。"));
+    if (FD[f.id] && !f.junk) c.append(el("small", "note", "最大 " + FD[f.id] + " cm · 放生 +" + f.v));
+    grid.append(c);
+  });
+  body.append(grid);
+}
+function openGym(note) { if (!GYM.on) renderGym(note); }
+function renderGym(note) {
+  const T = musLv(MS.thick), Lv = musLv(MS.lean);
+  const M = musCalc(T, Lv, false);
+  const body = lmOpen("哼哈金刚健身房", "山门的哼哈二将下班后开的 · 每组 " + GYM_COST + " 功德", "gym");
+  if (note) body.append(el("div", "life-line strong", note));
+  const bar = (name, lv, rank, col) => {
+    const w = el("div", "life-mus");
+    w.append(el("span", null, name + "「" + rank + "」"));
+    const b = el("div", "life-bar"); const f = el("i"); f.style.width = Math.round(lv * 100) + "%"; f.style.background = col; b.append(f);
+    w.append(b);
+    return w;
+  };
+  body.append(bar("厚肌", T, rankOf(THICK_RANKS, T), "#C8412F"), bar("薄肌", Lv, rankOf(LEAN_RANKS, Lv), "#3E6E62"));
+  body.append(el("div", "life-line", "现在体型 ×" + (M ? M.k.toFixed(2) : "1.00") + "。厚肌让你变大变壮，练到「金刚猫」以上车都撞不动你；薄肌让你出腹肌、走路更快。"));
+  const row = el("div", "life-row center");
+  row.append(lmBtn("厚肌训练 · 举香炉鼎", () => gymStart("thick"), true));
+  row.append(lmBtn("薄肌训练 · 跳绳", () => gymStart("lean"), true));
+  if (MS.thick || MS.lean) row.append(lmBtn(MS.show ? "收起肌肉" : "亮出肌肉", () => { MS.show = !MS.show; saveLife(); renderGym(); }));
+  body.append(row);
+  body.append(el("div", "wish-tip", "哼将：「哼！」举鼎：狂按空格 / E 把力量顶满一次算一下。\n哈将：「哈！」跳绳：绳子转到下面（绿区）时按一次空格 / E。"));
+}
+function renderGymGame() {
+  const thick = GYM.mode === "thick";
+  const body = lmOpen(thick ? "厚肌训练 · 举香炉鼎" : "薄肌训练 · 跳绳", thick ? "哼将：「哼！把鼎举过头顶！」" : "哈将：「哈！绳子到脚下再跳！」", "gymgame");
+  const info = el("div", "life-line strong", "");
+  const stage = el("div", "life-stage");
+  let fill = null, dot = null;
+  if (thick) {
+    const b = el("div", "life-bar tall"); fill = el("i"); fill.style.background = "#C8412F"; b.append(fill); stage.append(b);
+  } else {
+    const ring = el("div", "life-ring"); ring.append(el("span", "win")); dot = el("span", "dot"); ring.append(dot); stage.append(ring);
+  }
+  const btn = lmBtn(thick ? "嘿！（空格 / E）" : "跳！（空格 / E）", e => { e.preventDefault(); gymPress(); }, true);
+  btn.classList.add("big");
+  const brow = el("div", "life-row center"); brow.append(btn);
+  body.append(info, stage, brow);
+  GYM.els = { info, fill, dot };
+  updateGymGame();
+}
+function updateGymGame() {
+  const E = GYM.els;
+  if (!E) return;
+  E.info.textContent = "剩 " + Math.max(0, GYM.t).toFixed(1) + " 秒 · 已经 " + GYM.reps + " 下" + (GYM.mode === "lean" && GYM.combo > 2 ? " · 连跳 ×" + GYM.combo : "");
+  if (E.fill) E.fill.style.width = Math.round(Math.min(1, GYM.power) * 100) + "%";
+  if (E.dot) E.dot.style.transform = "rotate(" + (GYM.ang % 360) + "deg) translateY(-58px)";
+}
+function openMyStall() {
+  renderMyStall();
+}
+function renderMyStall() {
+  const body = lmOpen("我的地摊", ST.open ? "开张中 · 已卖出 " + ST.sold + " 件 · 别的猫在摊前按 E 就能买" : "铺开地摊布，把行囊里的东西卖给别的猫", "mystall");
+  if (!GD.permit) {
+    body.append(el("div", "gacha-empty", "还没有地摊布。\n去万国非遗市集的「新加坡 · 小贩」摊，\n找小贩中心阿姨买一块（30 功德）。"));
+    return;
+  }
+  const nameRow = el("div", "life-row center");
+  const inp = el("input", "life-input"); inp.maxLength = 10; inp.placeholder = "摊名（可不填）"; inp.value = ST.n;
+  inp.addEventListener("change", () => { ST.n = cleanText(inp.value).slice(0, 10); saveLife(); });
+  nameRow.append(inp);
+  nameRow.append(ST.open ? lmBtn("收摊", () => { stallClose(); renderMyStall(); }) : lmBtn("在这里开张", () => { ST.n = cleanText(inp.value).slice(0, 10); stallOpen(); renderMyStall(); }, true));
+  body.append(nameRow);
+  body.append(el("div", "life-h", "摊上（最多 6 样）"));
+  if (!ST.g.length) body.append(el("div", "life-line", "还没摆东西。从下面挑，定个价就能上架。"));
+  ST.g.forEach((r, i) => {
+    const row = el("div", "life-list");
+    row.append(el("span", null, GOOD[r[0]].n + " ×" + r[2] + " · 每个 " + r[1] + " 功德"));
+    row.append(lmBtn("下架", () => { stallUnlist(i); renderMyStall(); }));
+    body.append(row);
+  });
+  body.append(el("div", "life-h", "行囊里能卖的"));
+  const ids = Object.keys(GD).filter(id => GD[id] > 0 && id !== "permit");
+  if (!ids.length) body.append(el("div", "life-line", "行囊里没有能卖的东西。去钓鱼、逛市集吧。"));
+  ids.forEach(id => {
+    const G = GOOD[id];
+    const row = el("div", "life-list");
+    row.append(el("span", null, G.n + " ×" + GD[id] + (LK[G.s] === id ? "（穿着）" : "")));
+    const pr = el("input", "life-input num"); pr.type = "number"; pr.min = 1; pr.max = 99999; pr.value = G.v; pr.title = "单价（功德）";
+    const qt = el("input", "life-input num"); qt.type = "number"; qt.min = 1; qt.max = GD[id]; qt.value = 1; qt.title = "数量";
+    row.append(el("small", null, "价"), pr, el("small", null, "个"), qt, lmBtn("上架", () => { stallList(id, pr.value, qt.value); renderMyStall(); }, true));
+    body.append(row);
+  });
+  body.append(el("div", "wish-tip", "上架的东西从行囊里拿出来摆着；收摊、关页面都会退回行囊。别的猫买走时，功德直接到账。"));
+}
+function renderPStall(peer) {
+  const r = remotes.get(peer);
+  LM.peer = peer;
+  if (!r || !r.st) { $("lifeModal").classList.add("hidden"); showToast("摊主收摊了"); return; }
+  const owner = displayName(r.nick, r.uid);
+  const body = lmOpen(r.st.n || owner + "的地摊", "摊主：" + owner + " · 你的功德 " + merit, "pstall");
+  if (!r.st.g.length) body.append(el("div", "gacha-empty", "摊上空空的，卖完了。"));
+  const grid = el("div", "life-grid");
+  r.st.g.forEach(row => {
+    const [id, p, q] = row;
+    grid.append(goodCard(id, c => {
+      c.append(el("small", "note", "剩 " + q + " 个 · 你有 " + (GD[id] || 0)));
+      const rr = el("div", "life-row");
+      rr.append(lmBtn(p + " 功德 · 买一个", () => stallBuy(peer, id, p), true));
+      c.append(rr);
+    }));
+  });
+  body.append(grid);
+}
+
+// ======================================================================
+// 交互入口 · 提示 · 联网
+// ======================================================================
+const LIFE_ACTS = {
+  fish: b => fishInteract(b),
+  fishnpc: () => openDex(),
+  bazaar: b => openBazaar(b),
+  gym: () => openGym(),
+  gym_thick: () => { renderGym(); gymStart("thick"); },
+  gym_lean: () => { renderGym(); gymStart("lean"); },
+  pstall: b => renderPStall(b.peer),
+  mystall: () => openMyStall(),
+  pawn: () => renderPawn(),
+};
+const LIFE_HINTS = {
+  fish: () => fishHint(),
+  fishnpc: () => "看图鉴 · 买开光鱼饵",
+  bazaar: b => "逛逛 · " + b.S.who,
+  gym: () => "看看自己的肌肉",
+  gym_thick: () => "厚肌训练 · 举鼎（" + GYM_COST + " 功德一组）",
+  gym_lean: () => "薄肌训练 · 跳绳（" + GYM_COST + " 功德一组）",
+  pstall: () => "逛逛这个地摊",
+  mystall: () => "看看自己的摊",
+  pawn: () => "什么都收 · 把用不着的东西换成功德",
+};
+function lifeDyn() {
+  if (sceneId !== "overworld") return [];
+  const out = [];
+  if (ST.open) out.push({ id: "mystall", x: ST.x, y: ST.y, act: "mystall", title: ST.n || "我的地摊", range: 80 });
+  remotes.forEach((r, peer) => {
+    if (r.st) out.push({ id: "ps_" + peer, x: r.st.x, y: r.st.y, act: "pstall", peer, title: r.st.n || (displayName(r.nick, r.uid) + "的地摊"), range: 85, prio: 1.2 });
+  });
+  return out;
+}
+function lifeNet() {
+  const z = {};
+  const lk = SLOTS.map(s => LK[s] || 0);
+  if (lk.some(Boolean)) z.lk = lk;
+  if (MS.show && (MS.thick > 0 || MS.lean > 0)) z.mu = [Math.round(musLv(MS.thick) * 100), Math.round(musLv(MS.lean) * 100), LF.pump > 0 ? 1 : 0];
+  if (FS.st && FS.st !== "cast" && FS.st !== "land") z.fs = [Math.round(FS.bx), Math.round(FS.by), FS.st === "bite" ? 1 : FS.st === "reel" ? 2 : 0];
+  if (LF.lastCatch) z.fc = LF.lastCatch;
+  if (GYM.on) z.gy = GYM.mode === "thick" ? 1 : 2;
+  if (ST.open) z.st = { x: ST.x, y: ST.y, n: ST.n, g: ST.g.map(r => [r[0], r[1], r[2]]) };
+  if (LF.em) z.em = LF.em;
+  return z;
+}
+function lifePeer(r, z) {
+  z = z && typeof z === "object" ? z : {};
+  const lk = Array.isArray(z.lk) ? z.lk : [];
+  r.lk = {};
+  SLOTS.forEach((s, i) => { const id = lk[i]; if (typeof id === "string" && LOOK_BY[id] && LOOK_BY[id].s === s) r.lk[s] = id; });
+  const mu = z.mu;
+  r.mu = Array.isArray(mu) ? { T: clamp(+mu[0] || 0, 0, 100) / 100, L: clamp(+mu[1] || 0, 0, 100) / 100, pump: !!mu[2] } : null;
+  const fs = z.fs;
+  r.fs = Array.isArray(fs) && isFinite(fs[0]) && isFinite(fs[1]) ? { x: clamp(+fs[0], 0, WORLD.w), y: clamp(+fs[1], 0, WORLD.h), st: clamp(Math.floor(+fs[2] || 0), 0, 2) } : null;
+  const fc = z.fc;
+  if (Array.isArray(fc) && FISH[fc[0]] && isFinite(fc[2])) {
+    const at = +fc[2];
+    if (r.fcAt !== undefined && at > r.fcAt && Math.abs(Date.now() - at) < 15000) {
+      const f = FISH[fc[0]], cm = clamp(Math.floor(+fc[1] || 0), 1, 9999);
+      crossFloat(r.x, r.y - 100, "钓到「" + f.n + "」" + cm + "cm", GACHA_TIERS[f.t].c, f.t === "UR" || f.t === "SSR" ? 20 : 15);
+      if (f.t === "UR" || f.t === "SSR") sysMsg(displayName(r.nick, r.uid) + " 在忘忧湖钓到了「" + f.n + "」！");
+    }
+    if (r.fcAt === undefined || at > r.fcAt) r.fcAt = at;
+  } else if (r.fcAt === undefined) r.fcAt = 0;
+  r.gy = clamp(Math.floor(+z.gy || 0), 0, 2);
+  r.st = parseStall(z.st);
+  const em = z.em;
+  if (Array.isArray(em) && (EMOTES[em[0]] || CRAFT_BY[em[0]]) && isFinite(em[1])) {
+    const at = +em[1], to = typeof em[2] === "string" ? em[2] : "";
+    if (r.emAt !== undefined && at > r.emAt && Math.abs(Date.now() - at) < 10000) remoteEmote(r, em[0], at, to);
+    if (r.emAt === undefined || at > r.emAt) { r.emAt = at; r.em = { k: em[0], at: Date.now(), to }; }
+  } else if (r.emAt === undefined) r.emAt = 0;
+}
+
+// 键盘：钓鱼 / 健身时空格和 E 归这里管
+window.addEventListener("keydown", e => {
+  if (!started || e.repeat) return;
+  if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
+  const k = e.key.toLowerCase();
+  if (GYM.on && (k === " " || k === "e")) { e.preventDefault(); e.stopImmediatePropagation(); gymPress(); return; }
+  if (FS.st && !modalOpen() && (k === " " || k === "e")) { e.preventDefault(); e.stopImmediatePropagation(); fishPress(); return; }
+  if (k === "k" && !modalOpen()) { e.stopImmediatePropagation(); openPack(); }
+}, true);
+$("packBtn").addEventListener("click", openPack);
+$("lifeClose").addEventListener("click", () => $("lifeModal").classList.add("hidden"));
+
+function lifeTick(dt) {
+  if (!LF.dmHooked && NET.room && NET.room.onDm) { LF.dmHooked = true; NET.room.onDm(lifeDm); }
+  if (!started || screenMode) return;
+  BUFF.tea = Math.max(0, BUFF.tea - dt);
+  BUFF.pizza = Math.max(0, BUFF.pizza - dt);
+  BUFF.fire = Math.max(0, BUFF.fire - dt);
+  if (LF.pump > 0) { LF.pump -= dt; if (LF.pump <= 0) NET.lastSent = ""; }
+  if (BUFF.fire > 0 && Math.random() < dt * 25) {
+    const dir = player.facing === "left" ? -1 : player.facing === "right" ? 1 : 0;
+    const k = actorSize(player);
+    particles.push({ type: "spark", x: player.x + dir * 22 * k, y: player.y - 34 * k, vx: dir * rand(60, 120) + rand(-20, 20), vy: (dir ? rand(-20, 10) : rand(40, 80)), life: 0.5, max: 0.5 });
+  }
+  // 买东西超时：退钱
+  const now = Date.now();
+  PB.forEach((pb, id) => { if (now - pb.at > 8000) { PB.delete(id); merit += pb.p; updateHud(); showToast("摊主没回应，功德退回"); } });
+  // 钓鱼
+  if (FS.st) {
+    if (player.moving || sceneId !== "overworld" || player.ride || (FS.spot && dist(player.x, player.y, FS.spot.x, FS.spot.y) > 90)) fishCancel("收竿了");
+    else if (FS.st === "cast") { FS.t -= dt; if (FS.t <= 0) { FS.st = "wait"; FS.t = rand(2.5, 7) * (WX.rain > 0.3 ? 0.75 : 1); AU.soft(); NET.lastSent = ""; } }
+    else if (FS.st === "wait") {
+      FS.t -= dt; FS.nib = Math.max(0, FS.nib - dt);
+      if (Math.random() < dt * 0.5) FS.nib = 0.25;
+      if (FS.t <= 0) { FS.st = "bite"; FS.t = 1.0; AU.pop(); NET.lastSent = ""; }
+    } else if (FS.st === "bite") { FS.t -= dt; if (FS.t <= 0) fishCancel(pick(ESCAPE_LINES)); }
+    else if (FS.st === "reel") {
+      FS.m += FS.dir * FS.mv * dt;
+      if (FS.m > 1) { FS.m = 1; FS.dir = -1; } if (FS.m < 0) { FS.m = 0; FS.dir = 1; }
+      FS.t -= dt;
+      if (FS.t <= 0) fishCancel(pick(ESCAPE_LINES));
+    } else if (FS.st === "land") { FS.flyT -= dt; if (FS.flyT <= 0) fishLanded(); }
+  }
+  gymTick(dt);
+  // 哼哈二将喊口号
+  LF.hengT -= dt;
+  if (LF.hengT <= 0) {
+    LF.hengT = rand(3, 6);
+    const gym = LIFE_OBJS.find(o => o.id === "gym");
+    if (sceneId === "overworld" && dist(player.x, player.y, gym.x, gym.y + 80) < 500) {
+      const heng = Math.random() < 0.5;
+      const c = LIFE_OBJS.find(o => o.id === (heng ? "coachHeng" : "coachHa"));
+      crossFloat(c.x, c.y - (heng ? 130 : 110), heng ? pick(["哼！", "哼！再来一组！", "哼！鼎都举不起，怎么扛事？"]) : pick(["哈！", "哈！核心收紧！", "哈！薄肌才是真功夫！"]), heng ? "#C8412F" : "#3E6E62", 16);
+    }
+  }
+  uiTick(dt);
+  LF.sec -= dt;
+  if (LF.sec <= 0) { LF.sec = 1; if (!$("lifeModal").classList.contains("hidden") && LM.view === "pstall") { const r = remotes.get(LM.peer); if (!r || !r.st) renderPStall(LM.peer); } }
+}
+
+// ======================================================================
+// 互动按钮（打招呼 / 击掌 / 合十 / 送功德 / 看摊）· 操作提示浮在动作条上方 · 小地图
+// ======================================================================
+const EMOTES = {
+  hi: { t: "喵～你好呀！", c: "#3E6E62" },
+  five: { t: "击掌！", c: "#C8412F" },
+  pray: { t: "合十 · 阿弥陀佛", c: "#C8992E" },
+  heart: { t: "比心 ♥", c: "#E86A9A" },
+};
+const SOC = { peer: null, key: "", fiveCd: new Map(), giftT: 0 };
+function emoteText(k) { return EMOTES[k] ? EMOTES[k].t : CRAFT_BY[k] ? CRAFT_BY[k].show : ""; }
+function emoteCol(k) { return EMOTES[k] ? EMOTES[k].c : "#5B7A6C"; }
+function doEmote(k, to) {
+  LF.em = [k, Date.now(), to || ""];
+  NET.lastSent = "";
+  const k2 = actorSize(player);
+  crossFloat(player.x, player.y - 92 * k2, emoteText(k), emoteCol(k), 17);
+  if (k === "five" && to) {
+    const r = remotes.get(to);
+    if (r && r.em && r.em.k === "five" && r.em.to === NET.myPeer && Date.now() - r.em.at < 5000) fiveDone(r);
+  }
+  if (k === "pray") player.bowTimer = 1.4;
+}
+function remoteEmote(r, k, at, to) {
+  crossFloat(r.x, r.y - 92 * actorSize(r), emoteText(k), emoteCol(k), 17);
+  if (k === "five" && to === NET.myPeer) {
+    const mine = LF.em;
+    if (mine && mine[0] === "five" && mine[2] === r.peer && Date.now() - mine[1] < 5000) fiveDone(r);
+    else showToast(displayName(r.nick, r.uid) + " 举起爪子要跟你击掌！5 秒内点「击掌」");
+  } else if (k === "hi" && to === NET.myPeer) showToast(displayName(r.nick, r.uid) + " 跟你打招呼：喵～");
+}
+function fiveDone(r) {
+  const last = SOC.fiveCd.get(r.peer) || 0;
+  if (Date.now() - last < 30000) return;
+  SOC.fiveCd.set(r.peer, Date.now());
+  merit += 3; updateHud(); AU.bell();
+  showToast("和 " + displayName(r.nick, r.uid) + " 击掌成功！功德 +3");
+  const mx = (player.x + r.x) / 2, my = (player.y + r.y) / 2 - 60;
+  for (let i = 0; i < 24; i++) particles.push({ type: "spark", x: mx + rand(-14, 14), y: my + rand(-14, 14), vx: rand(-80, 80), vy: rand(-80, 20), life: rand(0.6, 1.2), max: 1.2 });
+}
+function giftMerit(peer) {
+  const r = remotes.get(peer);
+  if (!r) return;
+  if (!NET.room || !NET.room.send) { showToast("没连上服务器，送不了"); return; }
+  if (SOC.giftT > 0) { showToast("慢点送，" + Math.ceil(SOC.giftT) + " 秒后再送"); return; }
+  if (merit < 10) { AU.soft(); showToast("功德不够 10 点"); return; }
+  if (!NET.room.send({ t: "dm", to: peer, d: { k: "gift", n: 10 } })) { showToast("网络断了，没送出去"); return; }
+  merit -= 10; updateHud(); SOC.giftT = 3;
+  AU.pop();
+  showToast("送了 " + displayName(r.nick, r.uid) + " 10 功德");
+  crossFloat(r.x, r.y - 100 * actorSize(r), "功德 +10", "#C8992E", 16);
+}
+// 离自己最近的另一只猫（同一场景、120 像素内）
+function nearestCat() {
+  let best = null, bd = 130;
+  remotes.forEach(r => {
+    if (!r.hasPos || r.scene !== sceneId || r.w) return;
+    const d = dist(player.x, player.y, r.x, r.y);
+    if (d < bd) { bd = d; best = r; }
+  });
+  return best;
+}
+function socBtn(text, fn, cls) {
+  const b = document.createElement("button");
+  b.className = "soc-btn" + (cls ? " " + cls : "");
+  b.textContent = text;
+  b.addEventListener("click", e => { e.stopPropagation(); fn(); });
+  return b;
+}
+function renderSocial(r) {
+  const bar = $("socialBar");
+  bar.textContent = "";
+  const name = document.createElement("span");
+  name.className = "soc-name";
+  name.textContent = displayName(r.nick, r.uid);
+  bar.append(name,
+    socBtn("打招呼", () => doEmote("hi", r.peer)),
+    socBtn("击掌", () => doEmote("five", r.peer), "hot"),
+    socBtn("合十", () => doEmote("pray", r.peer)),
+    socBtn("比心", () => doEmote("heart", r.peer)),
+    socBtn("送 10 功德", () => giftMerit(r.peer)));
+  if (r.st) bar.append(socBtn("看 TA 的摊", () => renderPStall(r.peer)));
+  if (player.ride && RIDES[player.ride] && !RIDES[player.ride].ski) bar.append(socBtn("邀请上车 V", () => rideRequest("inv")));
+}
+// 操作提示和互动条：始终浮在动作条上面，不被挡住
+function placeDock() {
+  const pb = $("poseBar"), hint = $("hint"), bar = $("socialBar");
+  const base = (pb && !pb.classList.contains("hidden") ? pb.getBoundingClientRect().height + 16 : 0) + 14;
+  hint.style.bottom = base + "px";
+  const hv = !hint.classList.contains("hidden");
+  bar.style.bottom = (base + (hv ? hint.offsetHeight + 10 : 0)) + "px";
+}
+function uiTick(dt) {
+  LF.craftCd = Math.max(0, (LF.craftCd || 0) - dt);
+  SOC.giftT = Math.max(0, SOC.giftT - dt);
+  const bar = $("socialBar");
+  const r = started && !modalOpen() && !player.with ? nearestCat() : null;
+  if (!r) { bar.classList.add("hidden"); SOC.peer = null; SOC.key = ""; }
+  else {
+    const key = r.peer + "|" + r.nick + "|" + !!r.st + "|" + (player.ride || "");
+    if (key !== SOC.key) { SOC.key = key; renderSocial(r); }
+    bar.classList.remove("hidden");
+  }
+  placeDock();
+  mmTick(dt);
+}
+
+// ---------- 小地图 ----------
+const MM = { big: false, bg: null, sig: "", t: 0 };
+const MM_LABELS = [
+  [1300, 470, "观音大殿"], [690, 530, "敏华厂"], [700, 820, "财神庙"], [1900, 820, "文曲星殿"], [700, 1330, "求子殿"], [1900, 1330, "罗汉堂"],
+  [1780, 1210, "许愿池"], [950, 1150, "许愿树"], [1300, 1760, "山门"], [1640, 2040, "扭蛋机"], [1300, 2430, "红尘路口"], [1300, 2700, "菜市场"],
+  [1300, 3180, "万国非遗市集"], [1300, 3500, "自在摆摊街"], [600, 3390, "貔貅当铺"], [480, 3600, "健身房"], [1500, 3930, "忘忧湖"],
+];
+function mmLayout() {
+  const mm = $("miniMap");
+  const top = mm.getBoundingClientRect().top || 70;
+  const wMax = MM.big ? Math.min(300, VW * 0.42) : (VW < 640 ? 74 : 104);
+  const hMax = MM.big ? Math.max(180, VH - top - 24) : (VW < 640 ? 122 : 172);
+  const sc = Math.min(wMax / WORLD.w, hMax / WORLD.h);
+  return { s: sc, w: Math.round(WORLD.w * sc), h: Math.round(WORLD.h * sc) };
+}
+function mmBuild(L) {
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(L.w * DPR); c.height = Math.ceil(L.h * DPR);
+  const g = c.getContext("2d");
+  g.scale(DPR * L.s, DPR * L.s);
+  g.fillStyle = "#D5E2C4"; g.fillRect(0, 0, WORLD.w, WORLD.h);
+  g.fillStyle = "rgba(242,231,206,.75)"; g.fillRect(360, 250, 1880, 1650);
+  g.strokeStyle = "#E9E0C8"; g.lineCap = "round";
+  ROADS.forEach(r => { g.lineWidth = Math.max(r.wd, 70); g.beginPath(); g.moveTo(r.x1, r.y1); g.lineTo(r.x2, r.y2); g.stroke(); });
+  g.fillStyle = "#77726A"; g.fillRect(0, RD.top, WORLD.w, RD.bot - RD.top);
+  g.fillStyle = "#FBF1E4"; for (let i = 0; i < 6; i++) g.fillRect(RD.cw - RD.cwW / 2, RD.top + 18 + i * 44, RD.cwW, 22);
+  g.fillStyle = "#E6DCC4"; g.fillRect(400, 2960, 1800, 440);
+  g.fillStyle = "#DCCFB2"; g.fillRect(400, 3420, 1800, 150);
+  curObjsOver().forEach(b => {
+    if (b.type === "lake" || b.type === "pond") { g.fillStyle = "#7FAFB0"; g.beginPath(); g.ellipse(b.x, b.y, b.rx, b.ry, 0, 0, TAU); g.fill(); }
+    else if (b.type === "hall" || b.type === "factory") { g.fillStyle = b.id === "gym" ? "#C8412F" : b.type === "factory" ? "#6A7FA0" : "#B5442F"; g.fillRect(b.x - b.w / 2, b.y - (b.h || 120) - 20, b.w, (b.h || 120) + 20); }
+    else if (b.type === "gate") { g.fillStyle = "#B5442F"; g.fillRect(b.x - b.w / 2, b.y - 70, b.w, 70); }
+    else if (b.type === "tree") { g.fillStyle = "#5B8C3E"; g.beginPath(); g.arc(b.x, b.y - 30, 60, 0, TAU); g.fill(); }
+    else if (b.type === "bazaar") { g.fillStyle = b.S.aw[0]; g.fillRect(b.x - 74, b.y - 70, 148, 70); }
+    else if (b.type === "market") { g.fillStyle = "#A07A52"; g.fillRect(b.x - b.w / 2, b.y - 70, b.w, 70); }
+    else if (b.type === "pawn") { g.fillStyle = "#5A3E2B"; g.fillRect(b.x - b.w / 2, b.y - 110, b.w, 110); }
+    else if (b.type === "gachamachine") { g.fillStyle = "#C8992E"; g.beginPath(); g.arc(b.x, b.y - 30, 45, 0, TAU); g.fill(); }
+  });
+  if (MM.big) {
+    g.font = "700 " + Math.round(12 / L.s) + "px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 3 / L.s; g.strokeStyle = "rgba(251,241,228,.9)"; g.fillStyle = "#3E3830";
+    MM_LABELS.forEach(([x, y, t]) => { g.strokeText(t, x, y); g.fillText(t, x, y); });
+  }
+  return c;
+}
+const curObjsOver = () => SCENES.overworld.objs;
+function mmTick(dt) {
+  const mm = $("miniMap");
+  if (!started || screenMode) return;
+  const sh = sidePanelShift();
+  mm.style.display = sh.x || sh.y ? "none" : "";   // 侧栏开着时先收起来，别叠在一起
+  MM.t -= dt;
+  if (MM.t > 0) return;
+  MM.t = 0.12;
+  const hr = document.querySelector("#hud .hud-right");
+  if (hr) mm.style.top = Math.round(hr.getBoundingClientRect().bottom + 8) + "px";
+  const L = mmLayout();
+  const sig = L.w + "x" + L.h + "|" + MM.big + "|" + DPR;
+  if (sig !== MM.sig) {
+    MM.sig = sig; MM.bg = mmBuild(L);
+    mm.width = Math.ceil(L.w * DPR); mm.height = Math.ceil(L.h * DPR);
+    mm.style.width = L.w + "px"; mm.style.height = L.h + "px";
+  }
+  const g = mm.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(MM.bg, 0, 0);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const P = (x, y) => [x * L.s, y * L.s];
+  const dot = (x, y, r, fill, stroke) => { const [px, py] = P(x, y); g.beginPath(); g.arc(px, py, r, 0, TAU); g.fillStyle = fill; g.fill(); if (stroke) { g.lineWidth = 1.5; g.strokeStyle = stroke; g.stroke(); } };
+  if (sceneId !== "overworld") {
+    g.fillStyle = "rgba(62,56,48,.55)"; g.fillRect(0, 0, L.w, L.h);
+    g.fillStyle = "#FBF1E4"; g.font = "700 12px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("在财神庙里", L.w / 2, L.h / 2);
+    return;
+  }
+  // 镜头范围
+  const [cx, cy] = P(cam.x - VW / 2, cam.y - VH / 2);
+  g.strokeStyle = "rgba(200,65,47,.55)"; g.lineWidth = 1; g.strokeRect(cx, cy, VW * L.s, VH * L.s);
+  // 地摊
+  const stall = (st) => { const [px, py] = P(st.x, st.y); g.fillStyle = "#3E5A8C"; g.fillRect(px - 3, py - 3, 6, 6); };
+  if (ST.open) stall(ST);
+  remotes.forEach(r => { if (r.st) stall(r.st); });
+  if (GR.on) dot(GR.x, GR.y, 2.5, "#E86A9A");
+  remotes.forEach(r => { if (r.hasPos && r.scene === "overworld") dot(r.x, r.y, MM.big ? 4 : 3, "#3E6E62", "#FBF1E4"); });
+  const pulse = 1 + Math.sin(animT * 5) * 0.25;
+  dot(player.x, player.y, (MM.big ? 5 : 3.6) * pulse, "#C8412F", "#FBF1E4");
+}
+function mmToggle() { MM.big = !MM.big; MM.t = 0; $("miniMap").classList.toggle("big", MM.big); }
+$("miniMap").addEventListener("click", mmToggle);
+window.addEventListener("keydown", e => {
+  if (!started || e.repeat || modalOpen()) return;
+  if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
+  if (e.key.toLowerCase() === "m") mmToggle();
+});
 
 // ---------- 菜单 ----------
 let previewT = 0;
