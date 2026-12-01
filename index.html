@@ -318,6 +318,24 @@
   .acc-link { margin-top: 4px; background: none; border: none; color: var(--ink-dim); font-size: 12.5px; text-decoration: underline; }
 
   /* ===== 背包 / 修炼 ===== */
+  .gacha-stat { margin-top: 10px; font-size: 13.5px; letter-spacing: 1px; color: var(--ink-dim); }
+  .gacha-stat b { color: var(--cinnabar); font-size: 22px; margin: 0 2px; }
+  .gacha-stage { margin-top: 12px; min-height: 120px; max-height: 46vh; overflow-y: auto; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; text-align: left; padding: 4px; }
+  .gacha-empty { grid-column: 1 / -1; text-align: center; color: var(--ink-dim); padding: 26px 8px; font-size: 14px; line-height: 1.9; white-space: pre-line; }
+  .gacha-card { border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.65); border: 2px solid var(--tc);
+    display: flex; flex-direction: column; gap: 3px; animation: gachaPop .5s both; }
+  .gacha-card .tier { align-self: flex-start; font-size: 11px; color: #fff; background: var(--tc); padding: 0 9px; border-radius: 999px; letter-spacing: 3px; }
+  .gacha-card b { font-size: 15px; letter-spacing: 1px; }
+  .gacha-card small { font-size: 11.5px; color: var(--ink-dim); line-height: 1.5; }
+  .gacha-card small.line { color: var(--ink); font-style: italic; }
+  .gacha-card small.note { color: var(--tc); font-weight: 700; }
+  .gacha-card.SSR { box-shadow: 0 0 14px rgba(200,153,46,.55); }
+  .gacha-card.UR { background: linear-gradient(135deg, #FFF1D6, #FFD9D0, #E6DCFF); box-shadow: 0 0 20px rgba(200,65,47,.55); }
+  @keyframes gachaPop { 0% { transform: scale(.3) rotate(-10deg); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
+  .gacha-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .gacha-btns .modal-btn { padding: 11px 26px; }
+  .gacha-btns .modal-btn:disabled { opacity: .4; cursor: default; }
   .bag-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; text-align: left; }
   .bag-item { border: 1px solid rgba(200,153,46,.45); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,.5);
     display: flex; flex-direction: column; gap: 4px; }
@@ -402,7 +420,7 @@
       <button type="button" class="acc-link hidden" id="logoutBtn">退出登录</button>
     </form>
     <button id="enterBtn">入寺</button>
-    <div class="menu-foot">WASD 走动 · 1/2/3 摆姿势 · 4/5/6 机车·跑车·飞机 · E 互动 · 财神庙可以进去逛 · 敏华厂可以打螺丝攒功德 · 小狗可换许愿币 · 山门外红尘路口扶奶奶过马路（G 用法宝）· 开车时 V 邀请别人上车、R 用强拉卡</div>
+    <div class="menu-foot">WASD 走动 · 1/2/3 摆姿势 · 4/5/6 机车·跑车·飞机 · E 互动 · 财神庙可以进去逛 · 敏华厂可以打螺丝攒功德 · 小狗可换许愿币 · 山门外红尘路口扶奶奶过马路（G 用法宝）· L 菩萨扭蛋机· 开车时 V 邀请别人上车、R 用强拉卡</div>
   </div>
 </div>
 
@@ -418,6 +436,7 @@
     <button class="hud-chip" id="realmChip" style="font-family:inherit;cursor:pointer">境界 <span class="gold" id="realmText">凡猫</span></button>
   </div>
   <div class="hud-right">
+    <button class="hud-btn" id="gachaBtn">扭蛋 L <span class="gold" id="gachaLeft"></span></button>
     <button class="hud-btn" id="bagBtn">背包 B</button>
     <button class="hud-btn" id="cultBtn">修炼 C</button>
     <button class="hud-btn" id="screenBtn">大屏</button>
@@ -433,6 +452,19 @@
     <div id="bagList" class="bag-list"></div>
     <div class="wish-tip">功德：<b id="bagMerit">0</b> · 搭车：靠近别人的机车 / 跑车 / 飞机按 F</div>
     <button class="modal-btn" id="bagClose">收起</button>
+  </div>
+</div>
+
+<!-- 菩萨扭蛋机 -->
+<div id="gachaModal" class="modal hidden">
+  <div class="modal-box" style="width:min(560px,94vw)">
+    <div class="modal-title">菩萨扭蛋机</div>
+    <div class="modal-title from">抽的不是道具，是缘分 · 新猫送 15 次 · 每 3 小时补到 3 次</div>
+    <div id="gachaStat" class="gacha-stat"></div>
+    <div id="gachaStage" class="gacha-stage"></div>
+    <div class="gacha-btns"><button class="modal-btn" id="gachaOne">扭一次</button><button class="modal-btn" id="gachaAll" style="background:var(--cinnabar)">全扭了</button></div>
+    <div class="wish-tip">概率：离谱 1% · 传说 4% · 史诗 12% · 稀有 25% · 普通 58% · 15 抽保底传说 · 重复的道具化成功德</div>
+    <button class="modal-btn" id="gachaClose" style="background:transparent;color:var(--ink-dim);margin-top:6px">回去逛</button>
   </div>
 </div>
 
@@ -2596,6 +2628,7 @@ window.addEventListener("keydown", e => {
     else if (k === "b") openBag();
     else if (k === "c") openCult();
     else if (k === "g") useRoadItem();
+    else if (k === "l") openGacha();
     else if (k === "v") rideRequest("inv");
     else if (k === "r") rideRequest("pull");
     else if (k === " ") knockWoodfish();   // 空格 = 敲一下木鱼
@@ -2618,7 +2651,8 @@ function modalOpen() {
     || !$("ingotGame").classList.contains("hidden")
     || !$("screwGame").classList.contains("hidden")
     || !$("bagModal").classList.contains("hidden")
-    || !$("cultModal").classList.contains("hidden");
+    || !$("cultModal").classList.contains("hidden")
+    || !$("gachaModal").classList.contains("hidden");
 }
 
 // ---------- 姿势 / 物件交互 ----------
@@ -2829,6 +2863,7 @@ function findNear() {
       : nearTarget.act === "ingots" ? "接元宝 · 攒功德"
       : nearTarget.act === "screw" ? "打卡上工 · 打螺丝攒功德"
       : nearTarget.act === "granny" ? crossHint()
+      : nearTarget.act === "gacha" ? (LT.left > 0 ? "扭一扭 · 还有 " + LT.left + " 次" : "看看下次补货时间")
       : nearTarget.act === "warden" ? (CR.slot ? "听大爷唠两句" : "10 功德换一件过马路法宝")
       : nearTarget.act === "lamp" ? (loadLamps() >= 9 ? "九盏灯都已点亮" : "供奉招财灯 · 50 功德")
       : "驻足片刻";
@@ -2843,7 +2878,7 @@ $("hint").addEventListener("click", () => { if (hintRide) togglePassenger(); els
 // Esc 关掉背包 / 修炼面板
 window.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  ["bagModal", "cultModal"].forEach(id => $(id).classList.add("hidden"));
+  ["bagModal", "cultModal", "gachaModal"].forEach(id => $(id).classList.add("hidden"));
 });
 
 function interact(b) {
@@ -2889,6 +2924,9 @@ function interact(b) {
     return;
   } else if (b.act === "granny") {
     grannyInteract();
+    return;
+  } else if (b.act === "gacha") {
+    openGacha();
     return;
   } else if (b.act === "warden") {
     wardenInteract();
@@ -3878,6 +3916,7 @@ function loop(now) {
     featuresTick(dt);
     crossTick(dt);
     rideCardTick(dt);
+    gachaTick(dt);
     netTick(dt);
     draw();
   }
@@ -3899,6 +3938,7 @@ function update(dt) {
       dx /= len; dy /= len;
       const rd = player.ride ? RIDES[player.ride] : null;
       let sp = (rd ? rd.speed : PLAYER_SPEED * (1 + 0.04 * CULT.realm)) * (player.bowTimer > 0 ? 0.3 : 1);
+      sp *= gachaSpeed(rd);
       if (grannyHeld()) sp = Math.min(sp, grannySpeed() + 16);   // 牵着奶奶，只能跟她一样慢
       const sc = curScene();
       let nx = player.x + dx * sp * dt, ny = player.y + dy * sp * dt;
@@ -3977,6 +4017,7 @@ function draw() {
       else if (b.type === "rlight") drawRLight(ctx, b);
       else if (b.type === "rsign") drawRSign(ctx, b);
       else if (b.type === "market") drawMarket(ctx, b);
+      else if (b.type === "gachamachine") drawGachaMachine(ctx, b);
     } });
   });
   crossDrawables(list);
@@ -4045,10 +4086,12 @@ function renderBag() {
   const box = $("bagList");
   box.textContent = "";
   ITEMS.forEach(it => {
+    if (it.gacha && !INV.owned.includes(it.id)) return;      // 抽奖道具：抽到了才显示
     const own = INV.owned.includes(it.id), on = INV.eq === it.id;
     const card = document.createElement("div");
     card.className = "bag-item" + (on ? " on" : "");
-    const b = document.createElement("b"); b.textContent = it.name;
+    const b = document.createElement("b"); b.textContent = (it.gacha ? "【" + GACHA_TIERS[it.gacha].n + "】" : "") + it.name;
+    if (it.gacha) b.style.color = GACHA_TIERS[it.gacha].c;
     const sm = document.createElement("small"); sm.textContent = it.desc;
     const btn = document.createElement("button");
     btn.textContent = on ? "收起" : own ? "拿在手上" : it.price + " 功德 · 换";
@@ -4154,7 +4197,7 @@ function drawHeld(g, a, S) {
     g.beginPath(); g.arc(gx, gy - 7, 3.6, 0, TAU); g.fill();
     g.fillStyle = "#C8412F"; g.fillRect(gx - 3.5, gy - 4, 7, 1.6);
     if (Math.random() < 0.05) particles.push({ type: "spark", x: a.x + gx * S, y: a.y + (gy - 12) * S, vx: rand(-6, 6), vy: rand(-20, -8), life: 0.8, max: 0.8 });
-  }
+  } else drawGachaHeld(g, a, it, side, dir, hx);
   g.restore();
 }
 
@@ -4185,6 +4228,8 @@ function cultRate() {
   if (nearCushion()) r *= 1.5;
   if (INV.eq === "beads") r *= 1.5;
   if (INV.eq === "gourd") r += 1;
+  if (INV.eq === "holyscrew") r *= 1.3;
+  if (INV.eq === "putuan") r *= 1.5;
   if (sceneId === "overworld" && WX.rain > 0.3) r *= (INV.eq === "umbrella" ? 1.4 : 1.2);   // 雨中悟道
   if (sceneId === "overworld" && WX.snow > 0.3) r *= 1.3;                                   // 雪夜清修
   return r;
@@ -4545,7 +4590,7 @@ function featuresTick(dt) {
     syncCultUi();
   }
   // 淋雨提示 + 水滴
-  const wet = sceneId === "overworld" && (WX.rain > 0.3 || WX.snow > 0.5) && INV.eq !== "umbrella" && !player.with && player.ride !== "plane";
+  const wet = sceneId === "overworld" && (WX.rain > 0.3 || WX.snow > 0.5) && INV.eq !== "umbrella" && INV.eq !== "moon" && !player.with && player.ride !== "plane";
   if (wet) {
     if (Math.random() < dt * 6) particles.push({ type: "spark", x: player.x + rand(-12, 12), y: player.y - 40, vx: 0, vy: 30, life: 0.5, max: 0.5, drip: true });
     WX.wetToast -= dt;
@@ -4751,7 +4796,7 @@ function collectSave() {
   return {
     merit, coins, xp: Math.floor(CULT.xp), realm: CULT.realm,
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
-    grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(),
+    grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT,
   };
 }
 function applySave(d) {
@@ -4771,6 +4816,8 @@ function applySave(d) {
   SafeStore.setItem("guanyinsi_grannies", CR.count);
   RC.pull = clamp(Math.floor(+d.pull || 0), 0, 999);
   savePullCards();
+  LT = parseLT(d.lotto) || newLT();      // 老账号没有抽奖记录：当新猫送 15 次
+  saveLT();
   GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
   updateHud();
   grantGift();          // 这个账号还没领过新人奖励就补发
@@ -5246,7 +5293,7 @@ const GR = {
   fade: 1, spawnT: 2.5, lastK: null,
 };
 const grannyHeld = () => GR.on && (GR.st === "follow" || GR.st === "pause" || GR.st === "deaf");
-const grannySpeed = () => GR.K.sp * (GR.dance > 0 ? 2.1 : 1);
+const grannySpeed = () => GR.K.sp * (GR.dance > 0 ? 2.1 : 1) * (INV.eq === "glasses" ? 1.5 : 1);
 
 // 路边布景：乌龟大爷（协管员）、莲花红绿灯、路牌、菜市场
 const ROAD_OBJS = [
@@ -5257,7 +5304,7 @@ const ROAD_OBJS = [
   { id: "market", x: RD.cw, y: 2790, w: 560, type: "market", title: "红尘菜市场" },
 ];
 buildings.push(GR, ...ROAD_OBJS);
-if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, remotes, NET, get merit() { return merit; } };
+if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); draw(); }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; } };
 
 function crossSay(text, sec) { GR.say = { t: text, at: Date.now() }; GR.sayT = sec || 3.2; }
 function crossFloat(x, y, text, col, size) {
@@ -5302,6 +5349,7 @@ function trafficTick(dt) {
   const bars = [];
   if (ls !== "car") bars.push({ x: RD.cw, hw: RD.cwW / 2 + 14, soft: ls === "yellow" });
   if (CR.zebra) bars.push({ x: CR.zebra.x, hw: 60, hard: true });
+  gachaBars(bars);
   LANES.forEach(L => {
     if (frozen) return;
     L.t -= dt;
@@ -5337,7 +5385,7 @@ function trafficTick(dt) {
 }
 // 这个位置有没有车撞上来
 function carAt(x, y) {
-  if (CR.freeze > 0) return null;
+  if (CR.freeze > 0 || INV.eq === "deed") return null;     // 路主撞不到
   for (const L of LANES) {
     if (y < L.base - 46 || y > L.base + 10) continue;
     for (const c of L.cars) if (c.v > 25 && Math.abs(c.x - x) < c.len / 2 + 10) return c;
@@ -5395,6 +5443,7 @@ function dropVeg(n) {
 }
 
 function grannyHit(c) {
+  if (sackCatch(c, GR.x, GR.y)) { GR.inv = 1; return; }
   if (CR.shield) {
     CR.shield = false; GR.inv = 1.6;
     AU.bell();
@@ -5426,6 +5475,7 @@ function grannySuccess() {
   if (GR.green) { gain += 5; notes.push("绿灯走斑马线 +5"); }
   if (GR.veg) { gain += GR.veg * 3; notes.push("捡回菜 +" + GR.veg * 3); }
   if (K.myst) { gain += 88; notes.push("菩萨考验 +88"); }
+  if (INV.eq === "vase") { gain *= 2; notes.push("净瓶 ×2"); }
   merit += gain;
   CR.count++;
   SafeStore.setItem("guanyinsi_grannies", CR.count);
@@ -5484,7 +5534,7 @@ function grannyTick(dt) {
     if (GR.quirkT <= 0) {
       const q = GR.K.quirk;
       if (q === "dance") { GR.st = "pause"; GR.pauseT = 1.6; crossSay(pick(GR.K.chat), 1.8); GR.quirkT = rand(3, 5); }
-      else if (q === "deaf") { GR.st = "deaf"; crossSay(pick(GR.K.chat), 99); }
+      else if (q === "deaf" && INV.eq !== "glasses") { GR.st = "deaf"; crossSay(pick(GR.K.chat), 99); }
       else if (q === "chat") { GR.st = "pause"; GR.pauseT = 1.1; crossSay(pick(GR.K.chat), 2.6); GR.quirkT = rand(4, 7); }
       else GR.quirkT = 99;
     }
@@ -5662,7 +5712,8 @@ function crossTick(dt) {
     if (!grannyHeld() && player.ride !== "plane" && !player.with && CR.pinv <= 0 && onRoad(player.y)) {
       const c = carAt(player.x, player.y);
       if (c) {
-        if (CR.shield) { CR.shield = false; AU.bell(); crossFloat(player.x, player.y - 90, "铛——！", "#C8992E", 22); syncRoadItemBtn(); }
+        if (sackCatch(c, player.x, player.y)) {}
+        else if (CR.shield) { CR.shield = false; AU.bell(); crossFloat(player.x, player.y - 90, "铛——！", "#C8992E", 22); syncRoadItemBtn(); }
         else {
           hornSnd();
           player.y = player.y < RD_MID ? RD.top - 30 : RD.bot + 30;
@@ -5809,7 +5860,7 @@ function drawCar(g, c, L) {
   g.font = (K === "truck" || K === "bus" ? "700 17px" : "700 13px") + " Kaiti, STKaiti, serif";
   g.textAlign = "center"; g.textBaseline = "middle";
   const tx = c.x + (K === "truck" ? -21 * dir : 0);
-  if (K === "truck" || K === "bus") { g.fillStyle = "#FBF1E4"; g.fillText(c.label, tx, y + labelY); }
+  if (K === "truck" || K === "bus") { g.fillStyle = "#FBF1E4"; g.fillText(INV.eq === "report" ? "周报" : c.label, tx, y + labelY); }
   else {
     const w = g.measureText(c.label).width + 12;
     g.fillStyle = K === "ebike" ? "rgba(200,65,47,.9)" : "rgba(62,56,48,.75)";
@@ -6178,6 +6229,363 @@ function syncRideCardBtns() {
 $("roadItemBtn").addEventListener("click", useRoadItem);
 $("inviteBtn").addEventListener("click", () => rideRequest("inv"));
 $("pullBtn").addEventListener("click", () => rideRequest("pull"));
+
+// ======================================================================
+// 菩萨扭蛋机：特殊道具抽奖
+// 新猫送 15 次；之后每 3 小时补到 3 次。15 抽内没出传说必出一个。
+// ======================================================================
+const LOTTO = { NEW: 15, REFILL: 3, EVERY: 3 * 3600 * 1000, PITY: 15 };
+const GACHA_TIERS = {
+  UR:  { n: "离谱", c: "#C8412F", p: 0.01, dup: 2000 },
+  SSR: { n: "传说", c: "#C8992E", p: 0.04, dup: 500 },
+  SR:  { n: "史诗", c: "#7A4E8C", p: 0.12, dup: 150 },
+  R:   { n: "稀有", c: "#3E6E62", p: 0.25, dup: 50 },
+  N:   { n: "普通", c: "#8A8276", p: 0.58, dup: 0 },
+};
+const GACHA_POOL = [
+  { id: "factory",   t: "UR",  name: "一整个敏华厂", desc: "背在背上的迷你敏华厂，24 小时自动打螺丝：每 5 秒功德 +1，烟囱真冒烟。", line: "厂长：这厂子归你了，记得交电费。" },
+  { id: "deed",      t: "UR",  name: "红尘路产权证", desc: "你就是红尘路的路主：烦恼车见你自动刹车，撞不到你，也撞不到你牵着的奶奶。", line: "盖了三个红章，其中一个是乌龟大爷的。" },
+  { id: "zebraroll", t: "SSR", name: "会说话的斑马线", desc: "一卷扛在肩上的斑马线。你走到哪，车就在哪停（外卖电动车除外），还会提醒你左右看。", line: "斑马线：左边看了吗？右边呢？" },
+  { id: "vase",      t: "SSR", name: "观音同款净瓶（拼夕夕版）", desc: "扶奶奶过马路的功德 ×2。瓶底印着「仅供参考」。", line: "菩萨：这个我没用过，你先拿着。" },
+  { id: "jindou",    t: "SSR", name: "二手筋斗云", desc: "走路速度 ×1.6。二手的，偶尔熄火一秒。", line: "上一任主人留言：别在雨天开。" },
+  { id: "glasses",   t: "SR",  name: "奶奶的祖传老花镜", desc: "戴上就懂奶奶：奶奶走路快一半，刘奶奶也不耳背了。", line: "镜片上还粘着一点饺子馅。" },
+  { id: "autofish",  t: "SR",  name: "会自己敲的木鱼", desc: "飘在身边自己敲：每 10 秒功德 +1。你负责躺平。", line: "咚。咚。咚。（它比你勤快）" },
+  { id: "sack",      t: "SR",  name: "烦恼回收袋", desc: "被烦恼车撞上时，直接把那辆车收进袋子，功德 +5，不会被撞回去（15 秒充能）。", line: "袋子上写着：KPI 请投左边，焦虑请投右边。" },
+  { id: "holyscrew", t: "SR",  name: "一颗开过光的螺丝", desc: "打坐修为 ×1.3。敏华厂第 99999 颗螺丝，阿福亲手开光。", line: "阿福：拧哪儿都行，别拧自己脑袋。" },
+  { id: "moon",      t: "R",   name: "加班到凌晨的月亮", desc: "悬在头顶，下雨下雪都淋不着，还自带一圈光。", line: "月亮：我也想下班。" },
+  { id: "putuan",    t: "R",   name: "会走路的蒲团", desc: "背在身上，随时随地打坐，修为 ×1.5。", line: "它自己从大殿跟出来的，赶不走。" },
+  { id: "report",    t: "R",   name: "一张没写完的周报", desc: "拿着它，路上的卡车和公交全变成「周报」。走路慢 10%，但看起来很忙。", line: "本周完成了……（未完待续）" },
+  // 普通：一次性
+  { id: "~merit88",  t: "N", name: "一把功德", desc: "功德 +88，热乎的。", merit: 88 },
+  { id: "~noreply",  t: "N", name: "菩萨的已读不回", desc: "菩萨看到了。功德 +1 安慰奖。", merit: 1 },
+  { id: "~halfbless",t: "N", name: "半句菩萨曰", desc: "「菩萨曰：你要……」后半句信号不好。功德 +6。", merit: 6 },
+  { id: "~pullcard", t: "N", name: "强拉上车卡 ×1", desc: "开车时按 R，把人拉上后座。", pull: 1 },
+  { id: "~roaditem", t: "N", name: "随机路口法宝", desc: "定身符 / 斑马 / 慢字牌 / 金钟罩 / 广场舞音箱随机一件，按 G 用。", road: true },
+  { id: "~screws",   t: "N", name: "一袋滑丝的螺丝", desc: "敏华厂退货。功德 +12，听个响。", merit: 12 },
+  { id: "~candy",    t: "N", name: "刘奶奶塞的奶糖", desc: "甜的。功德 +30。", merit: 30 },
+];
+const GACHA_TIER_ORDER = ["UR", "SSR", "SR", "R", "N"];
+// 特殊道具挂进背包：不能买，只能抽；抽到了一样能拿在手上，别人也看得见
+ITEMS.push(...GACHA_POOL.filter(x => x.id[0] !== "~").map(x => ({ id: x.id, name: x.name, price: 0, gacha: x.t, desc: x.desc })));
+
+function newLT() { return { left: LOTTO.NEW, next: Date.now() + LOTTO.EVERY, pity: 0, seen: false }; }
+function parseLT(v) {
+  if (!v || typeof v !== "object" || !isFinite(v.left)) return null;
+  return { left: clamp(Math.floor(+v.left), 0, 999), next: +v.next || Date.now() + LOTTO.EVERY,
+    pity: clamp(Math.floor(+v.pity || 0), 0, LOTTO.PITY), seen: !!v.seen };
+}
+let LT = (() => { try { return parseLT(JSON.parse(SafeStore.getItem("guanyinsi_lotto") || "null")) || newLT(); } catch (e) { return newLT(); } })();
+function saveLT() { SafeStore.setItem("guanyinsi_lotto", JSON.stringify(LT)); }
+saveLT();
+// 到点补货：次数补到 3（手里比 3 多就不动）
+function lottoRefresh() {
+  const now = Date.now();
+  if (now < LT.next) return false;
+  LT.next += (Math.floor((now - LT.next) / LOTTO.EVERY) + 1) * LOTTO.EVERY;
+  const before = LT.left;
+  LT.left = Math.max(LT.left, LOTTO.REFILL);
+  saveLT();
+  return LT.left > before;
+}
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return h + ":" + String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+}
+
+const GA = { t: 0, sec: 0, spin: 0, factoryT: 5, fishT: 10, fishHit: 0, stall: 0, stallT: rand(12, 20), sackCd: 0, talkT: 6 };
+
+function gachaRoll() {
+  let t = "N";
+  if (LT.pity >= LOTTO.PITY - 1) t = Math.random() < 0.2 ? "UR" : "SSR";       // 保底
+  else {
+    let r = Math.random();
+    for (const k of GACHA_TIER_ORDER) { r -= GACHA_TIERS[k].p; if (r <= 0) { t = k; break; } }
+  }
+  LT.pity = (t === "UR" || t === "SSR") ? 0 : LT.pity + 1;
+  const pool = GACHA_POOL.filter(x => x.t === t);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function gachaApply(it) {
+  if (it.id[0] !== "~") {
+    if (INV.owned.includes(it.id)) { const m = GACHA_TIERS[it.t].dup; merit += m; return "重复了，化作 " + m + " 功德"; }
+    INV.owned.push(it.id); saveInv();
+    return "进背包了 · 按 B 拿在手上";
+  }
+  if (it.merit) { merit += it.merit; return ""; }
+  if (it.pull) { RC.pull += it.pull; savePullCards(); syncRideCardBtns(); return "现有 " + RC.pull + " 次"; }
+  if (it.road) {
+    if (CR.slot) { merit += 20; return "手里已有法宝，换成 20 功德"; }
+    CR.slot = pick(ROAD_ITEM_KEYS); syncRoadItemBtn();
+    return "得到「" + ROAD_ITEMS[CR.slot].n + "」· 按 G 用";
+  }
+  return "";
+}
+function gachaDraw(n) {
+  if (!started) return;
+  lottoRefresh();
+  n = Math.min(n, LT.left);
+  if (n <= 0) { AU.soft(); showToast("次数用完了 · " + fmtLeft(LT.next - Date.now()) + " 后补货"); return; }
+  const res = [];
+  for (let i = 0; i < n; i++) { LT.left--; const it = gachaRoll(); res.push({ it, note: gachaApply(it) }); }
+  saveLT(); updateHud(); renderBag && !$("bagModal").classList.contains("hidden") && renderBag();
+  GA.spin = 1.2;
+  const best = Math.min(...res.map(r => GACHA_TIER_ORDER.indexOf(r.it.t)));
+  AU.pop(); setTimeout(() => AU.knock(), 150);
+  if (best <= 1) { setTimeout(() => AU.bell(), 380); setTimeout(() => AU.chime(), 700); }
+  if (best === 0) setTimeout(() => AU.bell(), 1000);
+  renderGacha(res);
+  const top = res.find(r => GACHA_TIER_ORDER.indexOf(r.it.t) === best).it;
+  showToast(best <= 1 ? "出" + GACHA_TIERS[top.t].n + "了！「" + top.name + "」" : "扭到 " + res.length + " 个蛋");
+  if (ACC.user) { ACC.lastSave = ""; accSaveNow(); }
+  NET.lastSent = "";
+}
+function gachaStat() {
+  const el = $("gachaStat");
+  el.textContent = "";
+  const b = document.createElement("b"); b.textContent = LT.left;
+  const pity = LOTTO.PITY - LT.pity;
+  el.append("剩余 ", b, " 次 · " + fmtLeft(LT.next - Date.now()) + " 后补到 " + LOTTO.REFILL + " 次 · 再抽 " + pity + " 次必出传说");
+  $("gachaOne").disabled = LT.left <= 0;
+  $("gachaAll").disabled = LT.left <= 1;
+  $("gachaAll").textContent = "全扭了 ×" + LT.left;
+}
+function renderGacha(res) {
+  gachaStat();
+  const st = $("gachaStage");
+  st.textContent = "";
+  if (!res) {
+    const em = document.createElement("div"); em.className = "gacha-empty";
+    em.textContent = "扭蛋机里装着：一整个敏华厂、红尘路产权证、二手筋斗云、会说话的斑马线……\n抽的不是道具，是缘分。";
+    st.appendChild(em);
+    return;
+  }
+  res.slice().sort((a, b) => GACHA_TIER_ORDER.indexOf(a.it.t) - GACHA_TIER_ORDER.indexOf(b.it.t)).forEach((r, i) => {
+    const T = GACHA_TIERS[r.it.t];
+    const card = document.createElement("div");
+    card.className = "gacha-card " + r.it.t;
+    card.style.setProperty("--tc", T.c);
+    card.style.animationDelay = (i * 0.07) + "s";
+    const tier = document.createElement("span"); tier.className = "tier"; tier.textContent = T.n;
+    const nm = document.createElement("b"); nm.textContent = r.it.name;
+    const ds = document.createElement("small"); ds.textContent = r.it.desc;
+    card.append(tier, nm, ds);
+    if (r.it.line) { const ln = document.createElement("small"); ln.className = "line"; ln.textContent = "「" + r.it.line + "」"; card.appendChild(ln); }
+    if (r.note) { const nt = document.createElement("small"); nt.className = "note"; nt.textContent = r.note; card.appendChild(nt); }
+    st.appendChild(card);
+  });
+}
+function openGacha() {
+  if (!started || modalOpen()) return;
+  lottoRefresh();
+  LT.seen = true; saveLT();
+  renderGacha(null);
+  $("gachaModal").classList.remove("hidden");
+}
+$("gachaBtn").addEventListener("click", openGacha);
+$("gachaOne").addEventListener("click", () => gachaDraw(1));
+$("gachaAll").addEventListener("click", () => gachaDraw(LT.left));
+$("gachaClose").addEventListener("click", () => $("gachaModal").classList.add("hidden"));
+
+// ---------- 道具效果 ----------
+function gachaSpeed(rd) {
+  if (rd) return 1;
+  if (INV.eq === "jindou") return GA.stall > 0 ? 0.15 : 1.6;
+  if (INV.eq === "report") return 0.9;
+  return 1;
+}
+function gachaBars(bars) {
+  if (screenMode || !started || sceneId !== "overworld" || player.ride === "plane" || player.with) return;
+  if (!onRoad(player.y) && !(grannyHeld() && onRoad(GR.y))) return;
+  if (INV.eq === "deed") bars.push({ x: player.x, hw: 56, hard: true });
+  else if (INV.eq === "zebraroll") bars.push({ x: player.x, hw: 56 });
+}
+function sackCatch(c, x, y) {
+  if (INV.eq !== "sack" || GA.sackCd > 0) return false;
+  LANES.forEach(L => { L.cars = L.cars.filter(o => o !== c); });
+  GA.sackCd = 15; merit += 5; updateHud(); AU.pop();
+  crossFloat(x, y - 90, "收！「" + c.label + "」已回收 +5", "#7A4E8C", 18);
+  return true;
+}
+function gachaTick(dt) {
+  GA.spin = Math.max(0, GA.spin - dt);
+  GA.fishHit = Math.max(0, GA.fishHit - dt * 3);
+  GA.sackCd = Math.max(0, GA.sackCd - dt);
+  if (!started || screenMode) return;
+  GA.t += dt;
+  // 新猫进寺：扭蛋机自己弹出来
+  if (!LT.seen && LT.left > 0 && GA.t > 4.5 && !modalOpen()) openGacha();
+  GA.sec -= dt;
+  if (GA.sec <= 0) {
+    GA.sec = 1;
+    if (lottoRefresh()) { AU.chime(); showToast("菩萨扭蛋机补货了 · 抽奖次数补到 " + LT.left + " 次"); }
+    $("gachaLeft").textContent = LT.left > 0 ? LT.left : "";
+    if (!$("gachaModal").classList.contains("hidden")) gachaStat();
+  }
+  const eq = INV.eq;
+  if (eq === "factory") {
+    GA.factoryT -= dt;
+    if (Math.random() < dt * 3) particles.push({ type: "smoke", x: player.x + (player.facing === "left" ? 22 : -22) * 1.25, y: player.y - 62, vx: rand(-4, 4), vy: rand(-26, -14), r: rand(2, 4), life: 1.4, max: 1.4, ph: rand(0, 6) });
+    if (GA.factoryT <= 0) { GA.factoryT = 5; merit += 1; updateHud(); crossFloat(player.x - 30, player.y - 80, "螺丝 +1", "#8A8276", 12); }
+  }
+  if (eq === "autofish") {
+    GA.fishT -= dt;
+    if (GA.fishT <= 0) { GA.fishT = 10; GA.fishHit = 1; merit += 1; updateHud(); crossFloat(player.x - 30, player.y - 90, "咚 +1", "#A0522D", 14); }
+  }
+  if (eq === "jindou" && !player.ride) {
+    GA.stall = Math.max(0, GA.stall - dt);
+    if (player.moving) GA.stallT -= dt;
+    if (GA.stallT <= 0) { GA.stallT = rand(12, 20); GA.stall = 1; AU.soft(); crossFloat(player.x, player.y - 80, "噗……二手云熄火了", "#8A8276", 14); }
+  }
+  if ((eq === "zebraroll" || eq === "report") && sceneId === "overworld") {
+    GA.talkT -= dt;
+    if (GA.talkT <= 0) {
+      GA.talkT = rand(7, 12);
+      const near = Math.abs(player.y - RD_MID) < 300;
+      if (eq === "zebraroll" && near) crossFloat(player.x + 30, player.y - 70, pick(["左边看了吗？", "右边呢？", "别急，我在。", "我可是条正经斑马线。"]), "#3E3830", 13);
+      if (eq === "report" && player.moving) crossFloat(player.x + 30, player.y - 70, pick(["看起来很忙", "在对齐颗粒度", "这周的周报……", "收到，马上"]), "#8A8276", 13);
+    }
+  }
+}
+
+// ---------- 画在猫身上 ----------
+function drawGachaHeld(g, a, it, side, dir, hx) {
+  const back = a.facing === "up";
+  if (it === "factory") {
+    const bx = side ? -19 * dir : -22, by = -30;
+    g.fillStyle = "#B9AFA0"; g.fillRect(bx - 10, by - 8, 20, 15);
+    g.fillStyle = "#3E6E62";
+    g.beginPath(); g.moveTo(bx - 10, by - 8);
+    for (let i = 0; i < 3; i++) { g.lineTo(bx - 10 + i * 7, by - 14); g.lineTo(bx - 3 + i * 7, by - 8); }
+    g.closePath(); g.fill();
+    g.fillStyle = "#C8412F"; g.fillRect(bx + 5, by - 24, 4, 12);
+    g.fillStyle = "#F6E7C6"; g.fillRect(bx - 7, by - 3, 4, 4); g.fillRect(bx + 1, by - 3, 4, 4);
+  } else if (it === "deed") {
+    g.fillStyle = "#B8322A"; g.fillRect(hx - 6, -32, 12, 15);
+    g.strokeStyle = "#E8C877"; g.lineWidth = 0.8; g.strokeRect(hx - 4.5, -30.5, 9, 12);
+    g.fillStyle = "#E8C877"; g.font = "700 8px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("证", hx, -24.5);
+  } else if (it === "zebraroll") {
+    g.save();
+    g.beginPath(); g.roundRect ? g.roundRect(-22, -43, 44, 9, 4) : g.rect(-22, -43, 44, 9); g.clip();
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? "#2E2A26" : "#F7F3EA"; g.fillRect(-22 + i * 5, -43, 5, 9); }
+    g.restore();
+    const ex = 22 * (side ? dir : 1);
+    g.fillStyle = "#F7F3EA"; g.beginPath(); g.arc(ex, -38.5, 5, 0, TAU); g.fill();
+    g.fillStyle = "#2E2A26"; g.beginPath(); g.arc(ex + 1.5 * (side ? dir : 1), -40, 0.9, 0, TAU); g.fill();
+    g.beginPath(); g.arc(ex + 1, -37, 1.6, 0, Math.PI); g.fill();
+  } else if (it === "vase") {
+    const vx = hx, vy = -22;
+    g.strokeStyle = "#5B8C3E"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(vx, vy - 9); g.quadraticCurveTo(vx + 3, vy - 18, vx + 9, vy - 20); g.stroke();
+    g.fillStyle = "#8FC46E";
+    [[vx + 3, vy - 14], [vx + 6, vy - 18], [vx + 9, vy - 20]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 2.6, 1.2, 0.6, 0, TAU); g.fill(); });
+    g.fillStyle = "#F7F3EA"; g.strokeStyle = "#9AB4C8"; g.lineWidth = 0.8;
+    g.beginPath(); g.ellipse(vx, vy, 5, 6.5, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillRect(vx - 1.8, vy - 10, 3.6, 5);
+  } else if (it === "jindou") {
+    const st = GA.stall > 0 && a === player;
+    g.fillStyle = st ? "rgba(150,140,130,.9)" : "rgba(250,236,240,.95)";
+    [[-16, 0, 7], [-6, -2, 9], [6, -1, 8], [16, 1, 6], [0, 3, 8]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });
+    g.strokeStyle = st ? "#6E685F" : "rgba(216,169,59,.7)"; g.lineWidth = 1;
+    g.beginPath(); g.arc(-6, -2, 9, Math.PI * 1.1, Math.PI * 1.7); g.stroke();
+  } else if (it === "glasses") {
+    if (!back) {
+      g.strokeStyle = "#5A4A3A"; g.lineWidth = 1;
+      if (side) { g.beginPath(); g.arc(8.5 * dir, -31.5, 3.6, 0, TAU); g.stroke(); }
+      else {
+        g.beginPath(); g.arc(-4.5, -33.5, 3.6, 0, TAU); g.stroke();
+        g.beginPath(); g.arc(4.5, -33.5, 3.6, 0, TAU); g.stroke();
+        g.beginPath(); g.moveTo(-0.9, -33.8); g.lineTo(0.9, -33.8); g.stroke();
+      }
+    }
+  } else if (it === "autofish") {
+    const fx = side ? -27 * dir : -27, fy = -54 + Math.sin(animT * 2) * 3;
+    g.fillStyle = "#A0522D"; g.beginPath(); g.ellipse(fx, fy, 8, 6.5, 0, 0, TAU); g.fill();
+    g.strokeStyle = "#5A2E18"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(fx - 5, fy); g.lineTo(fx + 5, fy); g.stroke();
+    const k = a === player ? GA.fishHit : 0;
+    g.strokeStyle = "#7A5C3E"; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(fx + 12, fy - 12 + k * 4); g.lineTo(fx + 4, fy - 6 + k * 4); g.stroke();
+    g.fillStyle = "#7A5C3E"; g.beginPath(); g.arc(fx + 4, fy - 6 + k * 4, 2, 0, TAU); g.fill();
+  } else if (it === "sack") {
+    const sx = side ? -17 * dir : -19, sy = -24;
+    g.fillStyle = "#B4935E"; g.beginPath(); g.arc(sx, sy, 9, 0, TAU); g.fill();
+    g.fillStyle = "#8A6A3A"; g.beginPath(); g.moveTo(sx - 3, sy - 8); g.lineTo(sx, sy - 14); g.lineTo(sx + 3, sy - 8); g.closePath(); g.fill();
+    g.fillStyle = "#5A3A1A"; g.font = "700 8px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("烦", sx, sy + 1);
+  } else if (it === "holyscrew") {
+    const sx = hx, sy = -28;
+    const gl = g.createRadialGradient(sx, sy, 1, sx, sy, 14);
+    gl.addColorStop(0, "rgba(255,226,150,.7)"); gl.addColorStop(1, "rgba(255,226,150,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(sx, sy, 14, 0, TAU); g.fill();
+    g.fillStyle = "#D9A93B"; g.beginPath(); g.ellipse(sx, sy - 7, 4.5, 2, 0, 0, TAU); g.fill();
+    g.fillRect(sx - 1.6, sy - 7, 3.2, 13);
+    g.strokeStyle = "#8A6218"; g.lineWidth = 0.7;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(sx - 1.6, sy - 4 + i * 3); g.lineTo(sx + 1.6, sy - 2.5 + i * 3); g.stroke(); }
+  } else if (it === "moon") {
+    const mx = 0, my = -74 + Math.sin(animT * 1.5) * 2;
+    const gl = g.createRadialGradient(mx, my, 2, mx, my, 22);
+    gl.addColorStop(0, "rgba(255,236,170,.6)"); gl.addColorStop(1, "rgba(255,236,170,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(mx, my, 22, 0, TAU); g.fill();
+    g.fillStyle = "#F2D77A";
+    g.beginPath(); g.moveTo(mx + 2, my - 10); g.quadraticCurveTo(mx - 16, my, mx + 2, my + 10); g.quadraticCurveTo(mx - 6, my, mx + 2, my - 10); g.fill();
+    g.fillStyle = "#3E3830"; g.font = "8px Kaiti, STKaiti, serif"; g.fillText("z", mx + 6, my - 8 - (animT * 6 % 6));
+  } else if (it === "putuan") {
+    const px = side ? -16 * dir : -18, py = -26;
+    g.fillStyle = "#C8412F"; g.beginPath(); g.ellipse(px, py, 5.5, 10, 0, 0, TAU); g.fill();
+    g.strokeStyle = "#E8C877"; g.lineWidth = 1.2; g.beginPath(); g.ellipse(px, py, 3.5, 7, 0, 0, TAU); g.stroke();
+  } else if (it === "report") {
+    const rx = hx, ry = -27;
+    g.fillStyle = "#FBF8F0"; g.strokeStyle = "#9A9286"; g.lineWidth = 0.6;
+    g.fillRect(rx - 6, ry - 8, 12, 15); g.strokeRect(rx - 6, ry - 8, 12, 15);
+    g.fillStyle = "#C8412F"; g.font = "700 5px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("周报", rx, ry - 4.5);
+    g.strokeStyle = "#B5ACA0";
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(rx - 4, ry - 1 + i * 2.6); g.lineTo(rx + (i === 2 ? 0 : 4), ry - 1 + i * 2.6); g.stroke(); }
+  }
+}
+
+// ---------- 山门边的扭蛋机 ----------
+const GACHA_OBJ = { id: "gachamachine", x: 1640, y: 2110, type: "gachamachine", title: "菩萨扭蛋机", act: "gacha", range: 100 };
+buildings.push(GACHA_OBJ);
+const GACHA_CAPS = Array.from({ length: 14 }, (_, i) => ({ x: rand(-20, 20), y: rand(-18, 14), c: ["#C8412F", "#C8992E", "#7A4E8C", "#3E6E62", "#E8A08F", "#6A7FA0"][i % 6], ph: rand(0, 6) }));
+function drawGachaMachine(g, b) {
+  const x = b.x, y = b.y, sh = GA.spin > 0 ? Math.sin(animT * 40) * 2 * GA.spin : 0;
+  g.save();
+  g.fillStyle = "rgba(60,50,40,.15)"; g.beginPath(); g.ellipse(x, y + 2, 34, 8, 0, 0, TAU); g.fill();
+  g.translate(sh, 0);
+  // 底座
+  g.fillStyle = "#C8412F"; g.beginPath(); g.roundRect ? g.roundRect(x - 30, y - 52, 60, 52, 8) : g.rect(x - 30, y - 52, 60, 52); g.fill();
+  g.fillStyle = "#E8C877"; g.font = "700 15px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("扭 蛋", x, y - 38);
+  g.fillStyle = "#3E3830"; g.fillRect(x - 12, y - 22, 14, 12);
+  // 把手
+  const ang = GA.spin > 0 ? animT * 12 : 0;
+  g.fillStyle = "#F6E7C6"; g.beginPath(); g.arc(x + 16, y - 16, 7, 0, TAU); g.fill();
+  g.strokeStyle = "#8A6218"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x + 16 - Math.cos(ang) * 6, y - 16 - Math.sin(ang) * 6); g.lineTo(x + 16 + Math.cos(ang) * 6, y - 16 + Math.sin(ang) * 6); g.stroke();
+  // 玻璃罩 + 扭蛋
+  g.save();
+  g.beginPath(); g.arc(x, y - 82, 32, 0, TAU); g.clip();
+  g.fillStyle = "rgba(220,235,240,.55)"; g.fillRect(x - 34, y - 116, 68, 68);
+  GACHA_CAPS.forEach(c => {
+    const jy = GA.spin > 0 ? Math.sin(animT * 20 + c.ph) * 5 : Math.sin(animT + c.ph) * 0.8;
+    g.fillStyle = c.c; g.beginPath(); g.arc(x + c.x, y - 76 + c.y + jy, 6.5, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(x + c.x, y - 76 + c.y + jy, 6.5, Math.PI, TAU); g.fill();
+  });
+  g.restore();
+  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.beginPath(); g.arc(x, y - 82, 32, 0, TAU); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3; g.beginPath(); g.arc(x - 8, y - 92, 16, Math.PI * 1.1, Math.PI * 1.5); g.stroke();
+  // 莲花顶
+  g.fillStyle = "#E8A08F";
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.ellipse(x + i * 7, y - 116, 5, 10, i * 0.35, 0, TAU); g.fill(); }
+  g.fillStyle = "#E8C877"; g.beginPath(); g.arc(x, y - 120, 4, 0, TAU); g.fill();
+  g.restore();
+  // 还有次数：头顶冒个数
+  if (started && LT.left > 0) {
+    const my = y - 146 + Math.sin(animT * 4) * 3;
+    g.save();
+    g.fillStyle = "#C8412F"; g.beginPath(); g.roundRect ? g.roundRect(x - 22, my - 11, 44, 22, 11) : g.rect(x - 22, my - 11, 44, 22); g.fill();
+    g.fillStyle = "#FBF1E4"; g.font = "700 13px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("×" + LT.left, x, my + 1);
+    g.restore();
+  }
+}
 
 // ---------- 菜单 ----------
 let previewT = 0;
