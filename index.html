@@ -579,6 +579,7 @@
     <div class="cult-realm" id="cultRealm">凡猫</div>
     <div class="cult-bar"><div id="cultBarFill"></div></div>
     <div class="cult-num" id="cultNum">0 / 60</div>
+    <div class="cult-num" id="cultHonor" style="color:var(--gold, #C8992E);margin-top:6px"></div>
     <div class="cult-rules" id="cultRules"></div>
     <button class="modal-btn" id="cultBreak" style="background:var(--cinnabar)">突 破</button>
     <button class="modal-btn" id="cultClose">收功</button>
@@ -4439,6 +4440,7 @@ function cultChance() {
 function syncCultUi() {
   $("realmText").textContent = REALMS[CULT.realm].n;
   if ($("cultModal").classList.contains("hidden")) return;
+  $("cultHonor").textContent = honorLine();
   const cur = REALMS[CULT.realm], nx = REALMS[CULT.realm + 1];
   $("cultRealm").textContent = cur.n;
   if (!nx) {
@@ -4461,7 +4463,9 @@ function openCult() {
     "· 雨中悟道 ×1.2（撑伞 ×1.4），雪夜清修 ×1.3<br>" +
     "· 修为够了花功德突破，失败会被心魔扣掉三成修为<br>" +
     "· 「渡劫」升「猫仙」必须在风雨或大雪天进行<br>" +
-    "· 每升一个境界，走路快一点，身上的灵光也更亮";
+    "· 每升一个境界，走路快一点，身上的灵光也更亮<br>" +
+    "· 境界低的猫走近境界高的猫，会自动拱手行礼（境界相同比健身）<br>" +
+    "· 被行礼一次：受礼 +1、功德 +1，攒够受礼次数得称号，挂在名牌上";
   $("cultModal").classList.remove("hidden");
   syncCultUi();
 }
@@ -4840,9 +4844,95 @@ function drawSnowGround() {
   ctx.fillRect(0, 0, VW, VH);
 }
 
+// ---------- 行礼：境界低的见到境界高的，自动拱手 ----------
+// 只是一个约 1 秒的鞠躬动作，不减速、不打断走路；同一对猫 2 分钟内只行一次礼
+const SALUTE_T = 1.1;
+const SALUTE_CD = 120000;
+const HONORS = [[10, "小有名气"], [50, "德高望重"], [200, "一代宗师"], [500, "万猫朝宗"]];
+const BOW = { n: 0, cd: new Map(), got: new Map(), lastT: 0, tip: false, age: 0 };
+try { BOW.n = Math.max(0, Math.floor(+SafeStore.getItem("guanyinsi_bows") || 0)); } catch (e) {}
+function saveBow() { try { SafeStore.setItem("guanyinsi_bows", BOW.n); } catch (e) {} }
+function honorIdx(n) { n = n === undefined ? BOW.n : n; let i = 0; HONORS.forEach(([k], j) => { if (n >= k) i = j + 1; }); return i; }
+function honorName(i) { return i > 0 ? HONORS[i - 1][1] : ""; }
+function honorLine() {
+  const i = honorIdx(), nx = HONORS[i];
+  return "受礼 " + BOW.n + " 次" + (i ? " · 称号「" + honorName(i) + "」" : "") +
+    (nx ? " · 再受礼 " + (nx[0] - BOW.n) + " 次得「" + nx[1] + "」" : " · 称号已满");
+}
+const saluteBow = t => clamp(Math.sin((1 - Math.max(t, 0) / SALUTE_T) * Math.PI) * 1.3, 0, 1);
+// 健身段位 0–5：增肌 / 减脂里取高的那个
+function fitIdxOf(T, L) {
+  let i = 0;
+  [[THICK_RANKS, T], [LEAN_RANKS, L]].forEach(([list, lv]) => list.forEach(([k], j) => { if (lv >= k && j > i) i = j; }));
+  return i;
+}
+function myFit() { return MS.show ? fitIdxOf(musLv(MS.thick), musLv(MS.lean)) : 0; }
+function remoteFit(r) { return r.mu ? fitIdxOf(r.mu.T, r.mu.L) : 0; }
+const rankScore = (realm, fit) => (realm || 0) * 10 + (fit || 0);
+const myRank = () => rankScore(CULT.realm, myFit());
+const remoteRank = r => rankScore(r.realm, remoteFit(r));
+const bowKey = r => (r.uid || "") + "|" + (r.nick || r.peer);
+
+function saluteTick(dt) {
+  // 自己的鞠躬动画（独立于上香的 bowTimer，不减速）
+  if (player.salT > 0) {
+    player.salT -= dt;
+    if (!(player.bowTimer > 0)) player.bow = player.salT > 0 ? saluteBow(player.salT) : 0;
+  }
+  if (screenMode || !NET.room || !remotes.size) return;
+  BOW.age += dt;
+  if (BOW.age < 3) return;          // 刚进门先让大家看见你，再行礼（不然对方收不到）
+  const now = Date.now();
+  if (now - BOW.lastT < 4000) return;
+  if (player.ride || player.with || player.pose !== "stand" || modalOpen() || GYM.on || FS.st) return;
+  const me = myRank();
+  let best = null, bd = 110;
+  remotes.forEach(r => {
+    if (!r.hasPos || r.scene !== sceneId || r.w || r.ride === "plane") return;
+    if (remoteRank(r) <= me) return;
+    if (now - (BOW.cd.get(bowKey(r)) || 0) < SALUTE_CD) return;
+    const d = dist(player.x, player.y, r.x, r.y);
+    if (d < bd) { bd = d; best = r; }
+  });
+  if (!best) return;
+  BOW.lastT = now;
+  BOW.cd.set(bowKey(best), now);
+  player.salT = SALUTE_T;
+  doEmote("bai", best.peer);
+  if (!BOW.tip) {
+    BOW.tip = true;
+    showToast("见到「" + REALMS[best.realm || 0].n + "」" + displayName(best.nick, best.uid) + "，拱手行礼");
+  }
+}
+// 收到别人的行礼：核对对方确实比自己低、离得近，同一只猫 2 分钟只算一次
+function honorFrom(r) {
+  const now = Date.now();
+  if (remoteRank(r) >= myRank()) return;
+  if (dist(player.x, player.y, r.tx, r.ty) > 260) return;     // 用对方最新上报的位置（画面上的位置会慢半拍）
+  const k = bowKey(r);
+  if (now - (BOW.got.get(k) || 0) < SALUTE_CD - 5000) return;
+  BOW.got.set(k, now);
+  const before = honorIdx();
+  BOW.n++; saveBow();
+  merit += 1; updateHud();
+  NET.lastSent = "";
+  crossFloat(player.x, player.y - 110 * actorSize(player), "受礼 +1", "#C8992E", 18);
+  const after = honorIdx();
+  if (after > before) {
+    AU.bell();
+    showToast("受礼 " + BOW.n + " 次，获得称号「" + honorName(after) + "」！");
+    for (let i = 0; i < 26; i++) particles.push({ type: "spark", x: player.x + rand(-30, 30), y: player.y - rand(40, 110), vx: rand(-60, 60), vy: rand(-70, -20), life: rand(0.9, 1.7), max: 1.7 });
+  } else {
+    AU.soft();
+    showToast(displayName(r.nick, r.uid) + " 向你拱手行礼 · 受礼 +1 · 功德 +1");
+  }
+  syncCultUi();
+}
+
 // ---------- 每帧：修为 / 搭车跟随 / 滑雪 / 淋雨 ----------
 function featuresTick(dt) {
   if (!started) return;
+  saluteTick(dt);
   // 搭车：位置跟着司机
   if (player.with) {
     const d = driverOf(player);
@@ -5110,6 +5200,7 @@ function collectSave() {
     merit, coins, xp: Math.floor(CULT.xp), realm: CULT.realm,
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
     grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT, life: lifeSave(),
+    bows: BOW.n,
   };
 }
 function applySave(d) {
@@ -5132,6 +5223,7 @@ function applySave(d) {
   LT = parseLT(d.lotto) || newLT();      // 老账号没有抽奖记录：当新猫送 15 次
   saveLT();
   lifeApplySave(d.life);
+  if (d.bows !== undefined) { BOW.n = clamp(Math.floor(+d.bows || 0), 0, 999999); saveBow(); }
   GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
   updateHud();
   grantGift();          // 这个账号还没领过新人奖励就补发
@@ -5336,6 +5428,7 @@ function applyPeer(pe) {
     if (r.brkSeen === undefined) r.brkSeen = Date.now();
     else if (nrl === (r.realm || 0) + 1 && Date.now() - r.brkSeen > 8000 && r.hasPos) brkStart(r, nrl, false);
     r.realm = nrl;
+    r.hon = clamp(Math.floor(+pos.t || 0), 0, HONORS.length);
     // 牵着的奶奶 [x, y, 种类, 跳舞]
     const g = pos.g;
     r.g = Array.isArray(g) && isFinite(g[0]) && isFinite(g[1])
@@ -5382,6 +5475,8 @@ function updateRemotes(dt) {
     if (Math.hypot(dx, dy) > 600) { r.x = r.tx; r.y = r.ty; }
     else { r.x += dx * k; r.y += dy * k; }
     if (r.moving || Math.hypot(dx, dy) > 2) r.walkT += dt * 11;
+    if (r.salT > 0) { r.salT -= dt; r.bow = saluteBow(r.salT); }
+    else if (r.bow) r.bow = 0;
   });
   profT += dt;
   if (profT > 5) { profT = 0; refreshProfiles(); }
@@ -5400,7 +5495,7 @@ function netTick(dt) {
     c: player.cat.id, a: player.acc.id, r: player.ride, o: player.pose,
     f: player.facing, h: player.hFace, m: player.moving ? 1 : 0,
     w: player.with || null, i: INV.eq || null, l: CULT.realm,
-    g: grannyNet(), q: RC.sent, z: lifeNet(),
+    g: grannyNet(), q: RC.sent, z: lifeNet(), t: honorIdx(),
   };
   const sig = JSON.stringify(p) + player.name;
   if (sig === NET.lastSent) return;
@@ -5414,19 +5509,64 @@ function drawTagsAndBubbles() {
   const online = remotes.size > 0 || screenMode;
   ctx.save();
   const now = Date.now();
-  const one = (x, y, ride, name, say, mine, sz) => {
+  const one = (x, y, ride, name, say, mine, sz, info) => {
     const top = y - (ride === "plane" ? 150 : ride ? 100 : 62 * (sz || 1));
+    info = info || {};
+    let lift = 0;
     if (online && name) {
       const fs = 12 * tagK;
       ctx.font = "700 " + fs + "px Kaiti, STKaiti, serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const w = ctx.measureText(name).width + 14 * tagK;
-      ctx.fillStyle = mine ? "rgba(200,65,47,.86)" : "rgba(62,56,48,.78)";
+      const fit = info.fit || 0;
+      const badge = fit >= 2 ? 18 * tagK : 0;          // 健身练出样子了：名牌右边挂个小拳头
+      const tw = ctx.measureText(name).width;
+      const w = tw + 14 * tagK + badge;
+      const xl = x - w / 2;
+      const top3 = info.realm >= REALMS.length - 1;     // 猫仙：金名牌
+      const high = info.realm >= REALMS.length - 3;     // 化神 / 渡劫：紫名牌
+      let bg = mine ? "rgba(200,65,47,.86)" : "rgba(62,56,48,.78)", fg = "#FBF1E4";
+      if (top3) {
+        const gr = ctx.createLinearGradient(xl, 0, xl + w, 0);
+        gr.addColorStop(0, "#E9C766"); gr.addColorStop(0.5, "#FFF0B8"); gr.addColorStop(1, "#C8992E");
+        bg = gr; fg = "#5A3A12";
+      } else if (high) { bg = "rgba(98,62,128,.88)"; }
+      ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(x - w / 2, top - 10 * tagK, w, 20 * tagK, 10 * tagK) : ctx.rect(x - w / 2, top - 10 * tagK, w, 20 * tagK);
+      ctx.roundRect ? ctx.roundRect(xl, top - 10 * tagK, w, 20 * tagK, 10 * tagK) : ctx.rect(xl, top - 10 * tagK, w, 20 * tagK);
       ctx.fill();
-      ctx.fillStyle = "#FBF1E4";
-      ctx.fillText(name, x, top + 1);
+      if (top3 || high) {
+        ctx.lineWidth = 1.5 * tagK;
+        ctx.strokeStyle = mine ? "rgba(200,65,47,.95)" : top3 ? "rgba(255,248,220,.9)" : "rgba(220,200,255,.6)";
+        ctx.stroke();
+        if (top3) {   // 猫仙名牌一闪一闪
+          const sx = xl + ((animT * 0.35) % 1) * w;
+          ctx.save(); ctx.clip();
+          const sh = ctx.createLinearGradient(sx - 14, 0, sx + 14, 0);
+          sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(0.5, "rgba(255,255,255,.7)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = sh; ctx.fillRect(sx - 14, top - 10 * tagK, 28, 20 * tagK);
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = fg;
+      ctx.fillText(name, x - badge / 2, top + 1);
+      if (badge) {
+        const bx = xl + w - 7 * tagK - badge / 2, maxed = fit >= 5;
+        ctx.fillStyle = maxed ? "#C8992E" : "rgba(251,241,228,.22)";
+        ctx.beginPath(); ctx.arc(bx, top, 8 * tagK, 0, TAU); ctx.fill();
+        ctx.font = (10 * tagK) + "px sans-serif";
+        ctx.fillText("💪", bx, top + 1);
+      }
+      // 受礼称号：名牌上方一行小金字
+      const hn = honorName(info.hon || 0);
+      if (hn) {
+        ctx.font = "700 " + (11 * tagK) + "px Kaiti, STKaiti, serif";
+        const t = "· " + hn + " ·";
+        ctx.lineWidth = 3 * tagK; ctx.strokeStyle = "rgba(62,40,20,.75)";
+        ctx.strokeText(t, x, top - 18 * tagK);
+        ctx.fillStyle = "#F3D27A";
+        ctx.fillText(t, x, top - 18 * tagK);
+        lift = 14;
+      }
     }
     if (say && now - say.at < 6000) {
       const a = Math.min(1, (6000 - (now - say.at)) / 600);
@@ -5435,7 +5575,7 @@ function drawTagsAndBubbles() {
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       const text = say.t.length > 18 ? say.t.slice(0, 18) + "…" : say.t;
       const w = ctx.measureText(text).width + 22 * tagK;
-      const by = top - (online ? 32 : 18) * tagK;
+      const by = top - ((online ? 32 : 18) + lift) * tagK;
       ctx.globalAlpha = a;
       ctx.fillStyle = "rgba(255,252,245,.97)";
       ctx.strokeStyle = "rgba(200,153,46,.7)"; ctx.lineWidth = 1.5;
@@ -5459,12 +5599,14 @@ function drawTagsAndBubbles() {
   remotes.forEach(r => {
     if (!r.hasPos || r.scene !== sceneId) return;
     const an = anchor(r);
-    one(an.x, an.y, an.ride, tagName(displayName(r.nick, r.uid), r.realm || 0), r.say, false, an.sz);
+    one(an.x, an.y, an.ride, tagName(displayName(r.nick, r.uid), r.realm || 0), r.say, false, an.sz,
+      { realm: r.realm || 0, fit: remoteFit(r), hon: r.hon || 0 });
   });
   if (started) {
     const s = mySay ? { t: mySay.t, at: mySay.at } : null;
     const an = anchor(player);
-    one(an.x, an.y, an.ride, online ? tagName(displayName(player.name, NET.myId), CULT.realm) : "", s, true, an.sz);
+    one(an.x, an.y, an.ride, online ? tagName(displayName(player.name, NET.myId), CULT.realm) : "", s, true, an.sz,
+      { realm: CULT.realm, fit: myFit(), hon: honorIdx() });
   }
   ctx.restore();
 }
@@ -5622,7 +5764,7 @@ const ROAD_OBJS = [
   { id: "market", x: RD.cw, y: 2790, w: 560, type: "market", title: "红尘菜市场" },
 ];
 buildings.push(GR, ...ROAD_OBJS);
-if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); lifeTick(dt); netTick(dt); draw(); }, get LIFE() { return { FS, GD, ST, MS, LK, GYM, LF, BUFF, LM, SPOTS, fishPress, gymPress, lifeDm, stallBuy, stallOpen, stallList, gymEnd, openCatch, rollFish }; }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; } };
+if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); lifeTick(dt); netTick(dt); draw(); }, get LIFE() { return { FS, GD, ST, MS, LK, GYM, LF, BUFF, LM, SPOTS, fishPress, gymPress, lifeDm, stallBuy, stallOpen, stallList, gymEnd, openCatch, rollFish }; }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; }, BOW, honorIdx, myRank, remoteRank, remoteFit, openCult };
 
 function crossSay(text, sec) { GR.say = { t: text, at: Date.now() }; GR.sayT = sec || 3.2; }
 function crossFloat(x, y, text, col, size) {
@@ -8584,6 +8726,7 @@ const EMOTES = {
   five: { t: "击掌！", c: "#C8412F" },
   pray: { t: "合十 · 阿弥陀佛", c: "#C8992E" },
   heart: { t: "比心 ♥", c: "#E86A9A" },
+  bai: { t: "拱手 · 拜见前辈", c: "#8A5A2B" },
 };
 const SOC = { peer: null, key: "", fiveCd: new Map(), giftT: 0 };
 function emoteText(k) { return EMOTES[k] ? EMOTES[k].t : CRAFT_BY[k] ? CRAFT_BY[k].show : ""; }
@@ -8601,6 +8744,7 @@ function doEmote(k, to) {
 }
 function remoteEmote(r, k, at, to) {
   crossFloat(r.x, r.y - 92 * actorSize(r), emoteText(k), emoteCol(k), 17);
+  if (k === "bai") { r.salT = SALUTE_T; if (to === NET.myPeer) honorFrom(r); return; }
   if (k === "five" && to === NET.myPeer) {
     const mine = LF.em;
     if (mine && mine[0] === "five" && mine[2] === r.peer && Date.now() - mine[1] < 5000) fiveDone(r);
