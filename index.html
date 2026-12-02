@@ -4516,16 +4516,15 @@ function drawAura(g, a, S) {
   const R = (26 + lv * 6) * k, F = 0.32;
   g.save();
   g.translate(a.x, a.y);
-  // 猫仙：身后金光万丈
+  g.globalAlpha = a === player ? 0.85 : 0.6;   // 灵光别抢戏：别人的更淡
+  // 猫仙：身后一圈柔和金光（不再放射满屏的光芒）
   if (lv >= 7) {
-    g.save(); g.translate(0, -40 * k); g.rotate(t * 0.25);
-    g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 16; i++) {
-      g.rotate(TAU / 16);
-      g.fillStyle = i % 2 ? "rgba(255,226,150,.16)" : "rgba(255,250,220,.1)";
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(-9 * k, 120 * k); g.lineTo(9 * k, 120 * k); g.closePath(); g.fill();
-    }
-    g.restore();
+    const by = -36 * k, br = 46 * k * (0.95 + Math.sin(t * 1.6) * 0.05);
+    const bg = g.createRadialGradient(0, by, 0, 0, by, br);
+    bg.addColorStop(0, "rgba(255,236,170,.32)");
+    bg.addColorStop(0.6, "rgba(255,226,150,.12)");
+    bg.addColorStop(1, "rgba(255,226,150,0)");
+    g.fillStyle = bg; g.beginPath(); g.arc(0, by, br, 0, TAU); g.fill();
   }
   // 地面光晕
   g.save(); g.scale(1, F);
@@ -4582,12 +4581,12 @@ function drawAura(g, a, S) {
   }
   // 金丹：光柱
   if (lv >= 3) {
-    const hgt = (80 + lv * 14) * k, w = (14 + lv * 2) * k * (0.85 + Math.sin(t * 3) * 0.15);
+    const hgt = (60 + lv * 8) * k, w = (12 + lv) * k * (0.85 + Math.sin(t * 3) * 0.15);
     const hg = g.createLinearGradient(0, 0, 0, -hgt);
-    hg.addColorStop(0, A(0.32 + lv * 0.03));
-    hg.addColorStop(0.5, A(0.12));
+    hg.addColorStop(0, A(0.16 + lv * 0.015));
+    hg.addColorStop(0.5, A(0.05));
     hg.addColorStop(1, A(0));
-    g.save(); g.globalCompositeOperation = "lighter";
+    g.save();
     g.fillStyle = hg;
     g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w * 0.5, -hgt); g.lineTo(w * 0.5, -hgt); g.lineTo(w, 0); g.closePath(); g.fill();
     g.restore();
@@ -4599,16 +4598,15 @@ function drawAura(g, a, S) {
     if (lv >= 7 && g.createConicGradient) {
       const cg = g.createConicGradient(t, 0, hy);
       ["#FF8A8A", "#FFC46B", "#FFF07A", "#8EE08A", "#7AC8FF", "#B08CFF", "#FF8AD8", "#FF8A8A"].forEach((c, i, arr) => cg.addColorStop(i / (arr.length - 1), c));
-      g.strokeStyle = cg; g.lineWidth = 4 * k; g.globalAlpha = 0.85;
+      g.strokeStyle = cg; g.lineWidth = 3 * k; g.globalAlpha *= 0.75;
     } else { g.strokeStyle = A(0.8); g.lineWidth = 2.4 * k; }
-    g.shadowColor = A(0.9); g.shadowBlur = 10;
     g.beginPath(); g.arc(0, hy, hr, 0, TAU); g.stroke();
-    if (lv >= 6) { g.globalAlpha = 0.5; g.lineWidth = 1.2 * k; g.beginPath(); g.arc(0, hy, hr + 6 * k, 0, TAU); g.stroke(); }
+    if (lv >= 6) { g.globalAlpha *= 0.5; g.lineWidth = 1.2 * k; g.beginPath(); g.arc(0, hy, hr + 6 * k, 0, TAU); g.stroke(); }
     g.restore();
   }
   // 环绕的光点（金丹起有一颗大金丹）
-  const n = Math.min(8, lv + 1);
-  g.save(); g.globalCompositeOperation = "lighter";
+  const n = Math.min(4, lv + 1);
+  g.save();
   for (let i = 0; i < n; i++) {
     const an = t * (0.9 + i * 0.05) + i * TAU / n;
     const ox = Math.cos(an) * (24 + lv * 2) * k, oy = -30 * k + Math.sin(an) * 9 * k + Math.sin(t * 2 + i) * 4 * k;
@@ -4623,9 +4621,9 @@ function drawAura(g, a, S) {
   // 渡劫：电光缠身
   if (lv >= 6) {
     const seed = Math.floor(t * 7 + (a.phase || 0) * 13);
-    if (seed % 3 !== 0) {
-      g.save(); g.strokeStyle = "rgba(200,230,255,.9)"; g.lineWidth = 1.6; g.shadowColor = "rgba(120,170,230,1)"; g.shadowBlur = 8;
-      for (let b = 0; b < 2; b++) {
+    if (seed % 4 === 0) {
+      g.save(); g.strokeStyle = "rgba(200,230,255,.7)"; g.lineWidth = 1.3;
+      for (let b = 0; b < 1; b++) {
         let ang = ((seed * 7 + b * 3) % 12) / 12 * TAU, px = Math.cos(ang) * 30 * k, py = -30 * k + Math.sin(ang) * 26 * k;
         g.beginPath(); g.moveTo(px, py);
         for (let j = 0; j < 4; j++) { ang += 0.45; px = Math.cos(ang) * (26 + ((seed + j * 5) % 9)) * k; py = -30 * k + Math.sin(ang) * (22 + ((seed + j * 3) % 8)) * k; g.lineTo(px, py); }
@@ -4635,10 +4633,10 @@ function drawAura(g, a, S) {
     }
   }
   g.restore();
-  if (lv >= 5 && Math.random() < 0.08 + lv * 0.03) {
+  if (lv >= 5 && Math.random() < 0.02 + lv * 0.006) {
     particles.push({ type: "spark", x: a.x + rand(-22, 22), y: a.y - rand(0, 24), vx: rand(-6, 6), vy: rand(-44, -18), life: rand(0.8, 1.5), max: 1.5 });
   }
-  if (lv >= 7 && Math.random() < 0.12) {
+  if (lv >= 7 && Math.random() < 0.03) {
     particles.push({ type: "petal", x: a.x + rand(-30, 30), y: a.y - rand(40, 90), vx: rand(-10, 10), vy: rand(10, 24), life: 2, max: 2, ph: rand(0, 6) });
   }
 }
