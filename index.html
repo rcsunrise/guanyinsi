@@ -345,6 +345,10 @@
     border: 1px solid rgba(200,153,46,.32); border-radius: 14px; padding: 12px 14px; }
   .med-item.locked { opacity: .78; }
   .med-item.unlocked { border-color: rgba(200,153,46,.72); box-shadow: 0 0 14px rgba(200,153,46,.22); background: linear-gradient(135deg, rgba(255,246,224,.9), rgba(255,252,244,.8)); }
+  .med-item.unlocked { cursor: pointer; transition: transform .15s, box-shadow .2s; }
+  .med-item.unlocked:hover { transform: translateY(-1px); }
+  .med-item.wearing { border-color: #C8992E; box-shadow: 0 0 0 2px rgba(200,153,46,.38), 0 0 18px rgba(200,153,46,.4); }
+  .med-badge.gold { background: linear-gradient(135deg, #C8992E, #E8C877); }
   .med-icon { font-size: 30px; line-height: 1.1; filter: grayscale(1) opacity(.45); }
   .med-item.unlocked .med-icon { filter: none; }
   .med-main { flex: 1; min-width: 0; }
@@ -634,7 +638,7 @@
 <div id="medModal" class="modal hidden">
   <div class="modal-box" style="width:min(520px,94vw)">
     <div class="modal-title">勋 章</div>
-    <div class="modal-title from">慢慢修行，勋章是路上捡到的光</div>
+    <div class="modal-title from">慢慢修行，勋章是路上捡到的光 · 点击已解锁的勋章可佩戴 / 卸下</div>
     <div id="medList" class="med-list"></div>
     <button class="modal-btn" id="medClose">合上册子</button>
   </div>
@@ -5634,6 +5638,7 @@ function applyPeer(pe) {
     else if (nrl === (r.realm || 0) + 1 && Date.now() - r.brkSeen > 8000 && r.hasPos) brkStart(r, nrl, false);
     r.realm = nrl;
     r.hon = clamp(Math.floor(+pos.t || 0), 0, HONORS.length);
+    r.wm = typeof pos.wm === "string" && MEDALS.some(m => m.id === pos.wm) ? pos.wm : null;   // 佩戴的勋章
     // 牵着的奶奶 [x, y, 种类, 跳舞]
     const g = pos.g;
     r.g = Array.isArray(g) && isFinite(g[0]) && isFinite(g[1])
@@ -5700,7 +5705,7 @@ function netTick(dt) {
     c: player.cat.id, a: player.acc.id, r: player.ride, o: player.pose,
     f: player.facing, h: player.hFace, m: player.moving ? 1 : 0,
     w: player.with || null, i: INV.eq || null, l: CULT.realm,
-    g: grannyNet(), q: RC.sent, z: lifeNet(), t: honorIdx(),
+    g: grannyNet(), q: RC.sent, z: lifeNet(), t: honorIdx(), wm: MED.wear || null,
   };
   const sig = JSON.stringify(p) + player.name;
   if (sig === NET.lastSent) return;
@@ -5773,6 +5778,27 @@ function drawTagsAndBubbles() {
         lift = 14;
       }
     }
+    // 佩戴勋章：角色脚下的小金匾（info.wm 为勋章 id，自己来自 MED.wear，他人来自 presence）
+    if (info.wm) {
+      const wm = MEDALS.find(m => m.id === info.wm);
+      if (wm) {
+        const fs = 11.5 * tagK;
+        ctx.font = "700 " + fs + "px Kaiti, STKaiti, serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const t = wm.icon + " " + wm.name;
+        const w = ctx.measureText(t).width + 18 * tagK;
+        const by = y + 15 * tagK;
+        ctx.fillStyle = "rgba(62,56,48,.82)";
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x - w / 2, by - 9.5 * tagK, w, 19 * tagK, 9.5 * tagK) : ctx.rect(x - w / 2, by - 9.5 * tagK, w, 19 * tagK);
+        ctx.fill();
+        ctx.lineWidth = 1.2 * tagK;
+        ctx.strokeStyle = "rgba(200,153,46,.85)";
+        ctx.stroke();
+        ctx.fillStyle = "#F3D27A";
+        ctx.fillText(t, x, by + 0.5);
+      }
+    }
     if (say && now - say.at < 6000) {
       const a = Math.min(1, (6000 - (now - say.at)) / 600);
       const fs = 14 * tagK;
@@ -5805,13 +5831,13 @@ function drawTagsAndBubbles() {
     if (!r.hasPos || r.scene !== sceneId) return;
     const an = anchor(r);
     one(an.x, an.y, an.ride, tagName(displayName(r.nick, r.uid), r.realm || 0), r.say, false, an.sz,
-      { realm: r.realm || 0, fit: remoteFit(r), hon: r.hon || 0 });
+      { realm: r.realm || 0, fit: remoteFit(r), hon: r.hon || 0, wm: r.wm || null });
   });
   if (started) {
     const s = mySay ? { t: mySay.t, at: mySay.at } : null;
     const an = anchor(player);
     one(an.x, an.y, an.ride, online ? tagName(displayName(player.name, NET.myId), CULT.realm) : "", s, true, an.sz,
-      { realm: CULT.realm, fit: myFit(), hon: honorIdx() });
+      { realm: CULT.realm, fit: myFit(), hon: honorIdx(), wm: MED.wear || null });
   }
   ctx.restore();
 }
@@ -10057,14 +10083,15 @@ const MEDALS = [
   { id: "dust50",  icon: "🧹", name: "扫除尘杂", title: "心无噪点", key: "dust",  need: 30,  note: "拂去外扰，净我灵台", reward: "清透冷调场景光影皮肤 · 细碎星尘粒子" },
   { id: "bell1000",icon: "🔔", name: "听钟千响", title: "闻音入定", key: "bell",  need: 1000,note: "钟声渡耳，杂念渐息", reward: "钟鸣涟漪环状粒子 · 暮灰禅意光影皮肤" },
 ];
-const MED = { lamp: 0, sutra: 0, dust: 0, bell: 0, un: [] };
+const MED = { lamp: 0, sutra: 0, dust: 0, bell: 0, un: [], wear: null };
 try {
   const saved = JSON.parse(SafeStore.getItem("guanyinsi_med") || "null");
   if (saved) { ["lamp", "sutra", "dust", "bell"].forEach(k => MED[k] = Math.max(0, Math.floor(+saved[k] || 0)));
-    if (Array.isArray(saved.un)) MED.un = saved.un.filter(id => MEDALS.some(m => m.id === id)).slice(0, 8); }
+    if (Array.isArray(saved.un)) MED.un = saved.un.filter(id => MEDALS.some(m => m.id === id)).slice(0, 8);
+    if (typeof saved.wear === "string" && MED.un.includes(saved.wear)) MED.wear = saved.wear; }
 } catch (e) {}
 function saveMed() { try { SafeStore.setItem("guanyinsi_med", JSON.stringify(MED)); } catch (e) {} }
-function medSave() { return { lamp: MED.lamp, sutra: MED.sutra, dust: MED.dust, bell: MED.bell, un: MED.un.slice() }; }
+function medSave() { return { lamp: MED.lamp, sutra: MED.sutra, dust: MED.dust, bell: MED.bell, un: MED.un.slice(), wear: MED.wear }; }
 function medApplySave(d) {
   if (!d || typeof d !== "object") return;
   const local = medSave();                 // 进服务器存档前，先留一份本地快照
@@ -10073,9 +10100,21 @@ function medApplySave(d) {
   const union = new Set(local.un);
   if (Array.isArray(d.un)) d.un.filter(id => MEDALS.some(m => m.id === id)).forEach(id => union.add(id));
   MED.un = [...union].slice(0, 8);
+  // 佩戴：服务器值有效（未锁勋章）则跟随，否则保留本地
+  if (typeof d.wear === "string" && MED.un.includes(d.wear)) MED.wear = d.wear;
   saveMed(); updateMedalUI();
 }
 const medHas = id => MED.un.includes(id);
+// 佩戴 / 卸下勋章：角色下方亮出小金匾（联机时随 presence 同步给同房玩家）
+function medWearToggle(m) {
+  if (!medHas(m.id)) return;
+  MED.wear = (MED.wear === m.id) ? null : m.id;
+  saveMed();
+  ACC.lastSave = "";                       // 触发下次自动存档，把佩戴状态带上服务器
+  if (MED.wear) { showToast("🏅 已佩戴「" + m.name + "」· 角色下方亮出小金匾"); AU.chime(); }
+  else showToast("已卸下「" + m.name + "」");
+  updateMedalUI();
+}
 
 // ---------- 解锁 ----------
 function medCount(key) {
@@ -10123,16 +10162,22 @@ function updateMedalUI() {
   const list = $("medList"); if (!list) return;
   list.textContent = "";
   MEDALS.forEach(m => {
-    const n = Math.min(MED[m.key], m.need), got = medHas(m.id);
+    const n = Math.min(MED[m.key], m.need), got = medHas(m.id), wearing = MED.wear === m.id;
     const item = document.createElement("div");
-    item.className = "med-item " + (got ? "unlocked" : "locked");
+    item.className = "med-item " + (got ? "unlocked" : "locked") + (wearing ? " wearing" : "");
     const icon = document.createElement("div"); icon.className = "med-icon"; icon.textContent = got ? m.icon : "🔒";
     const main = document.createElement("div"); main.className = "med-main";
     const name = document.createElement("div"); name.className = "med-name";
     name.textContent = m.name;
     const title = document.createElement("span"); title.className = "med-title"; title.textContent = "【" + m.title + "】";
     name.appendChild(title);
-    if (got) { const b = document.createElement("span"); b.className = "med-badge"; b.textContent = "已解锁"; name.appendChild(b); }
+    if (got) {
+      const b = document.createElement("span");
+      b.className = "med-badge" + (wearing ? " gold" : "");
+      b.textContent = wearing ? "佩戴中 · 点击卸下" : "点击佩戴";
+      name.appendChild(b);
+      item.addEventListener("click", () => medWearToggle(m));
+    }
     const bar = document.createElement("div"); bar.className = "med-bar";
     const fill = document.createElement("i"); fill.style.width = Math.round(n / m.need * 100) + "%"; bar.appendChild(fill);
     const prog = document.createElement("div"); prog.className = "med-note"; prog.textContent = got ? "已达成 " + m.need + " / " + m.need : "进度 " + n + " / " + m.need;
@@ -10289,7 +10334,7 @@ function drawMedalSkins() {
 // ---------- 调试出口（测试 / 排障用，不影响玩法）----------
 window.__med = { MED, MEDALS, medCount, openMedals, openSutra, dust: () => dustPatches, sweep: sweepDust,
   player, near: () => nearTarget, goto: (x, y) => { player.x = x; player.y = y; cam.x = x; cam.y = y; findNear(); },
-  save: medSave, apply: medApplySave };
+  save: medSave, apply: medApplySave, wear: medWearToggle };
 
 poolWishes = loadPoolWishes();
 setupMenu();
