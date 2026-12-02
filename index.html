@@ -5785,7 +5785,7 @@ function drawTagsAndBubbles() {
         const fs = 11.5 * tagK;
         ctx.font = "700 " + fs + "px Kaiti, STKaiti, serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const t = wm.icon + " " + wm.name;
+        const t = wm.icon + " " + wm.title;
         const w = ctx.measureText(t).width + 18 * tagK;
         const by = y + 15 * tagK;
         ctx.fillStyle = "rgba(62,56,48,.82)";
