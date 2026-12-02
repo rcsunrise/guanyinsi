@@ -5215,7 +5215,7 @@ const screenMode = location.hash === "#screen";
 const remotes = new Map();       // peer -> 远端玩家状态
 const chatMsgs = [];             // { key, uid, nick, text, at, me, sys }
 const chatKeys = new Set();
-let NET = { room: null, user: null, db: null, myId: null, canWrite: true, started: false, lastSent: "", sendT: 0, profiles: {} };
+let NET = { room: null, user: null, db: null, myId: null, canWrite: true, started: false, lastSent: "", sendT: 0, forceT: 10, profiles: {} };
 let tagK = 1;                    // 名牌字号缩放（大屏模式放大）
 
 const catById = id => CATS.find(c => c.id === id) || CATS[0];
@@ -5408,6 +5408,7 @@ function collectSave() {
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
     grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT, life: lifeSave(),
     bows: BOW.n, smk: SMK.n, md: medSave(),
+    pos: { x: Math.round(player.x), y: Math.round(player.y), s: sceneId },   // 刷新/重登后回到原地
   };
 }
 function applySave(d) {
@@ -5434,9 +5435,39 @@ function applySave(d) {
   if (d.bows !== undefined) { BOW.n = clamp(Math.floor(+d.bows || 0), 0, 999999); saveBow(); }
   medApplySave(d.md);
   GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
+  if (d.pos && typeof d.pos === "object") { restorePos(d.pos.x, d.pos.y, d.pos.s); savePosLocal(); }
   updateHud();
   grantGift();          // 这个账号还没领过新人奖励就补发
 }
+
+// ---------- 位置记忆：刷新 / 重登后回到上次离开的地方 ----------
+function savePosLocal() {
+  try { SafeStore.setItem("guanyinsi_pos", JSON.stringify({ x: Math.round(player.x), y: Math.round(player.y), s: sceneId, at: Date.now() })); } catch (e) {}
+}
+function restorePos(x, y, s) {
+  const sx = Math.round(+x), sy = Math.round(+y);
+  if (!isFinite(sx) || !isFinite(sy)) return;
+  const old = { x: player.x, y: player.y, s: sceneId };
+  if (s === "caishen") {
+    sceneId = "caishen";
+    player.x = clamp(sx, 80, CAISHEN_ROOM.w - 80);
+    player.y = clamp(sy, 120, CAISHEN_ROOM.h - 60);
+    outsideReturn = { x: 700, y: 1010 };     // 庙门外的默认回头点，出去别穿墙
+  } else {
+    sceneId = "overworld";
+    player.x = clamp(sx, 40, WORLD.w - 40);
+    player.y = clamp(sy, 60, WORLD.h - 40);
+  }
+  player.facing = "down";
+  setPose("stand", true);
+  cam.x = player.x; cam.y = player.y;
+  if (typeof findNear === "function") findNear();
+  if (started && (Math.abs(old.x - player.x) > 60 || Math.abs(old.y - player.y) > 60 || old.s !== sceneId)) {
+    showToast(sceneId === "caishen" ? "回到财神庙里上次待的地方" : "回到上次离开的地方");
+  }
+}
+setInterval(() => { if (started) savePosLocal(); }, 5000);
+window.addEventListener("pagehide", savePosLocal);
 function accShowUser() {
   const logged = !!ACC.user;
   $("accForm").classList.toggle("hidden", logged);
@@ -5708,8 +5739,13 @@ function netTick(dt) {
     g: grannyNet(), q: RC.sent, z: lifeNet(), t: honorIdx(), wm: MED.wear || null,
   };
   const sig = JSON.stringify(p) + player.name;
-  if (sig === NET.lastSent) return;
+  // 站着不动也每 10 秒强制报一次到：服务器重启/换机后在场名单能自动恢复，
+  // 长期挂机不动的猫也不会从别人的视野里消失
+  NET.forceT -= dt;
+  const force = NET.forceT <= 0;
+  if (sig === NET.lastSent && !force) return;
   NET.lastSent = sig;
+  if (force) NET.forceT = 10;
   NET.room.presence({ p, n: cleanText(player.name).slice(0, 12), uid: NET.myId }).catch(() => {});
 }
 
@@ -10056,6 +10092,11 @@ function setupMenu() {
     $("poseBar").classList.remove("hidden");
     syncPoseBar();
     started = true;
+    // 回到上次离开的地方（本地快照；登录用户的服务器存档会在 resume 时覆盖这份快照）
+    try {
+      const ps = JSON.parse(SafeStore.getItem("guanyinsi_pos") || "null");
+      if (ps && isFinite(+ps.x) && isFinite(+ps.y)) restorePos(ps.x, ps.y, ps.s);
+    } catch (e) {}
     updateHud();
     setTimeout(grantGift, 1600);
     $("chat").classList.remove("hidden");
