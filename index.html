@@ -1093,6 +1093,51 @@ const ROADS = [
   { x1: 1900, y1: 650,  x2: 1900, y2: 920, wd: 80 },   // 文殊殿门口小路
 ];
 
+// ---------- 共修蒲团广场 ----------
+// 十字路两侧的空地铺成蒲团阵：交错网格自动生成，逐点避开石板路 / 殿宇 / 水池 / 树木 / 法器。
+// 多人版预留：每个蒲团仍是独立坐席、id 唯一，后续可直接加 occupied 状态做同步。
+const plazaCushions = [];
+(function seedPlazaCushions() {
+  const X0 = 700, X1 = 2120, Y0 = 990, Y1 = 1470, SX = 92, SY = 72;
+  const segDist = (px, py, x1, y1, x2, y2) => {
+    const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L2)) : 0;
+    return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+  };
+  const blocked = (x, y) => {
+    // 石板路：路宽再加一圈留白，蒲团不压砖
+    if (ROADS.some(r => segDist(x, y, r.x1, r.y1, r.x2, r.y2) < r.wd / 2 + 28)) return true;
+    // 殿宇 / 厂房 / 山门：连带门前台阶一起让开
+    if (buildings.some(b => {
+      if (b.type === "hall" || b.type === "factory")
+        return Math.abs(x - b.x) < b.w / 2 + 28 && y > b.y - 44 && y < b.y + (b.h || 130) + 24;
+      if (b.type === "gate") return Math.abs(x - b.x) < 230 && y > b.y - 90 && y < b.y + 70;
+      return false;
+    })) return true;
+    // 许愿池：椭圆外扩一圈
+    if (Math.hypot((x - 1780) / 256, (y - 1210) / 146) < 1) return true;
+    // 树 / 小狗 / 香炉 / 木鱼 / 经案 / 殿前三只主蒲团
+    const keep = [
+      [950, 1210, 110], [1500, 1090, 84], [1220, 800, 64], [1600, 700, 64],
+      [1660, 780, 74], [1150, 695, 74], [1300, 705, 74], [1450, 695, 74]
+    ];
+    if (keep.some(k => Math.hypot(x - k[0], y - k[1]) < k[2])) return true;
+    return false;
+  };
+  let n = 0, row = 0;
+  for (let y = Y0; y <= Y1; y += SY, row++) {
+    const off = row % 2 ? SX / 2 : 0;          // 奇数行错开半个身位，坐得密又不重叠
+    for (let x = X0 + off; x <= X1; x += SX) {
+      if (blocked(x, y)) continue;
+      n += 1;
+      plazaCushions.push({ id: "pl_cushion" + n, x, y, type: "cushion",
+        color: CUSHION_COLORS[(n - 1) % 4], title: "蒲团", act: "cushion",
+        range: 72, prio: 0.5 });              // 低优先级：不抢小狗 / 许愿池 / 殿门的交互提示
+    }
+  }
+})();
+buildings.push(...plazaCushions);
+
 // 静态装饰（一次性生成）
 const grassTufts = [], stones = [], bamboos = [], petalsFly = [];
 (function seedDecor() {
@@ -2401,6 +2446,8 @@ function drawCandle(g, x, y) {
 // 蒲团（拜垫）：扁圆布垫 + 绗缝放射线 + 中心凹陷
 function drawCushion(g, b) {
   const { x, y } = b;
+  const vx = cam.x - VW / 2, vy = cam.y - VH / 2;
+  if (x < vx - 60 || x > vx + VW + 60 || y < vy - 60 || y > vy + VH + 60) return;  // 只画视野内的蒲团
   g.fillStyle = "rgba(60,50,40,.16)";
   g.beginPath(); g.ellipse(x, y + 3, 42, 11, 0, 0, TAU); g.fill();
   // 侧壁
