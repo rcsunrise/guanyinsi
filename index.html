@@ -132,6 +132,10 @@
   #skillBar .soc-btn.tg { border-color: rgba(200,65,47,.55); }
   #skillBar .soc-btn.off { opacity: .4; }
   .sk-x { font-size: 12px; color: var(--ink-dim); cursor: pointer; padding: 0 6px; }
+  .sk-tabs { display: flex; gap: 4px; }
+  .sk-tab { font-family: inherit; font-size: 12px; letter-spacing: 1px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(47,102,114,.4); background: transparent; color: var(--ink-dim); }
+  .sk-tab.on { background: #2F6672; border-color: #2F6672; color: #FBF1E4; }
   #miniMap { position: fixed; right: 16px; top: 64px; z-index: 21; pointer-events: auto; cursor: zoom-in; border-radius: 10px;
     border: 2px solid rgba(200,153,46,.7); box-shadow: 0 6px 18px rgba(0,0,0,.2); background: #D5E2C4; }
   #miniMap.big { cursor: zoom-out; }
@@ -6101,7 +6105,7 @@ const ROAD_OBJS = [
   { id: "market", x: RD.cw, y: 2790, w: 560, type: "market", title: "红尘菜市场" },
 ];
 buildings.push(GR, ...ROAD_OBJS);
-if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); lifeTick(dt); netTick(dt); draw(); }, get LIFE() { return { FS, GD, ST, MS, LK, GYM, LF, BUFF, LM, SPOTS, fishPress, gymPress, lifeDm, stallBuy, stallOpen, stallList, gymEnd, openCatch, rollFish }; }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; }, BOW, honorIdx, myRank, remoteRank, remoteFit, openCult };
+if (/[?&]debug(=|&|$)/.test(location.search)) window.__dbg = { GR, CR, LANES, player, get RC() { return RC; }, get LT() { return LT; }, get GA() { return GA; }, tick(dt) { animT += dt; update(dt); updateRemotes(dt); featuresTick(dt); crossTick(dt); rideCardTick(dt); gachaTick(dt); lifeTick(dt); netTick(dt); draw(); }, get LIFE() { return { FS, GD, ST, MS, LK, GYM, LF, BUFF, LM, SPOTS, fishPress, gymPress, lifeDm, stallBuy, stallOpen, stallList, gymEnd, openCatch, rollFish }; }, set eq(v) { INV.eq = v; }, remotes, NET, get merit() { return merit; }, BOW, honorIdx, myRank, remoteRank, remoteFit, openCult, get SK() { return SK; }, skCast: k => skCast(k) };
 
 function crossSay(text, sec) { GR.say = { t: text, at: Date.now() }; GR.sayT = sec || 3.2; }
 function crossFloat(x, y, text, col, size) {
@@ -7965,7 +7969,7 @@ function drawActorLife(g, a, S0) {
   if (G.back) drawLookFront(g, b, S, lk, G);
   else drawLookBack(g, b, S, lk, G);
   drawCat(g, {
-    x: b.x, y: b.y, scale: S, t: B && B.tFix != null ? B.tFix : animT + (a.phase || 0), walk: B && B.still ? 0 : a.walkT, facing: a.facing,
+    x: b.x, y: b.y, scale: S, t: B && B.tFix != null ? B.tFix : animT + (a.phase || 0), walk: B && B.walk != null ? B.walk : B && B.still ? 0 : a.walkT, facing: a.facing,
     cat: a.cat, acc: a.acc, bow: a.bow || 0, still: B && B.still ? true : !a.moving, pose: B && B.pose || a.pose, mus: M, noShadow: !!(B && B.ns),
   });
   if (G.back) drawLookBack(g, b, S, lk, G);
@@ -9189,11 +9193,28 @@ const SKILLS = {
   seal:   { n: "定身咒", d: "甩一张「定」字符贴在对方脑门，对方 2.5 秒动弹不得", cost: 150, cd: 12, dur: 0.6, tgt: 1, rx: [0.6, 2.5] },
   roar:   { n: "狮子吼", d: "借青狮一吼，身边的猫全部炸毛、往后弹开", cost: 200, cd: 12, dur: 1.6, aoe: 230, rx: [0.15, 2] },
 };
+// 猫的天性：不用学，身法栏「猫习性」里直接用
+Object.assign(SKILLS, {
+  puff:    { n: "炸毛", d: "全身毛炸开、弓背横着蹦螃蟹步：哈——！", cat: 1, cd: 3, dur: 1.8 },
+  slide:   { n: "原地滑行", d: "压低身子在地板上滋溜滑出去，又溜回来", cat: 1, cd: 3, dur: 1.8 },
+  stretch: { n: "伸懒腰", d: "身子拉成长长一条，再打个大哈欠", cat: 1, cd: 3, dur: 2.2 },
+  groom:   { n: "舔毛", d: "坐下来认真舔爪子洗脸，谁也别打扰", cat: 1, cd: 3, dur: 2.4 },
+  knead:   { n: "踩奶", d: "两只前爪左右交替踩踩踩，踩出小爱心", cat: 1, cd: 3, dur: 2.4 },
+  chase:   { n: "追尾巴", d: "原地转圈追自己的尾巴……转晕了", cat: 1, cd: 4, dur: 2.2 },
+  belly:   { n: "翻肚皮", d: "往地上一躺四脚朝天：摸我肚皮？", cat: 1, cd: 4, dur: 2.6 },
+  box:     { n: "钻纸箱", d: "凭空出现一个纸箱，跳进去坐好：如果合适，我就坐", cat: 1, cd: 5, dur: 3.2 },
+  cup:     { n: "推杯子", d: "盯着凳子上的杯子……伸爪，推下去，啪嚓", cat: 1, cd: 5, dur: 2.4 },
+  zoom:    { n: "跑酷暴走", d: "突然发疯，左右狂奔几个来回，尘土飞扬", cat: 1, cd: 5, dur: 2.2 },
+  rub:     { n: "蹭蹭", d: "凑过去用脑袋蹭对方，对方被蹭得眯眼", cat: 1, cd: 3, dur: 2, tgt: 1, rx: [0.5, 1.6] },
+  hiss:    { n: "哈气", d: "弓背冲对方「哈！」一声，对方吓得原地一蹦", cat: 1, cd: 3, dur: 1.4, tgt: 1, rx: [0.3, 1.3] },
+  punch:   { n: "喵喵拳", d: "一串连环猫猫拳打过去，对方被打得晃来晃去", cat: 1, cd: 4, dur: 1.6, tgt: 1, rx: [0.25, 1.4] },
+});
 const SK_ORDER = ["flip", "pat", "flower", "fly", "bonk", "pour", "clone", "seal", "roar"];
-const SK = { me: null, cd: {}, gcd: 0, react: new Map(), open: false, key: "", t: 0, sealImm: 0, heartCd: new Map(),
+const SK_CAT = ["puff", "slide", "stretch", "groom", "knead", "chase", "belly", "box", "cup", "zoom", "rub", "hiss", "punch"];
+const SK = { tab: "cat", me: null, cd: {}, gcd: 0, react: new Map(), open: false, key: "", t: 0, sealImm: 0, heartCd: new Map(),
   dnd: SafeStore.getItem("guanyinsi_skdnd") === "1" };
 const myPid = () => NET.myPeer || "me";
-const skHas = k => !!SKILLS[k] && LF.skills.includes(k);
+const skHas = k => !!SKILLS[k] && (!!SKILLS[k].cat || LF.skills.includes(k));
 function pidActor(pid) { return pid === myPid() ? player : remotes.get(pid); }
 function pidName(pid) { if (pid === myPid()) return "你"; const r = remotes.get(pid); return r ? displayName(r.nick, r.uid) : "一只猫"; }
 const skDir = a => a.facing === "left" ? -1 : 1;
@@ -9220,6 +9241,7 @@ function skCast(k) {
     if (e && e.k === "flower" && e.from === to && at - e.t0 < 6000) skHeart(to);
   }
   AU.pop();
+  if (k === "rub") setTimeout(() => AU.meow(), 150);
   crossFloat(player.x, player.y - 96 * actorSize(player), S.n + "！", "#2F6672", 18);
   SK.key = "";
 }
@@ -9250,6 +9272,9 @@ function skHitMe(e) {
     else showToast(who + " 向你拈花一笑 · 6 秒内回一朵「拈花一笑」就心心相印");
   } else if (e.k === "bonk") showToast(who + " 给了你一记当头棒喝 · 悟了！");
   else if (e.k === "pour") showToast(who + " 给你醍醐灌顶 · 你湿透了");
+  else if (e.k === "rub") showToast(who + " 蹭了蹭你 · 呼噜呼噜");
+  else if (e.k === "hiss") showToast(who + " 冲你哈气 · 吓得你一蹦！");
+  else if (e.k === "punch") showToast(who + " 对你使出喵喵拳 · 啪啪啪啪");
   else if (e.k === "seal") {
     if (SK.dnd || SK.sealImm > 0) showToast(who + " 想定住你，被你的护体金光挡开了");
     else { LF.frozen = 2.5; SK.sealImm = 12; showToast(who + " 对你使出定身咒 · 2.5 秒动不了！"); }
@@ -9297,7 +9322,7 @@ function skTick(dt) {
 function skAnimOf(a) { return a === player ? SK.me : a.skA; }
 function skBody(a, S) {
   const now = Date.now(), k = S / 1.25, dir = skDir(a);
-  const B = { dy: 0, jx: 0, rot: 0, sx: 1, sy: 1, py: 0, ns: false, pose: null, still: false, tFix: null, c: null, r: null };
+  const B = { dy: 0, jx: 0, rot: 0, sx: 1, sy: 1, py: 0, ns: false, pose: null, still: false, tFix: null, walk: null, c: null, r: null };
   let any = false;
   const c = skAnimOf(a);
   if (c && SKILLS[c.k]) {
@@ -9328,6 +9353,62 @@ function skBody(a, S) {
         B.rot = Math.sin(now / 160) * 0.07; B.py = 10 * k;
       } else if (c.k === "pat") {
         B.dy = -Math.abs(Math.sin(p * Math.PI * 3)) * 6 * k;
+      } else if (c.k === "puff") {
+        // 弓背炸毛，横着蹦螃蟹步
+        const q = Math.min(1, p * 6) * Math.min(1, (1 - p) * 5);
+        B.sx = 1 + 0.24 * q; B.sy = 1 + 0.16 * q; B.rot = -dir * 0.06 * q; B.still = true;
+        B.jx = -dir * Math.sin(p * Math.PI) * 34 * k;
+        B.dy = -Math.abs(Math.sin(p * Math.PI * 7)) * 7 * k * q; B.ns = B.dy < -2;
+      } else if (c.k === "slide") {
+        // 趴低滑出去，停一下，再溜回来
+        const out = p < 0.45 ? 1 - Math.pow(1 - p / 0.45, 3) : p < 0.55 ? 1 : 1 - Math.pow((p - 0.55) / 0.45, 2);
+        B.pose = "crouch"; B.still = true;
+        B.jx = dir * out * 100 * k;
+        B.rot = dir * (p < 0.5 ? 0.1 : -0.08) * Math.sin(p * Math.PI);
+      } else if (c.k === "stretch") {
+        const q = p < 0.18 ? p / 0.18 : p < 0.75 ? 1 : 1 - (p - 0.75) / 0.25;
+        const e = Math.sin(Math.min(1, q) * Math.PI / 2);
+        B.sx = 1 + 0.38 * e; B.sy = 1 - 0.28 * e; B.rot = dir * 0.08 * e; B.still = true; B.tFix = 0.4;
+      } else if (c.k === "groom") {
+        B.pose = "sit"; B.still = true; B.rot = Math.sin(now / 130) * 0.05;
+      } else if (c.k === "knead") {
+        B.pose = "sit"; B.still = true;
+        B.dy = -Math.abs(Math.sin(now / 120)) * 3 * k; B.jx = Math.sin(now / 120) * 2 * k;
+      } else if (c.k === "chase") {
+        const sp = Math.min(1, p / 0.78), an = sp * TAU * 4;
+        if (p < 0.78) { B.sx = Math.cos(an); B.jx = Math.sin(an) * 14 * k; B.dy = -Math.abs(Math.sin(an * 2)) * 4 * k; B.walk = now / 1000 * 22; }
+        else { const w = 1 - (p - 0.78) / 0.22; B.rot = Math.sin(now / 90) * 0.18 * w; B.jx = Math.sin(now / 140) * 5 * k * w; B.still = true; }
+      } else if (c.k === "belly") {
+        const e0 = p < 0.15 ? p / 0.15 : p > 0.85 ? (1 - p) / 0.15 : 1, e = Math.sin(e0 * Math.PI / 2);
+        B.rot = dir * Math.PI * 0.9 * e; B.py = 20 * k; B.dy = -2 * k * e;
+        B.jx = e * Math.sin(now / 160) * 4 * k; B.still = true;
+      } else if (c.k === "box") {
+        // 跳进纸箱坐好，最后再跳出来
+        B.pose = "sit"; B.still = true;
+        if (p < 0.18) { const q = p / 0.18; B.dy = -Math.sin(q * Math.PI) * 34 * k + q * 10 * k; }
+        else if (p < 0.84) B.dy = 10 * k;
+        else { const q = (p - 0.84) / 0.16; B.dy = 10 * k * (1 - q) - Math.sin(q * Math.PI) * 30 * k; }
+        B.ns = B.dy < -2;
+      } else if (c.k === "cup") {
+        B.still = true;
+        if (p > 0.4 && p < 0.62) { const q = Math.sin((p - 0.4) / 0.22 * Math.PI); B.rot = dir * 0.12 * q; B.jx = dir * 6 * k * q; }
+      } else if (c.k === "zoom") {
+        const env = Math.min(1, (1 - p) * 6), v = Math.cos(p * Math.PI * 4);
+        B.jx = Math.sin(p * Math.PI * 4) * 80 * k * env;
+        B.sx = v * dir >= 0 ? 1 : -1;
+        B.walk = now / 1000 * 30; B.dy = -Math.abs(Math.sin(now / 70)) * 4 * k;
+      } else if (c.k === "rub") {
+        const t = c.to ? pidActor(c.to) : null;
+        const off = t ? clamp(t.x - a.x - Math.sign(t.x - a.x || 1) * 30 * k, -110, 110) : 0;
+        const e = p < 0.25 ? Math.sin(p / 0.25 * Math.PI / 2) : p > 0.8 ? Math.sin((1 - p) / 0.2 * Math.PI / 2) : 1;
+        B.jx = off * e; B.rot = dir * 0.14 * Math.sin(now / 140) * e;
+        if (p < 0.25 || p > 0.8) B.walk = now / 1000 * 14; else B.still = true;
+      } else if (c.k === "hiss") {
+        const q = Math.min(1, p * 5) * Math.min(1, (1 - p) * 4);
+        B.sx = 1 + 0.16 * q; B.sy = 1 + 0.1 * q; B.rot = -dir * 0.1 * q; B.jx = -dir * 8 * k * q; B.still = true;
+      } else if (c.k === "punch") {
+        if (p < 0.92) B.jx = dir * Math.abs(Math.sin(now / 45)) * 6 * k;
+        B.rot = dir * 0.06; B.still = true;
       }
     }
   }
@@ -9347,7 +9428,11 @@ function skBody(a, S) {
       else if (e.k === "roar") {
         const fx = (a.x - e.cx) >= 0 ? 1 : -1;
         B.sx *= 1.12 + Math.sin(now / 40) * 0.04; B.sy *= 1.08; B.jx += Math.sin(now / 22) * 2 * (1 - q); B.rot += fx * 0.12 * (1 - q); B.py = 20 * k;
-      }
+      } else if (e.k === "rub") { B.pose = B.pose || "sit"; B.rot += Math.sin(now / 220) * 0.06; B.sy *= 1 - 0.05 * Math.abs(Math.sin(q * Math.PI * 4)); }
+      else if (e.k === "hiss") {
+        if (q < 0.35) { B.dy += -Math.sin(q / 0.35 * Math.PI) * 40 * k; B.ns = true; B.sy *= 1.08; B.sx *= 0.94; }
+        else B.jx += Math.sin(now / 22) * 1.6 * (1 - q);
+      } else if (e.k === "punch") { B.jx += Math.sin(now / 28) * 3.5 * (1 - q); B.rot += Math.sin(now / 45) * 0.12 * (1 - q); B.still = true; }
     }
   }
   const br = BRK.find(b => b.a === a);
@@ -9375,6 +9460,12 @@ function skUnder(g, a, S, B) {
   }
   const c = B.c;
   if (!c) return;
+  if (c.k === "box") skBox(g, a.x, a.y, k, c.p, true);
+  else if (c.k === "slide") {
+    const fin = Math.min(1, c.p * 8) * Math.min(1, (1 - c.p) * 6), dir = skDir(a);
+    g.fillStyle = "rgba(180,215,230," + (0.35 * fin).toFixed(3) + ")";
+    g.beginPath(); g.ellipse(a.x + dir * 50 * k, a.y + 1, 64 * k, 7 * k, 0, 0, TAU); g.fill();
+  }
   if (c.k === "fly") {
     const y = a.y + B.dy + 4 * k, x = a.x;
     // 背后的金光
@@ -9408,8 +9499,89 @@ function skUnder(g, a, S, B) {
   }
 }
 // 身子上面：被施法者头顶的星星、水滴、符、花……
+function skBox(g, x, y, k, p, back) {
+  const s = p < 0.08 ? p / 0.08 : p > 0.94 ? (1 - p) / 0.06 : 1;
+  if (s <= 0) return;
+  const w = 66 * k * s, h = 30 * k * s, top = y + 4 - h, u = k * s;
+  g.save();
+  if (back) {
+    g.fillStyle = "#A97C4A"; g.fillRect(x - w / 2, top - 6 * u, w, 8 * u);
+    g.fillStyle = "#C99A62"; g.strokeStyle = "#9C7040"; g.lineWidth = 1.2;
+    [-1, 1].forEach(sd => {
+      g.beginPath(); g.moveTo(x + sd * w / 2, top - 6 * u); g.lineTo(x + sd * (w / 2 + 9 * u), top - 22 * u);
+      g.lineTo(x + sd * 6 * u, top - 18 * u); g.lineTo(x + sd * 2 * u, top - 6 * u); g.closePath(); g.fill(); g.stroke();
+    });
+  } else {
+    g.fillStyle = "#D7A86E"; g.strokeStyle = "#9C7040"; g.lineWidth = 1.5;
+    g.fillRect(x - w / 2, top, w, h); g.strokeRect(x - w / 2, top, w, h);
+    g.fillStyle = "rgba(156,112,64,.35)"; g.fillRect(x - w / 2, top, w, 4 * u);
+    g.fillStyle = "rgba(240,225,190,.75)"; g.fillRect(x - 5 * u, top, 10 * u, h);
+    g.fillStyle = "#8C5A3C"; g.font = "700 " + Math.max(8, Math.round(9 * u)) + "px Kaiti, STKaiti, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("易碎 · 猫", x - w / 4 - 2 * u, top + h * 0.6);
+  }
+  g.restore();
+}
 function skOver(g, a, S, B) {
   const k = S / 1.25, hx = a.x + B.jx, hy = a.y + B.dy - 58 * k;
+  const c = B.c;
+  if (c && SKILLS[c.k] && SKILLS[c.k].cat) {
+    const p = c.p, dir = skDir(a);
+    g.save(); g.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 6);
+    if (c.k === "puff") {
+      g.strokeStyle = "rgba(62,56,48,.5)"; g.lineWidth = 1.6; g.lineCap = "round";
+      const cx = hx, cy = a.y + B.dy - 26 * k * B.sy;
+      for (let i = 0; i < 16; i++) {
+        const an = i / 16 * TAU, r0 = 30 * k * B.sx, r1 = r0 + (7 + Math.sin(animT * 34 + i) * 3) * k;
+        g.beginPath(); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0 * 0.9); g.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1 * 0.9); g.stroke();
+      }
+      if (p < 0.7) skText(g, hx + dir * 26 * k, hy - 22 * k, "哈——！", "#3E3830", 18);
+    } else if (c.k === "slide") {
+      if (p > 0.05 && p < 0.65) skText(g, hx, hy - 26 * k, "滋溜～", "#2F6672", 17);
+      const mv = p < 0.5 ? 1 : -1;
+      g.strokeStyle = "rgba(47,102,114,.45)"; g.lineWidth = 2; g.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const yy = a.y - (8 + i * 10) * k, x0 = hx - dir * mv * (26 + i * 4) * k;
+        g.beginPath(); g.moveTo(x0, yy); g.lineTo(x0 - dir * mv * (18 + i * 6) * k, yy); g.stroke();
+      }
+      if (Math.random() < 0.35) particles.push({ type: "smoke", x: hx - dir * mv * 16 * k, y: a.y - 2, vx: -dir * mv * rand(20, 50), vy: rand(-12, -4), life: 0.5, max: 0.5, ph: 0, r: rand(2, 4) });
+    } else if (c.k === "stretch") {
+      if (p > 0.3 && p < 0.85) skText(g, hx + dir * 34 * k, hy - 8 * k, "哈～欠", "#7A7264", 16);
+    } else if (c.k === "groom") {
+      skText(g, hx + dir * 30 * k, hy - 14 * k - Math.abs(Math.sin(animT * 4)) * 4, "舔舔", "#C87F3C", 14);
+      for (let i = 0; i < 3; i++) { const q = (animT * 0.9 + i / 3) % 1; skStar(g, hx + dir * (14 + i * 6) * k, hy + 20 * k - q * 30 * k, 3 * k * (1 - q) + 0.5, "#FFE9A6"); }
+    } else if (c.k === "knead") {
+      const L = Math.sin(animT * 8.5) > 0;
+      g.fillStyle = "rgba(242,167,184,.6)";
+      g.beginPath(); g.ellipse(a.x + dir * 12 * k + (L ? -5 : 5) * k, a.y + 3, 5 * k, 2.4 * k, 0, 0, TAU); g.fill();
+      skText(g, hx + dir * 34 * k, hy - 6 * k, L ? "踩～" : "踩踩", "#C87F3C", 15);
+      for (let i = 0; i < 2; i++) skText(g, hx + (i ? 14 : -14) * k, hy - 22 * k - ((animT * 0.8 + i * 0.5) % 1) * 30 * k, "♥", "#E86A9A", 13);
+    } else if (c.k === "chase") {
+      if (p < 0.78) {
+        g.strokeStyle = "rgba(62,56,48,.35)"; g.lineWidth = 2;
+        g.beginPath(); g.ellipse(a.x, a.y - 4, 34 * k, 10 * k, 0, animT * 12, animT * 12 + 4); g.stroke();
+        skText(g, a.x, a.y - 92 * k, "转转转", "#7A5A3C", 15);
+      } else {
+        for (let i = 0; i < 3; i++) { const an = animT * 6 + i * TAU / 3; skStar(g, hx + Math.cos(an) * 20 * k, hy - 4 * k + Math.sin(an) * 6 * k, 4.5 * k, "#F2C84B"); }
+        skText(g, hx, hy - 28 * k, "晕了", "#7A5A3C", 16);
+      }
+    } else if (c.k === "belly") {
+      if (p > 0.15 && p < 0.88) skText(g, a.x, a.y - 80 * k, "摸我肚皮？♥", "#E86A9A", 16);
+    } else if (c.k === "box") {
+      skBox(g, a.x, a.y, k, p, false);
+      if (p > 0.25 && p < 0.82) skText(g, a.x, a.y - 90 * k, "如果合适，我就坐", "#8C5A3C", 15);
+    } else if (c.k === "cup") {
+      if (p > 0.05 && p < 0.4) skText(g, hx + dir * 20 * k, hy - 20 * k, "……", "#3E3830", 18);
+      if (p > 0.8) skText(g, hx, hy - 26 * k, "就推", "#3E3830", 17);
+    } else if (c.k === "zoom") {
+      if (p < 0.45) skText(g, a.x, a.y - 92 * k, "跑酷时间！", "#C8412F", 17);
+      if (Math.random() < 0.55) particles.push({ type: "smoke", x: hx, y: a.y - 2, vx: rand(-40, 40), vy: rand(-16, -4), life: 0.55, max: 0.55, ph: 0, r: rand(3, 6) });
+    } else if (c.k === "rub") {
+      for (let i = 0; i < 2; i++) skText(g, hx + (i ? 12 : -12) * k, hy - 14 * k - ((animT * 0.9 + i * 0.5) % 1) * 28 * k, "♥", "#E86A9A", 13);
+    } else if (c.k === "hiss") {
+      if (p < 0.75) skText(g, hx + dir * 34 * k, hy + 4 * k, "哈！", "#C8412F", 22);
+    }
+    g.restore();
+  }
   const r = B.r;
   if (r) {
     const q = r.q, fade = Math.min(1, (1 - q) * 5);
@@ -9449,6 +9621,17 @@ function skOver(g, a, S, B) {
         g.beginPath(); g.moveTo(a.x + B.jx + Math.cos(an) * r0, a.y - 26 * k + Math.sin(an) * r0); g.lineTo(a.x + B.jx + Math.cos(an) * r1, a.y - 26 * k + Math.sin(an) * r1); g.stroke();
       }
       if (q < 0.6) skText(g, hx, hy - 30 * k, "炸毛！", "#3E3830", 16);
+    } else if (r.k === "rub") {
+      skText(g, hx + 30 * k, hy - 10 * k - q * 16, "被蹭了～", "#C87F3C", 15);
+      skText(g, hx - 14 * k, hy - 20 * k - ((animT * 0.9) % 1) * 26 * k, "♥", "#E86A9A", 13);
+    } else if (r.k === "hiss") {
+      if (q < 0.6) skText(g, hx, hy - 30 * k, "吓！", "#3E3830", 20);
+      const dx = hx + 22 * k, dy = hy + 2 * k + q * 8 * k;
+      g.fillStyle = "rgba(110,170,215,.85)";
+      g.beginPath(); g.moveTo(dx, dy - 7 * k); g.quadraticCurveTo(dx + 5 * k, dy + k, dx, dy + 3 * k); g.quadraticCurveTo(dx - 5 * k, dy + k, dx, dy - 7 * k); g.fill();
+    } else if (r.k === "punch") {
+      if (q < 0.7) skText(g, hx, hy - 30 * k, "嗷嗷嗷", "#C8412F", 17);
+      for (let i = 0; i < 3; i++) { const an = animT * 7 + i * TAU / 3; skStar(g, hx + Math.cos(an) * 18 * k, hy - 2 * k + Math.sin(an) * 5 * k, 4 * k, "#FFE9A6"); }
     }
     g.restore();
   }
@@ -9598,7 +9781,64 @@ function skTop() {
       }
       if (p < 0.5) skText(g, a.x, a.y - 120 * k, "吼——！", "#2F6672", 26);
     }
+    if (c.k === "cup") {
+      g.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 10);
+      const sx = a.x + dir * 46 * k, st = a.y - 24 * k;
+      g.fillStyle = "#A9774E"; g.fillRect(sx - 15 * k, st, 30 * k, 5 * k);
+      g.fillStyle = "#8C5A3C"; g.fillRect(sx - 12 * k, st + 5 * k, 3.5 * k, 19 * k + 2); g.fillRect(sx + 8.5 * k, st + 5 * k, 3.5 * k, 19 * k + 2);
+      let cx = sx - dir * 4 * k, cy = st, rot = 0;
+      if (p > 0.45) cx += dir * Math.min(1, (p - 0.45) / 0.15) * 18 * k;
+      if (p > 0.6) { const q = Math.min(1, (p - 0.6) / 0.16); cy = st + q * q * (a.y + 2 - st); rot = dir * q * 2.2; }
+      if (p < 0.76) {
+        g.save(); g.translate(cx, cy); g.rotate(rot);
+        g.fillStyle = "#F4EFE6"; g.strokeStyle = "#7A7264"; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(-6 * k, -14 * k); g.lineTo(6 * k, -14 * k); g.lineTo(4.5 * k, 0); g.lineTo(-4.5 * k, 0); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = "#3E6E62"; g.fillRect(-5.5 * k, -10 * k, 11 * k, 2.5 * k);
+        g.restore();
+      } else {
+        if (!c.ev.crash) {
+          c.ev.crash = true;
+          crossFloat(cx, a.y - 30 * k, "啪嚓！", "#3E3830", 22);
+          if (a === player || dist(a.x, a.y, player.x, player.y) < 600) AU.knock();
+          for (let i = 0; i < 8; i++) particles.push({ type: "smoke", x: cx + rand(-8, 8), y: a.y, vx: rand(-40, 40), vy: rand(-20, -6), life: 0.5, max: 0.5, ph: 0, r: rand(2, 4) });
+        }
+        g.fillStyle = "#F4EFE6"; g.strokeStyle = "#7A7264"; g.lineWidth = 1;
+        [[-9, 1, 0.4], [-2, 3, -0.8], [6, 0, 1.2], [11, 3, 0.2]].forEach(([ox, oy, r]) => {
+          g.save(); g.translate(cx + ox * k, a.y + oy); g.rotate(r);
+          g.beginPath(); g.moveTo(-3 * k, 0); g.lineTo(3 * k, -k); g.lineTo(0, -4 * k); g.closePath(); g.fill(); g.stroke();
+          g.restore();
+        });
+      }
+      if (p > 0.4 && p < 0.64) {
+        const q = Math.sin((p - 0.4) / 0.24 * Math.PI);
+        g.fillStyle = a.cat ? a.cat.c : "#F2E7CE"; g.strokeStyle = "rgba(62,56,48,.45)"; g.lineWidth = 1.2;
+        g.beginPath(); g.ellipse(a.x + dir * (14 + q * 22) * k, st - 8 * k, 6 * k, 4.5 * k, 0, 0, TAU); g.fill(); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
     if (t) {
+      if (c.k === "hiss") {
+        if (p < 0.8) {
+          const x0 = a.x + dir * 20 * k, y0 = a.y - 40 * k, x1 = tx, y1 = ty + 20 * tk, ddx = (x1 - x0) * 0.08, ddy = (y1 - y0) * 0.08;
+          g.strokeStyle = "rgba(200,65,47,.5)"; g.lineWidth = 2; g.lineCap = "round";
+          for (let i = -1; i <= 1; i++) {
+            const q = (p * 3 + (i + 1) * 0.2) % 1, mx = x0 + (x1 - x0) * q, my = y0 + (y1 - y0) * q + i * 10;
+            g.beginPath(); g.moveTo(mx - ddx, my - ddy); g.quadraticCurveTo(mx, my + 6, mx + ddx, my + ddy); g.stroke();
+          }
+        }
+      } else if (c.k === "punch") {
+        if (p < 0.92) {
+          const x0 = a.x + dir * 16 * k, y0 = a.y - 36 * k;
+          for (let i = 0; i < 3; i++) {
+            const q = (p * 7 + i / 3) % 1, x = x0 + (tx - x0) * q, y = y0 + (ty + 18 * tk - y0) * q;
+            g.fillStyle = a.cat ? a.cat.c : "#F2E7CE"; g.strokeStyle = "rgba(62,56,48,.5)"; g.lineWidth = 1.2;
+            g.beginPath(); g.arc(x, y, 7 * k, 0, TAU); g.fill(); g.stroke();
+            g.fillStyle = "#F2A7B8"; g.beginPath(); g.arc(x, y + 1.5 * k, 2.6 * k, 0, TAU); g.fill();
+            if (q > 0.85) skStar(g, tx + rand(-8, 8), ty + 18 * tk + rand(-8, 8), 6, "#F2C84B");
+          }
+          skText(g, (a.x + tx) / 2, Math.min(a.y - 60 * k, ty) - 34, "啪啪啪啪", "#C8412F", 18);
+        }
+      }
       if (c.k === "bonk") {
         // 大木棒从施法者头顶抡下来
         const sw = p < 0.45 ? -1.4 + (p / 0.45) * 1.55 : 0.15 - (p - 0.45) * 0.3;
@@ -9834,7 +10074,7 @@ function drawSmkNpc(g, n) {
 function skToggle(v) {
   SK.open = v == null ? !SK.open : v;
   SK.key = "";
-  if (SK.open && LF.skills.length <= 2) showToast("去文殊殿找文殊菩萨，还能学更多身法");
+  if (SK.open && SK.tab === "zen" && LF.skills.length <= 2) showToast("去文殊殿找文殊菩萨，还能学更多身法");
 }
 function skUiTick(dt) {
   skTick(dt);
@@ -9843,13 +10083,22 @@ function skUiTick(dt) {
   bar.classList.remove("hidden");
   SK.t -= dt;
   const r = nearestCat();
-  const key = LF.skills.join() + "|" + (r ? r.peer + r.nick : "") + "|" + SK_ORDER.map(k => Math.ceil(Math.max(SK.gcd, SK.cd[k] || 0))).join();
+  const list = SK.tab === "cat" ? SK_CAT : SK_ORDER;
+  const key = SK.tab + "|" + LF.skills.join() + "|" + (r ? r.peer + r.nick : "") + "|" + list.map(k => Math.ceil(Math.max(SK.gcd, SK.cd[k] || 0))).join();
   if (key === SK.key) return;
   SK.key = key;
   bar.textContent = "";
   const nm = el("span", "soc-name", r ? "身法 → " + displayName(r.nick, r.uid) : "身法");
   bar.append(nm);
-  SK_ORDER.filter(skHas).forEach(k => {
+  const tabs = el("span", "sk-tabs");
+  [["cat", "猫习性"], ["zen", "文殊身法"]].forEach(([id, label]) => {
+    const tb = el("button", "sk-tab" + (SK.tab === id ? " on" : ""), label);
+    tb.type = "button";
+    tb.addEventListener("click", () => { SK.tab = id; SK.key = ""; });
+    tabs.append(tb);
+  });
+  bar.append(tabs);
+  list.filter(skHas).forEach(k => {
     const S = SKILLS[k], cd = Math.ceil(Math.max(SK.gcd, SK.cd[k] || 0));
     const b = socBtn(S.n + (cd > 0 ? " " + cd : ""), () => skCast(k), (S.tgt ? "tg" : "") + (cd > 0 ? " cd" : "") + (S.tgt && !r ? " off" : ""));
     b.title = S.d;
@@ -9870,6 +10119,7 @@ window.addEventListener("keydown", e => {
 function renderSkillLearn() {
   const body = lmOpen("文殊传法 · 搞怪身法", "学会了按 J 打开身法栏 · 对着别的猫用，大家都看得见 · 你的功德 " + merit, "skills");
   body.append(el("div", "life-line", "文殊：「身法不是拿来欺负猫的，是拿来逗猫笑的。笑一笑，烦恼就松了。」"));
+  body.append(el("div", "life-line", "猫的天性（炸毛、原地滑行、伸懒腰、舔毛、踩奶、追尾巴、翻肚皮、钻纸箱、推杯子、跑酷暴走、蹭蹭、哈气、喵喵拳）不用学：按 J 打开身法栏，点「猫习性」就能用。"));
   SK_ORDER.forEach(k => {
     const S = SKILLS[k], has = skHas(k);
     const row = el("div", "life-list");
