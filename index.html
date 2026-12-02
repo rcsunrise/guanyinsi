@@ -376,7 +376,7 @@
   .sutra-num { text-align: center; font-size: 13px; opacity: .75; padding-bottom: 6px; }
   #sutraBox.soft { background: radial-gradient(circle at 50% 18%, rgba(255,240,200,.95), rgba(255,252,244,.94) 62%);
     box-shadow: 0 0 0 1px rgba(200,153,46,.35), 0 0 34px rgba(232,200,119,.45); }
-  #chat { position: fixed; right: 16px; bottom: 16px; z-index: 23; width: min(320px, calc(100vw - 32px));
+  #chat { position: fixed; right: 16px; bottom: 16px; z-index: 25; width: min(320px, calc(100vw - 32px));
     display: flex; flex-direction: column; gap: 6px; }
   #chatLog { max-height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
     background: rgba(251,241,228,.86); border: 1px solid rgba(200,153,46,.45); border-radius: 14px;
@@ -396,6 +396,30 @@
   #chatToggle { background: rgba(251,241,228,.95) !important; color: var(--ink) !important; border: 1px solid rgba(200,153,46,.55) !important; }
   body.touch #chat { bottom: 214px; }
   @media (max-width: 640px) { #chat { bottom: 80px; } body.touch #chat { bottom: 214px; } }
+
+
+  /* ===== 随喜留言装置 ===== */
+  #wishBoard .modal-box { width:min(480px,92vw); }
+  .wish-head { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:8px; }
+  .wish-head b { font-size:21px; letter-spacing:5px; color:var(--gold-deep); }
+  #wishModerate { border:0; background:transparent; color:var(--ink-dim); font:inherit; font-size:12px; text-decoration:underline; }
+  #wishList { max-height:min(34vh,300px); min-height:90px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:4px 2px; }
+  .wish-note { padding:8px 10px; border-radius:12px; background:rgba(255,255,255,.68); border:1px solid rgba(200,153,46,.2); animation:wishFade 12h linear forwards; text-align:left; }
+  .wish-note p { font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+  .wish-note small { display:block; margin-top:3px; text-align:right; color:var(--ink-dim); font-size:11px; }
+  @keyframes wishFade { 0%,72% {opacity:1} 100% {opacity:.12} }
+  #wishEmpty { margin:auto; text-align:center; color:var(--ink-dim); font-size:13px; line-height:1.8; }
+  #wishForm { display:flex; gap:6px; margin-top:8px; }
+  #wishInput { min-width:0; flex:1; border:1px solid rgba(200,153,46,.45); border-radius:999px; padding:9px 12px; background:#fffcf5; color:var(--ink); font:inherit; font-size:14px; outline:none; }
+  #wishForm button { border:0; border-radius:999px; padding:0 16px; background:var(--teal-deep); color:var(--paper); font:inherit; font-size:14px; }
+  #wishStatus { min-height:18px; margin-top:5px; color:var(--ink-dim); font-size:12px; line-height:1.5; }
+  #wishRules { text-align:center; color:var(--ink-dim); font-size:11px; }
+  #wishReview { display:none; max-height:30vh; overflow:auto; border-top:1px solid rgba(200,153,46,.3); padding-top:6px; text-align:left; }
+  #wishReview.open { display:block; }
+  .wish-pending { display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:6px 0; font-size:12px; border-bottom:1px solid rgba(62,56,48,.1); }
+  .wish-pending span { flex:1 1 100%; }
+  .wish-pending button { border:1px solid rgba(62,56,48,.2); border-radius:999px; padding:3px 8px; background:var(--paper-2); color:var(--ink); font:inherit; }
+  @media (max-width: 640px) { #wishList { max-height:26vh; } #wishBoard .modal-box { padding:20px 18px 16px; } }
 
   /* ===== 账号 ===== */
   .acc-box { margin-top: 6px; }
@@ -668,6 +692,21 @@
     <input id="chatInput" maxlength="60" placeholder="按回车说句话…">
     <button type="submit">发送</button>
   </form>
+</div>
+
+
+<!-- 随喜留言：服务器关键词初筛，人工审核后展示并渐隐 -->
+<div id="wishBoard" class="modal hidden" aria-label="随喜留言">
+  <div class="modal-box">
+    <div class="wish-head"><b>随喜留言</b><button id="wishModerate" type="button">审核</button></div>
+    <div class="modal-title from">短短善意，随缘相逢 · 不住于相</div>
+    <div id="wishList" aria-live="polite"><div id="wishEmpty">墙上暂时空着<br>写下一句祝福，待审核通过后与大家相逢</div></div>
+    <form id="wishForm" autocomplete="off"><input id="wishInput" maxlength="30" placeholder="愿平安喜乐…" aria-label="随喜留言"><button type="submit">送上</button></form>
+    <div id="wishStatus" aria-live="polite"></div>
+    <div id="wishRules">2–30 字 · 通过审核后展示 · 约 12 小时渐淡</div>
+    <div id="wishReview"></div>
+    <button id="wishClose" class="modal-btn" type="button">合掌离开</button>
+  </div>
 </div>
 
 <!-- 大屏模式：右侧在线名单 + 聊天墙 -->
@@ -1023,7 +1062,9 @@ const PLAYER_SPEED = 190;
 
 const buildings = [
   { id: "gate",    x: 1300, y: 1860, w: 420, type: "gate",    title: "观音寺" },
+  { id: "wishwall", x: 1645, y: 1940, type: "wishwall", title: "随喜留言墙", act: "guestbook", range: 132, prio: 1.4 },
   { id: "guanyin", x: 1300, y: 620,  w: 540, h: 190, tier: 2, type: "hall", title: "观音大殿", act: "pray" },
+  { id: "bells",   x: 1300, y: 538,  type: "bells", title: "电子梵音钟", act: "bells", range: 180, prio: 2 },
   // 观音大殿左侧：敏华厂（打螺丝攒功德）
   { id: "minhua",  x: 690,  y: 640,  w: 320, h: 130, type: "factory", title: "敏华厂", act: "screw", range: 165 },
   { id: "caishen", x: 700,  y: 920,  w: 300, h: 120, tier: 1, type: "hall", title: "财神庙", act: "enter" },
@@ -1045,6 +1086,24 @@ const buildings = [
   // 观音大殿右侧：文殊殿（和文殊菩萨聊天）
   { id: "wenshu",  x: 1900, y: 640,  w: 320, h: 130, tier: 1, type: "hall", title: "文殊殿", act: "wenshu", range: 165 },
 ];
+
+// 寺门旁的随喜留言墙与知客猫：留言板是场景中的实体，可走近按 E 或点击
+function drawWishWall(g, b) {
+  const {x,y}=b, bob=Math.sin(animT*2.2)*1.2;
+  g.save(); g.translate(x,y);
+  g.fillStyle="rgba(60,50,40,.16)"; g.beginPath(); g.ellipse(0,2,72,10,0,0,TAU); g.fill();
+  g.fillStyle="#704D32"; g.fillRect(-49,-88,7,90); g.fillRect(42,-88,7,90);
+  g.fillStyle="#9B7047"; g.fillRect(-56,-98,112,72);
+  g.strokeStyle="#D9B97A"; g.lineWidth=3; g.strokeRect(-52,-94,104,64);
+  g.fillStyle="#F5E8C9"; g.beginPath(); g.roundRect ? g.roundRect(-43,-87,86,49,4) : g.rect(-43,-87,86,49); g.fill();
+  g.fillStyle="#725333"; g.textAlign="center"; g.textBaseline="middle";
+  g.font="bold 15px Kaiti, STKaiti, serif"; g.fillText("随喜留言",0,-72);
+  g.font="11px Kaiti, STKaiti, serif"; g.fillText("来去随缘 · 不住于相",0,-52);
+  [[-28,-35],[-3,-39],[23,-34]].forEach((q,i)=>{ g.save(); g.translate(q[0],q[1]); g.rotate((i-1)*.08); g.fillStyle=["#E8D4A8","#D9CFA7","#E6C995"][i]; g.fillRect(-8,-6,16,12); g.strokeStyle="rgba(110,80,45,.35)"; g.lineWidth=.8; g.strokeRect(-8,-6,16,12); g.restore(); });
+  g.restore();
+  drawCat(g,{x:x+68,y:y+2+bob,scale:.72,t:animT,walk:0,facing:"down",cat:CATS[3],acc:ACCS[3],still:true,pose:"sit"});
+  g.fillStyle="#6A5740"; g.font="12px Kaiti, STKaiti, serif"; g.textAlign="center"; g.fillText("知客猫",x+68,y-55+bob);
+}
 
 // ---------- 场景系统 ----------
 // overworld = 寺院外景；caishen = 财神庙内景（二级场景）
@@ -1179,6 +1238,15 @@ let rideFx = [];           // 尾气 / 拉烟
 let merit = 0, incense = 0, started = false;
 let particles = [];
 let woodfishHit = 0;        // 木鱼敲击余韵 0~1
+const BELL = {
+  x: 1300, y: 538,
+  bells: [
+    { x: -88, y: -42, r: 20, base: 440, color: "#5B9B90", name: "清钟" },
+    { x: 0,   y: -52, r: 28, base: 330, color: "#C8992E", name: "梵钟" },
+    { x: 92,  y: -38, r: 36, base: 247, color: "#8C6AAE", name: "海潮钟" },
+  ],
+  drag: null, hit: null, waves: [], field: 0, last: null,
+};
 let toastTimer = null;
 let coins = 0;              // 手里的许愿币（一次持有一枚）
 let coinToss = null;        // 投币动画 { t0, x0, y0, tx, ty }
@@ -1322,6 +1390,22 @@ const AU = {
     this.partial(f * 2.32, 0.014, 1.3, t, 0.4);
     this.partial(f * 4.1, 0.006, 0.5, t, 0.3);
     this.noise(4000, 1.5, 0.012, 0.02, t, 0.1);
+  },
+  electronicBell(kind, strength) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    const bell = BELL.bells[kind] || BELL.bells[1];
+    const level = clamp(strength, 0.25, 1);
+    // 主音配合不整齐的金属泛音，再铺一层很轻的电子波形。
+    [[1, "sine", 1], [2.01, "sine", .34], [2.67, "triangle", .18], [3.91, "sine", .12], [.5, "sawtooth", .055]].forEach(([ratio, type, gain], i) => {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = bell.base * ratio;
+      const f = c.createBiquadFilter(); f.type = i === 4 ? "lowpass" : "bandpass";
+      f.frequency.value = i === 4 ? 850 : bell.base * ratio * 2.4; f.Q.value = i === 4 ? .7 : 3;
+      const g = c.createGain();
+      g.gain.setValueAtTime(gain * level, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + 1.8 + level * 2.3);
+      o.connect(f); f.connect(g); g.connect(this.master); o.start(t); o.stop(t + 4.3);
+    });
   },
   // 软软的一声「喵」
   meow() {
@@ -1708,8 +1792,11 @@ function drawHall(g, b) {
   g.lineTo(x + dw / 2 - 8, y - 16);
   g.closePath(); g.fill();
 
-  // 观音大殿：龛中菩萨
-  if (b.id === "guanyin") drawGuanyin(g, x, y - dh * 0.55, 1.2);
+  // 观音大殿：钟架在佛像身后，敲响时从龛内透出电子光纹。
+  if (b.id === "guanyin") {
+    drawBellRack(g);
+    drawGuanyin(g, x, y - dh * 0.55, 1.2);
+  }
   // 文殊殿：骑青狮、执慧剑的文殊菩萨
   if (b.id === "wenshu") drawWenshu(g, x, y - 15, 0.78);
 
@@ -2042,6 +2129,60 @@ function drawGuanyin(g, x, y, s) {
   g.strokeStyle = "#C87F3C"; g.lineWidth = 1.6;
   g.beginPath(); g.moveTo(8, 0); g.quadraticCurveTo(3, -4, 4, -10); g.stroke();
   g.restore();
+}
+
+function drawBellRack(g) {
+  const { x, y, bells, drag, hit } = BELL;
+  const pulse = hit ? clamp(hit.life / hit.max, 0, 1) : 0;
+  g.save();
+  // 钟架从佛像身后露出来，中央钟被佛像遮住一部分。
+  g.strokeStyle = "#5B402B"; g.lineWidth = 8; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x - 142, y + 18); g.lineTo(x - 142, y - 96); g.lineTo(x + 142, y - 96); g.lineTo(x + 142, y + 18); g.stroke();
+  g.strokeStyle = "#D9A93B"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x - 150, y - 88); g.lineTo(x + 150, y - 88); g.stroke();
+  bells.forEach((b, i) => {
+    const bx = x + b.x, by = y + b.y;
+    const active = hit && hit.kind === i ? pulse : 0;
+    g.strokeStyle = "rgba(246,231,198,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, y - 88); g.lineTo(bx, by - b.r); g.stroke();
+    if (active > .02) {
+      g.strokeStyle = b.color.replace(")", "," + (active * .8) + ")").replace("#", "");
+      g.strokeStyle = i === 0 ? "rgba(91,155,144," + active * .75 + ")" : i === 1 ? "rgba(232,200,119," + active * .8 + ")" : "rgba(180,135,225," + active * .75 + ")";
+      g.lineWidth = 2.4;
+      for (let n = 1; n <= 2; n++) { g.beginPath(); g.ellipse(bx, by, b.r + n * 15 * (1 - active), (b.r + n * 15 * (1 - active)) * .46, 0, 0, TAU); g.stroke(); }
+    }
+    const grad = g.createLinearGradient(bx - b.r, by - b.r, bx + b.r, by + b.r);
+    grad.addColorStop(0, "#F4DA92"); grad.addColorStop(.45, b.color); grad.addColorStop(1, "#593D29");
+    g.fillStyle = grad; g.beginPath(); g.arc(bx, by, b.r, 0.08, Math.PI - .08); g.lineTo(bx - b.r, by + 7); g.quadraticCurveTo(bx, by + b.r * .78, bx + b.r, by + 7); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(72,48,28,.75)"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "rgba(255,244,190,.7)"; g.beginPath(); g.arc(bx - b.r * .3, by - b.r * .25, b.r * .16, 0, TAU); g.fill();
+    g.fillStyle = "#563821"; g.beginPath(); g.arc(bx, by + b.r * .43, 4, 0, TAU); g.fill();
+  });
+  // 可拖动的撞钟槌：拖动时会跟着鼠标，松开后停在刚撞到的钟前。
+  const rest = { x: x + 172, y: y - 36 };
+  const mallet = drag ? { x: drag.x, y: drag.y } : hit ? { x: x + bells[hit.kind].x + 20, y: y + bells[hit.kind].y } : rest;
+  g.save(); g.translate(mallet.x, mallet.y); g.rotate(drag ? Math.atan2(drag.y - rest.y, drag.x - rest.x) + Math.PI / 2 : -.66);
+  g.strokeStyle = "#6F4B2B"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 62); g.stroke();
+  g.fillStyle = "#C88A54"; g.beginPath(); g.ellipse(0, -8, 13, 18, 0, 0, TAU); g.fill(); g.strokeStyle = "#5B3923"; g.lineWidth = 2; g.stroke();
+  g.restore();
+  g.restore();
+}
+
+function drawBellWaves(g) {
+  BELL.waves.forEach(w => {
+    const b = BELL.bells[w.kind];
+    const age = 1 - w.life / w.max, radius = 36 + age * (180 + w.strength * 170);
+    const col = w.kind === 0 ? "91,155,144" : w.kind === 1 ? "232,200,119" : "180,135,225";
+    g.strokeStyle = "rgba(" + col + "," + (w.life / w.max * .6) + ")";
+    g.lineWidth = 2.2 + w.strength * 1.6;
+    g.beginPath(); g.ellipse(BELL.x + b.x, BELL.y + b.y, radius, radius * .42, 0, 0, TAU); g.stroke();
+  });
+  if (BELL.field > .01) {
+    const glow = g.createRadialGradient(BELL.x, BELL.y, 10, BELL.x, BELL.y, 680);
+    glow.addColorStop(0, "rgba(232,200,119," + (BELL.field * .14) + ")");
+    glow.addColorStop(.45, "rgba(91,155,144," + (BELL.field * .07) + ")");
+    glow.addColorStop(1, "rgba(91,155,144,0)");
+    g.fillStyle = glow; g.fillRect(BELL.x - 700, BELL.y - 700, 1400, 1400);
+  }
 }
 
 // 文殊菩萨：五髻、右手慧剑、左手经卷托青莲，坐在打盹的青狮背上（原点在狮子脚下）
@@ -3060,7 +3201,8 @@ function modalOpen() {
     || !$("gachaModal").classList.contains("hidden")
     || !$("lifeModal").classList.contains("hidden")
     || !$("medModal").classList.contains("hidden")
-    || !$("sutraModal").classList.contains("hidden");
+    || !$("sutraModal").classList.contains("hidden")
+    || !$("wishBoard").classList.contains("hidden");
 }
 
 // ---------- 姿势 / 物件交互 ----------
@@ -3191,11 +3333,60 @@ function sitOnCushion(b) {
   player.interactCd = 1.0;
 }
 
+function bellWorldPoint(e) {
+  return { x: e.clientX + cam.x - VW / 2, y: e.clientY + cam.y - VH / 2 };
+}
+function strikeBell(kind, strength, at, remote) {
+  const now = at || Date.now();
+  if (now < (BELL.last && BELL.last.at || 0)) return;
+  strength = clamp(+strength || .45, .25, 1);
+  BELL.last = { kind, strength, at: now };
+  BELL.hit = { kind, life: .95 + strength * .55, max: .95 + strength * .55 };
+  BELL.waves.push({ kind, strength, life: 1.4 + strength * .8, max: 1.4 + strength * .8 });
+  const recent = BELL.waves.filter(w => w.life > 1.1).length;
+  if (recent >= 2) BELL.field = Math.min(1.8, BELL.field + .38 + strength * .28);
+  if (!remote) {
+    AU.init(); AU.electronicBell(kind, strength);
+    merit += Math.max(1, Math.round(strength * 2)); updateHud();
+    NET.lastSent = "";
+    showToast(BELL.bells[kind].name + " · " + (strength > .75 ? "一声共振" : "一缕梵音"));
+  } else if (!screenMode) {
+    AU.electronicBell(kind, strength * .72);
+  }
+}
+function bellPointerDown(e, p) {
+  const near = dist(player.x, player.y, BELL.x, BELL.y) < 205;
+  const rest = { x: BELL.x + 172, y: BELL.y - 36 };
+  if (!near || dist(p.x, p.y, rest.x, rest.y) > 62) return false;
+  BELL.drag = { x: p.x, y: p.y, lastX: p.x, lastY: p.y, lastT: performance.now() };
+  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  return true;
+}
+function bellPointerMove(e) {
+  if (!BELL.drag) return;
+  const p = bellWorldPoint(e), now = performance.now();
+  BELL.drag.x = p.x; BELL.drag.y = p.y; BELL.drag.lastX = p.x; BELL.drag.lastY = p.y; BELL.drag.lastT = now;
+}
+function bellPointerUp(e) {
+  if (!BELL.drag) return;
+  const from = BELL.drag, p = bellWorldPoint(e);
+  BELL.drag = null;
+  const candidates = BELL.bells.map((b, i) => ({ i, d: dist(p.x, p.y, BELL.x + b.x, BELL.y + b.y) })).sort((a, b) => a.d - b.d);
+  const hit = candidates[0];
+  if (hit && hit.d < 72) {
+    const travel = dist(from.x, from.y, p.x, p.y);
+    strikeBell(hit.i, clamp(travel / 150, .3, 1), Date.now(), false);
+  }
+}
+
 // 点击画面：木鱼 / 蒲团 / 小狗 / 许愿池 / 猫自己（按当前场景查找）
 canvas.addEventListener("pointerdown", e => {
   if (!started || modalOpen()) return;
   const wx = e.clientX + (cam.x - VW / 2);
   const wy = e.clientY + (cam.y - VH / 2);
+  if (bellPointerDown(e, { x: wx, y: wy })) return;
+  const wishwall = findById("wishwall");
+  if (wishwall && dist(wx, wy, wishwall.x, wishwall.y - 25) < 112) { openWishBoard(); return; }
   const wf = findById("woodfish");
   if (wf && (dist(wx, wy, wf.x, wf.y - 38) < 58 || dist(wx, wy, wf.x, wf.y - 10) < 54)) {
     knockWoodfish(); return;
@@ -3222,6 +3413,9 @@ canvas.addEventListener("pointerdown", e => {
   const ls = findById("lampstand");
   if (ls && dist(wx, wy, ls.x, ls.y - 20) < 110) { interact(ls); return; }
 });
+canvas.addEventListener("pointermove", bellPointerMove);
+canvas.addEventListener("pointerup", bellPointerUp);
+canvas.addEventListener("pointercancel", () => { BELL.drag = null; });
 
 // ---------- 交互 ----------
 let nearTarget = null;
@@ -3263,6 +3457,8 @@ function findNear() {
       : nearTarget.act === "wish" ? "许个愿"
       : nearTarget.act === "cushion" ? "上蒲团打坐"
       : nearTarget.act === "woodfish" ? "敲一下"
+      : nearTarget.act === "bells" ? "握住撞钟槌 · 鼠标拖动撞钟"
+      : nearTarget.act === "guestbook" ? "和留言墙边的知客猫说说话"
       : nearTarget.act === "coin" ? "领许愿币 · 100 功德"
       : nearTarget.act === "wishpool" ? (coins > 0 ? "投币许愿" : "先去小狗处换一枚许愿币")
       : nearTarget.act === "enter" ? "进庙参拜"
@@ -3302,14 +3498,22 @@ $("hint").addEventListener("click", () => { if (hintRide) togglePassenger(); els
 // Esc 关掉背包 / 修炼面板
 window.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  ["bagModal", "cultModal", "gachaModal", "lifeModal", "medModal", "sutraModal"].forEach(id => $(id).classList.add("hidden"));
+  ["bagModal", "cultModal", "gachaModal", "lifeModal", "medModal", "sutraModal", "wishBoard"].forEach(id => $(id).classList.add("hidden"));
 });
 
 function interact(b) {
   if (player.interactCd > 0 || modalOpen()) return;
   if (medInteractHook(b)) { player.interactCd = 1.2; return; }   // 扫尘等勋章交互
   if (b.act === "sutra") { openSutra(); return; }
-  if (b.act === "pray") {
+  if (b.act === "guestbook") {
+    player.interactCd = 0.6;
+    openWishBoard();
+    return;
+  } else if (b.act === "bells") {
+    player.interactCd = .4;
+    showToast("握住右侧撞钟槌，拖向任一梵音钟后松开");
+    return;
+  } else if (b.act === "pray") {
     player.bowTimer = 1.4;
     incense = Math.min(3, incense + 1);
     merit += 3;
@@ -4430,6 +4634,10 @@ function update(dt) {
   rideFx = rideFx.filter(p => p.life > 0);
   if (player.ride) player.rideT = Math.min(1, player.rideT + dt * 3);
   if (woodfishHit > 0) woodfishHit = Math.max(0, woodfishHit - dt * 2.2);
+  if (BELL.hit) { BELL.hit.life -= dt; if (BELL.hit.life <= 0) BELL.hit = null; }
+  BELL.waves.forEach(w => { w.life -= dt; });
+  BELL.waves = BELL.waves.filter(w => w.life > 0);
+  BELL.field = Math.max(0, BELL.field - dt * .18);
   // 相机
   const sc2 = curScene();
   const sh = sidePanelShift();   // 侧栏开着：镜头让一让，猫露在没被挡住的那边
@@ -4455,6 +4663,7 @@ function draw() {
       if (b.type === "hall") drawHall(ctx, b);
       else if (b.type === "factory") drawFactory(ctx, b);
       else if (b.type === "gate") drawGate(ctx, b);
+      else if (b.type === "wishwall") drawWishWall(ctx, b);
       else if (b.type === "tree") drawTree(ctx, b);
       else if (b.type === "burner") drawBurner(ctx, b);
       else if (b.type === "cushion") drawCushion(ctx, b);
@@ -4499,6 +4708,7 @@ function draw() {
   });
   // 名牌 + 聊天气泡（在线时才显示名牌）
   drawTagsAndBubbles();
+  if (sceneId === "overworld") drawBellWaves(ctx);
   drawCrossTop();
   lifeTop();
   ctx.restore();
@@ -5282,6 +5492,70 @@ function featuresTick(dt) {
   }
 }
 
+
+// ----- 随喜留言：待审内容不公开，审核通过后由服务器统一计时淡出 -----
+const WISH_TTL_MS = 12 * 60 * 60 * 1000;
+let wishAdminKey = SafeStore.getItem("guanyinsi_moderation_key") || "";
+function wishRequest(path, options = {}) {
+  const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+  if (wishAdminKey) headers["X-Moderation-Key"] = wishAdminKey;
+  return fetch(path, Object.assign({}, options, { headers })).then(async r => {
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "暂时无法完成，请稍后再试");
+    return d;
+  });
+}
+function renderWishes(items) {
+  const list = $("wishList"), now = Date.now();
+  list.textContent = "";
+  const fresh = (items || []).filter(w => now - +w.approvedAt < WISH_TTL_MS).slice(-80);
+  if (!fresh.length) { const empty = document.createElement("div"); empty.id="wishEmpty"; empty.innerHTML="留一句短短的善意<br>来去随缘，不住于相"; list.append(empty); return; }
+  fresh.forEach(w => {
+    const card = document.createElement("article"); card.className="wish-note";
+    const elapsed = Math.max(0, now - +w.approvedAt);
+    card.style.animationDelay = "-" + elapsed + "ms";
+    const p = document.createElement("p"); p.textContent = w.text;
+    const who = document.createElement("small"); who.textContent = "—— " + (w.nick || "善信");
+    card.append(p, who); list.append(card);
+  });
+}
+async function refreshWishes() { try { renderWishes((await wishRequest("/api/wishes")).wishes); } catch (e) { $("wishStatus").textContent = "留言板暂未连接"; } }
+function openWishBoard() { $("wishBoard").classList.remove("hidden"); refreshWishes(); setTimeout(() => $("wishInput").focus(), 50); }
+$("wishClose").addEventListener("click", () => $("wishBoard").classList.add("hidden"));
+$("wishBoard").addEventListener("click", e => { if (e.target === $("wishBoard")) $("wishBoard").classList.add("hidden"); });
+$("wishForm").addEventListener("submit", async e => {
+  e.preventDefault(); const input = $("wishInput"), text = cleanText(input.value);
+  if (!text) return;
+  $("wishStatus").textContent = "送审中…";
+  try {
+    const result = await wishRequest("/api/wishes", { method:"POST", body:JSON.stringify({ text, nick:player.name || "善信" }) });
+    $("wishStatus").textContent = result.message; input.value = ""; AU.pop();
+  } catch (err) { $("wishStatus").textContent = err.message; }
+});
+async function loadWishReview() {
+  const box = $("wishReview"); box.classList.add("open"); box.textContent = "读取待审核留言…";
+  try {
+    const data = await wishRequest("/api/moderation/pending"); box.textContent = "";
+    if (!data.pending.length) { box.textContent="目前没有待审留言"; return; }
+    data.pending.forEach(w => {
+      const row=document.createElement("div"); row.className="wish-pending";
+      const label=document.createElement("span"); label.textContent=w.nick+"：「"+w.text+"」";
+      row.append(label);
+      [["通过","approve"],["略过","reject"]].forEach(([title,action])=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=title;
+        b.addEventListener("click", async()=>{ try { await wishRequest("/api/moderation/review",{method:"POST",body:JSON.stringify({id:w.id,action})}); loadWishReview(); if(action==="approve") refreshWishes(); } catch(err) { box.textContent=err.message; } }); row.append(b);
+      }); box.append(row);
+    });
+  } catch (e) { if (e.message === "管理口令不正确") { wishAdminKey=""; SafeStore.removeItem("guanyinsi_moderation_key"); } box.textContent=e.message; }
+}
+$("wishModerate").addEventListener("click", async e => {
+  e.stopPropagation();
+  if (!wishAdminKey) { const key=prompt("输入服务器启动时显示的留言审核口令"); if (!key) return; wishAdminKey=key.trim(); }
+  SafeStore.setItem("guanyinsi_moderation_key",wishAdminKey);
+  await loadWishReview();
+});
+refreshWishes(); setInterval(refreshWishes, 60000);
+
 // ---------- 多人在线：登录 / 位置同步 / 聊天 / 大屏 ----------
 // 登录 = claude.ai 账号（user 能力）；同屏 = room 的 presence；聊天记录 = db 的 chat 集合。
 // 平台不放行的访客（未登录、公开链接匿名访问）拿不到这些能力，游戏自动退回单机。
@@ -5721,7 +5995,7 @@ function applyPeer(pe) {
   if (!r) {
     r = { peer: pe.peer, hasPos: false, x: 0, y: 0, tx: 0, ty: 0, walkT: 0, rideT: 1, phase: rand(0, 6),
       scene: "overworld", cat: CATS[0], acc: ACCS[3], ride: null, pose: "stand", facing: "down", hFace: "right",
-      moving: false, nick: "", uid: null, sayAt: 0, say: null, announced: false };
+      moving: false, nick: "", uid: null, sayAt: 0, say: null, bellAt: 0, announced: false };
     remotes.set(pe.peer, r);
   }
   r.uid = pe.by || (typeof pr.uid === "string" ? pr.uid : null);
@@ -5744,6 +6018,12 @@ function applyPeer(pe) {
     r.realm = nrl;
     r.hon = clamp(Math.floor(+pos.t || 0), 0, HONORS.length);
     r.wm = typeof pos.wm === "string" && MEDALS.some(m => m.id === pos.wm) ? pos.wm : null;   // 佩戴的勋章
+    const bell = pos.b;
+    if (Array.isArray(bell) && bell.length >= 3 && +bell[2] > r.bellAt) {
+      r.bellAt = +bell[2];
+      const kind = clamp(Math.floor(+bell[0] || 0), 0, BELL.bells.length - 1);
+      if (Date.now() - r.bellAt < 12000) strikeBell(kind, +bell[1], r.bellAt, true);
+    }
     // 牵着的奶奶 [x, y, 种类, 跳舞]
     const g = pos.g;
     r.g = Array.isArray(g) && isFinite(g[0]) && isFinite(g[1])
@@ -5811,6 +6091,7 @@ function netTick(dt) {
     f: player.facing, h: player.hFace, m: player.moving ? 1 : 0,
     w: player.with || null, i: INV.eq || null, l: CULT.realm,
     g: grannyNet(), q: RC.sent, z: lifeNet(), t: honorIdx(), wm: MED.wear || null,
+    b: BELL.last ? [BELL.last.kind, BELL.last.strength, BELL.last.at] : null,
   };
   const sig = JSON.stringify(p) + player.name;
   // 站着不动也每 10 秒强制报一次到：服务器重启/换机后在场名单能自动恢复，

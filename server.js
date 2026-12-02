@@ -18,6 +18,19 @@ try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
 const CHAT_FILE = path.join(DATA_DIR, "chat.json");
 const MAX_MSG = 8 * 1024;          // 单条消息上限
 const MAX_CLIENTS = 300;
+const WISH_FILE = path.join(DATA_DIR, "wishes.json");
+const WISH_TTL = 12 * 60 * 60 * 1000;
+const MODERATION_KEY = process.env.MODERATION_KEY || crypto.randomBytes(18).toString("hex");
+const BAD_WISH = /(傻[逼屄]|蠢货|脑残|滚(?:开)?|去死|死全家|垃圾|废物|有病|神经病|畜生|狗东西|操你|草你|妈的|他妈|你妈|王八蛋|贱人|臭(?:婊子|逼)|小三|骗子|诈骗|杀了你|打死你|fuck|shit|bitch|asshole|idiot|stupid|kill you|nigger)/iu;
+const wishRate = new Map();
+let wishes = [];
+let pendingWishes = [];
+try { wishes = JSON.parse(fs.readFileSync(WISH_FILE, "utf8")).filter(w => w && w.status === "approved" && Date.now() - w.approvedAt < WISH_TTL).slice(-80); } catch (e) { wishes = []; }
+function saveWishes() { fs.writeFile(WISH_FILE + ".tmp", JSON.stringify(wishes), err => { if (!err) fs.rename(WISH_FILE + ".tmp", WISH_FILE, () => {}); }); }
+function pruneWishes() { const before = wishes.length; wishes = wishes.filter(w => Date.now() - w.approvedAt < WISH_TTL); if (wishes.length !== before) saveWishes(); }
+function json(res, status, data) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(JSON.stringify(data)); }
+function readJson(req, cb) { let raw = ""; req.on("data", b => { raw += b; if (raw.length > 2048) req.destroy(); }); req.on("end", () => { try { cb(JSON.parse(raw || "{}")); } catch (e) { cb(null); } }); }
+function isModerator(req) { return req.headers["x-moderation-key"] === MODERATION_KEY; }
 
 // ---------- 聊天记录（存在 chat.json，重启不丢） ----------
 let chat = [];
@@ -76,6 +89,36 @@ const server = http.createServer((req, res) => {
     });
   } else if (url === "/api/wenshu" && req.method === "POST") {
     wenshuHandle(req, res);
+  } else if (url === "/api/wishes" && req.method === "GET") {
+    pruneWishes();
+    json(res, 200, { wishes: wishes.slice(-80) });
+  } else if (url === "/api/wishes" && req.method === "POST") {
+    const ip = req.socket.remoteAddress || "unknown", now = Date.now();
+    const recent = (wishRate.get(ip) || []).filter(t => now - t < 60000);
+    if (recent.length >= 4) { json(res, 429, { error: "歇一会儿再来随喜吧" }); return; }
+    wishRate.set(ip, recent.concat(now));
+    readJson(req, data => {
+      if (!data || typeof data.text !== "string") { json(res, 400, { error: "请写下一句善意的话" }); return; }
+      const text = clean(data.text).replace(/\s+/g, " ");
+      const n = [...text].length;
+      if (n < 2 || n > 30) { json(res, 400, { error: "留言请控制在 2–30 个字" }); return; }
+      if (/[a-z]+:\/\//i.test(text) || /[\u{1F300}-\u{1FAFF}]{5}/u.test(text) || BAD_WISH.test(text)) { json(res, 400, { error: "这句话不太适合挂在寺里，请换一句温和的话" }); return; }
+      if (pendingWishes.length >= 200) { json(res, 503, { error: "审核队伍有点长，请稍后再试" }); return; }
+      pendingWishes.push({ id: crypto.randomBytes(9).toString("hex"), text, nick: clean(data.nick).slice(0, 12) || "善信", at: now });
+      json(res, 202, { ok: true, message: "已收到，审核通过后会在留言板停留一会儿" });
+    });
+  } else if (url === "/api/moderation/pending" && req.method === "GET") {
+    if (!isModerator(req)) { json(res, 401, { error: "管理口令不正确" }); return; }
+    json(res, 200, { pending: pendingWishes });
+  } else if (url === "/api/moderation/review" && req.method === "POST") {
+    if (!isModerator(req)) { json(res, 401, { error: "管理口令不正确" }); return; }
+    readJson(req, data => {
+      const i = pendingWishes.findIndex(w => w.id === data?.id);
+      if (i < 0) { json(res, 404, { error: "这条留言已处理" }); return; }
+      const [wish] = pendingWishes.splice(i, 1);
+      if (data.action === "approve") { wishes.push({ id: wish.id, text: wish.text, nick: wish.nick, approvedAt: Date.now(), status: "approved" }); wishes = wishes.slice(-80); saveWishes(); }
+      json(res, 200, { ok: true });
+    });
   } else if (url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, online: clients.size, wenshu: { gemini: !!process.env.GEMINI_API_KEY, ...WS_DIAG } }));
@@ -401,4 +444,5 @@ server.listen(PORT, () => {
     if (n && n.family === "IPv4" && !n.internal) console.log("  局域网打开: http://" + n.address + ":" + PORT);
   });
   console.log("  大屏模式:   在地址后面加 #screen");
+  console.log("  留言审核口令: " + MODERATION_KEY + (process.env.MODERATION_KEY ? " (来自 MODERATION_KEY)" : " (本次启动有效)"));
 });

@@ -12,3 +12,7 @@ users.json.tmp
 *.key
 *.pem
 *-key.json
+
+# 随喜留言墙运行数据（测试留言不入库）
+wishes.json
+wishes.json.tmp
