@@ -339,6 +339,35 @@
   .hud-right { display: flex; gap: 8px; pointer-events: auto; }
   .hud-btn { border: 1px solid rgba(200,153,46,.5); background: rgba(251,241,228,.9); color: var(--ink);
     border-radius: 12px; padding: 7px 12px; font-size: 14px; letter-spacing: 1px; }
+  /* ===== 勋章册 ===== */
+  .med-list { display: flex; flex-direction: column; gap: 10px; max-height: 56vh; overflow-y: auto; padding: 2px; }
+  .med-item { display: flex; gap: 12px; align-items: flex-start; background: rgba(255,252,244,.75);
+    border: 1px solid rgba(200,153,46,.32); border-radius: 14px; padding: 12px 14px; }
+  .med-item.locked { opacity: .78; }
+  .med-item.unlocked { border-color: rgba(200,153,46,.72); box-shadow: 0 0 14px rgba(200,153,46,.22); background: linear-gradient(135deg, rgba(255,246,224,.9), rgba(255,252,244,.8)); }
+  .med-icon { font-size: 30px; line-height: 1.1; filter: grayscale(1) opacity(.45); }
+  .med-item.unlocked .med-icon { filter: none; }
+  .med-main { flex: 1; min-width: 0; }
+  .med-name { font-size: 15.5px; font-weight: 700; letter-spacing: 1px; }
+  .med-title { color: #C8992E; font-size: 13px; margin-left: 8px; letter-spacing: 1px; }
+  .med-badge { float: right; font-size: 11.5px; color: var(--paper); background: var(--teal-deep, #5B7A6C);
+    border-radius: 10px; padding: 2px 9px; letter-spacing: 1px; }
+  .med-bar { height: 7px; border-radius: 4px; background: rgba(120,100,60,.16); margin: 7px 0 5px; overflow: hidden; }
+  .med-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #C8992E, #E8C877); transition: width .4s; }
+  .med-note { font-size: 12.5px; opacity: .78; }
+  .med-reward { font-size: 12.5px; color: #5B7A6C; margin-top: 2px; }
+  /* ===== 抄经 ===== */
+  .sutra-text { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 14px 6px 8px; }
+  .sutra-text span { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; border-radius: 10px; cursor: pointer; user-select: none;
+    border: 1.5px dashed rgba(60,50,35,.45); color: rgba(60,50,35,.38); background: rgba(255,253,246,.6);
+    transition: color .25s, border-color .25s, transform .15s; font-family: "Kaiti SC", "STKaiti", serif; }
+  .sutra-text span:hover { transform: translateY(-2px); }
+  .sutra-text span.done { border-style: solid; border-color: rgba(60,50,35,.85); color: #2E261A;
+    background: rgba(255,251,238,.95); text-shadow: 0 0 6px rgba(200,153,46,.25); }
+  .sutra-num { text-align: center; font-size: 13px; opacity: .75; padding-bottom: 6px; }
+  #sutraBox.soft { background: radial-gradient(circle at 50% 18%, rgba(255,240,200,.95), rgba(255,252,244,.94) 62%);
+    box-shadow: 0 0 0 1px rgba(200,153,46,.35), 0 0 34px rgba(232,200,119,.45); }
   #chat { position: fixed; right: 16px; bottom: 16px; z-index: 23; width: min(320px, calc(100vw - 32px));
     display: flex; flex-direction: column; gap: 6px; }
   #chatLog { max-height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
@@ -540,6 +569,7 @@
     <button class="hud-chip" id="realmChip" style="font-family:inherit;cursor:pointer">境界 <span class="gold" id="realmText">凡猫</span></button>
   </div>
   <div class="hud-right">
+    <button class="hud-btn" id="medBtn">勋章 X</button>
     <button class="hud-btn" id="gachaBtn">扭蛋 L <span class="gold" id="gachaLeft"></span></button>
     <button class="hud-btn" id="bagBtn">背包 B</button>
     <button class="hud-btn" id="packBtn">行囊 K</button>
@@ -597,6 +627,28 @@
     <div class="cult-rules" id="cultRules"></div>
     <button class="modal-btn" id="cultBreak" style="background:var(--cinnabar)">突 破</button>
     <button class="modal-btn" id="cultClose">收功</button>
+  </div>
+</div>
+
+<!-- 勋章册 -->
+<div id="medModal" class="modal hidden">
+  <div class="modal-box" style="width:min(520px,94vw)">
+    <div class="modal-title">勋 章</div>
+    <div class="modal-title from">慢慢修行，勋章是路上捡到的光</div>
+    <div id="medList" class="med-list"></div>
+    <button class="modal-btn" id="medClose">合上册子</button>
+  </div>
+</div>
+
+<!-- 抄经 -->
+<div id="sutraModal" class="modal hidden">
+  <div class="modal-box" style="width:min(480px,94vw)" id="sutraBox">
+    <div class="modal-title">抄 经</div>
+    <div class="modal-title from">不求字工，但求心定 · 逐字点一点，描完一卷</div>
+    <div id="sutraText" class="sutra-text"></div>
+    <div class="sutra-num" id="sutraNum"></div>
+    <button class="modal-btn" id="sutraNew">换一卷</button>
+    <button class="modal-btn" id="sutraClose">搁笔（中途退出也作数）</button>
   </div>
 </div>
 
@@ -980,6 +1032,8 @@ const buildings = [
   { id: "cushion2", x: 1300, y: 705, type: "cushion", color: "#5B7A6C", title: "蒲团", act: "cushion", range: 82 },
   { id: "cushion3", x: 1450, y: 695, type: "cushion", color: "#C8992E", title: "蒲团", act: "cushion", range: 82 },
   { id: "woodfish", x: 1600, y: 700, type: "woodfish", title: "木鱼", act: "woodfish", range: 96 },
+  // 观音大殿右侧：经案（抄经十卷 · 勋章「观字静心」）
+  { id: "sutra",   x: 1660, y: 780,  type: "sutra_desk", title: "经案", act: "sutra", range: 100 },
   // 观音大殿右侧：文殊殿（和文殊菩萨聊天）
   { id: "wenshu",  x: 1900, y: 640,  w: 320, h: 130, tier: 1, type: "hall", title: "文殊殿", act: "wenshu", range: 165 },
 ];
@@ -1206,8 +1260,9 @@ const AU = {
     this.partial(f * 2.01, 0.012, 0.09, t, 0.2);
   },
   // 磬：奖励、功德到账（带一点拍频的金属余韵）
-  bell() {
+  bell(noCount) {
     if (!this.gate("bell", 0.18)) return;
+    try { if (!noCount && typeof medBellHook === "function") medBellHook(); } catch (err) {}
     const t = this.ctx.currentTime, f = 659.3;
     this.partial(f, 0.038, 2.6, t, 0.4);
     this.partial(f * 1.004, 0.026, 2.4, t, 0.4);
@@ -2624,6 +2679,23 @@ function drawLampstand(g, b) {
       g.beginPath(); g.moveTo(lx, ly - 11); g.lineTo(lx, ly - 15); g.stroke();
     }
   });
+  // 勋章「掌灯人」解锁：长案镶赤金边、每盏亮灯垂一枚流苏，灵灯换新造型
+  if (typeof medHas === "function" && medHas("lamp100")) {
+    g.strokeStyle = "rgba(216,169,59,.8)"; g.lineWidth = 2;
+    g.beginPath(); (g.roundRect ? g.roundRect(x - 118, y - 26, 236, 14, 4) : g.rect(x - 118, y - 26, 236, 14)); g.stroke();
+    for (let i = 0; i < 9; i++) {
+      const lx = i < 5 ? x - 92 + i * 46 : x - 69 + (i - 5) * 46;
+      const ly = i < 5 ? y - 34 : y - 20;
+      if (i >= lit) continue;
+      const sway = Math.sin(animT * 2.2 + i * 1.3) * 2.5;
+      g.strokeStyle = "rgba(200,65,47,.85)"; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(lx, ly + 2); g.quadraticCurveTo(lx + sway * 0.4, ly + 8, lx + sway, ly + 15); g.stroke();
+      g.fillStyle = "#C8412F";
+      g.beginPath(); g.ellipse(lx + sway, ly + 18, 2.6, 4.2, 0, 0, TAU); g.fill();
+      g.fillStyle = "#C8992E";
+      g.beginPath(); g.arc(lx + sway, ly + 24, 1.8, 0, TAU); g.fill();
+    }
+  }
 }
 
 // 庙门（内景南墙）：敞开的门透着外头的天光
@@ -2813,6 +2885,27 @@ function drawParticles() {
     } else if (p.type === "spark") {
       ctx.fillStyle = p.snow ? "rgba(255,255,255," + a + ")" : p.drip ? "rgba(150,190,230," + a + ")" : "rgba(232,200,119," + a + ")";
       ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, TAU); ctx.fill();
+    } else if (p.type === "fly") {            // 暖金流萤（掌灯人）
+      const fl = a * (0.55 + 0.45 * Math.sin(p.ph + p.life * 9));
+      ctx.fillStyle = "rgba(240,204,110," + fl + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.1, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(240,204,110," + (fl * 0.22) + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, TAU); ctx.fill();
+    } else if (p.type === "ink") {            // 墨絮（观字静心）
+      ctx.fillStyle = "rgba(72,64,52," + (a * 0.34) + ")";
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 3.2, 2.1, p.ph, 0, TAU); ctx.fill();
+    } else if (p.type === "star") {           // 细碎星尘（心无噪点）
+      const tw = a * (0.4 + 0.6 * Math.abs(Math.sin(p.ph + p.life * 7)));
+      ctx.fillStyle = "rgba(196,216,224," + tw + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, TAU); ctx.fill();
+    } else if (p.type === "ripple") {         // 钟鸣涟漪环（闻音入定）
+      const r = 12 + (1 - a) * 74;
+      ctx.strokeStyle = "rgba(150,158,172," + (a * 0.5) + ")";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "rgba(200,170,110," + (a * 0.3) + ")";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.72, 0, TAU); ctx.stroke();
     }
   });
   ctx.restore();
@@ -2823,10 +2916,26 @@ function updateParticles(dt) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.type === "petal") p.vy = Math.min(p.vy + 6 * dt, 40);
     if (p.type === "spark") p.vy -= 20 * dt;
+    if (p.type === "fly") { p.vx += Math.sin(p.ph + p.life * 5.2) * 26 * dt; p.vy += Math.cos(p.ph * 2 + p.life * 4.1) * 18 * dt;
+      p.vx = clamp(p.vx, -22, 22); p.vy = clamp(p.vy, -16, 14); }
+    if (p.type === "ink") { p.vx += Math.sin(p.ph + p.life * 3) * 8 * dt; p.vy = Math.max(p.vy, -30); }
+    if (p.type === "star") { p.vy += 4 * dt; }
   });
   particles = particles.filter(p => p.life > 0);
   if (particles.length > 220) particles.splice(0, particles.length - 220);
+  medAmbient(dt);
 }
+// 勋章解锁后的常驻氛围粒子（低频生成，避免挤占特效配额）
+function medAmbient(dt) {
+  medAmbT -= dt;
+  if (medAmbT > 0 || !started || particles.length > 110) return;
+  medAmbT = 1.4;
+  const px = player.x + rand(-160, 160), py = player.y + rand(-110, 60);
+  if (medHas("lamp100")) particles.push({ type: "fly", x: px, y: py - rand(0, 60), vx: rand(-12, 12), vy: rand(-10, 6), life: rand(2.6, 4.2), max: 4.2, ph: rand(0, TAU) });
+  if (medHas("sutra10")) particles.push({ type: "ink", x: px, y: py - rand(0, 70), vx: rand(-8, 8), vy: rand(-14, -4), life: rand(3, 5), max: 5, ph: rand(0, TAU) });
+  if (medHas("dust50")) particles.push({ type: "star", x: px, y: py - rand(0, 80), vx: rand(-6, 6), vy: rand(-10, -2), life: rand(2, 3.6), max: 3.6, ph: rand(0, TAU) });
+}
+let medAmbT = 2;
 
 // ---------- 愿望 ----------
 function loadWishes() {
@@ -2865,6 +2974,7 @@ window.addEventListener("keydown", e => {
     else if (rideMap[k]) setRide(rideMap[k]);
     else if (k === "f") togglePassenger();
     else if (k === "b") openBag();
+    else if (k === "x") openMedals();
     else if (k === "c") openCult();
     else if (k === "g") useRoadItem();
     else if (k === "l") openGacha();
@@ -2893,7 +3003,9 @@ function modalOpen() {
     || !$("bagModal").classList.contains("hidden")
     || !$("cultModal").classList.contains("hidden")
     || !$("gachaModal").classList.contains("hidden")
-    || !$("lifeModal").classList.contains("hidden");
+    || !$("lifeModal").classList.contains("hidden")
+    || !$("medModal").classList.contains("hidden")
+    || !$("sutraModal").classList.contains("hidden");
 }
 
 // ---------- 姿势 / 物件交互 ----------
@@ -3061,7 +3173,7 @@ let nearTarget = null;
 function findNear() {
   nearTarget = null;
   let best = Infinity;
-  curObjs().concat(lifeDyn()).forEach(b => {
+  curObjs().concat(lifeDyn(), medNear()).forEach(b => {
     if (!b.act) return;
     const by = b.y;
     const d = dist(player.x, player.y, b.x, by);
@@ -3107,6 +3219,8 @@ function findNear() {
       : nearTarget.act === "gacha" ? (LT.left > 0 ? "扭一扭 · 还有 " + LT.left + " 次" : "看看下次补货时间")
       : nearTarget.act === "warden" ? (CR.slot ? "听大爷唠两句" : "10 功德换一件过马路法宝")
       : nearTarget.act === "lamp" ? (loadLamps() >= 9 ? "九盏灯都已点亮" : "供奉招财灯 · 50 功德")
+      : nearTarget.act === "sutra" ? "抄一卷经 · 静一静心"
+      : nearTarget.act === "dust" ? "拂去浮尘 · 心无噪点"
       : LIFE_HINTS[nearTarget.act] ? LIFE_HINTS[nearTarget.act](nearTarget)
       : "驻足片刻";
     hint.innerHTML = '<span class="key">E</span>';
@@ -3120,7 +3234,8 @@ let hintRide = false;
 $("hint").addEventListener("click", () => { if (hintRide) togglePassenger(); else if (nearTarget) interact(nearTarget); });
 // 每个弹窗右上角放一个 ×（点它等于点原来的关闭按钮）；背包 / 修炼点空白处也能关
 [["bagModal", "bagClose"], ["cultModal", "cultClose"], ["gachaModal", "gachaClose"], ["lifeModal", "lifeClose"],
- ["wishModal", "wishCloseBtn"], ["poolWishModal", "poolWishCloseBtn"], ["ingotGame", "igCloseBtn"], ["screwGame", "sgCloseBtn"]].forEach(([m, c]) => {
+ ["wishModal", "wishCloseBtn"], ["poolWishModal", "poolWishCloseBtn"], ["ingotGame", "igCloseBtn"], ["screwGame", "sgCloseBtn"],
+ ["medModal", "medClose"], ["sutraModal", "sutraClose"]].forEach(([m, c]) => {
   const box = $(m) && $(m).querySelector(".modal-box"), btn = $(c);
   if (!box || !btn) return;
   const x = document.createElement("button");
@@ -3128,15 +3243,17 @@ $("hint").addEventListener("click", () => { if (hintRide) togglePassenger(); els
   x.addEventListener("click", () => btn.click());
   box.prepend(x);
 });
-["bagModal", "cultModal"].forEach(m => $(m).addEventListener("click", e => { if (e.target === $(m)) $(m).classList.add("hidden"); }));
+["bagModal", "cultModal", "medModal", "sutraModal"].forEach(m => $(m).addEventListener("click", e => { if (e.target === $(m)) $(m).classList.add("hidden"); }));
 // Esc 关掉背包 / 修炼面板
 window.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  ["bagModal", "cultModal", "gachaModal", "lifeModal"].forEach(id => $(id).classList.add("hidden"));
+  ["bagModal", "cultModal", "gachaModal", "lifeModal", "medModal", "sutraModal"].forEach(id => $(id).classList.add("hidden"));
 });
 
 function interact(b) {
   if (player.interactCd > 0 || modalOpen()) return;
+  if (medInteractHook(b)) { player.interactCd = 1.2; return; }   // 扫尘等勋章交互
+  if (b.act === "sutra") { openSutra(); return; }
   if (b.act === "pray") {
     player.bowTimer = 1.4;
     incense = Math.min(3, incense + 1);
@@ -3351,6 +3468,7 @@ function lightLamp(b) {
   }
   merit -= 50;
   SafeStore.setItem("guanyinsi_lamps", n + 1);
+  medCount("lamp");
   AU.pop(); setTimeout(() => AU.bell(), 240);
   for (let i = 0; i < 16; i++) {
     particles.push({ type: "spark", x: b.x + rand(-100, 100), y: b.y - rand(20, 46),
@@ -4286,6 +4404,7 @@ function draw() {
       else if (b.type === "burner") drawBurner(ctx, b);
       else if (b.type === "cushion") drawCushion(ctx, b);
       else if (b.type === "woodfish") drawWoodfish(ctx, b);
+      else if (b.type === "sutra_desk") drawSutraDesk(ctx, b);
       else if (b.type === "dog") drawDog(ctx, b);
       else if (b.type === "caishen_statue") drawCaishen(ctx, b);
       else if (b.type === "treasure_bowl") drawTreasureBowl(ctx, b);
@@ -4299,6 +4418,7 @@ function draw() {
       else if (b.type === "gachamachine") drawGachaMachine(ctx, b);
     } });
   });
+  dustPatches.forEach(d => list.push({ y: d.y, draw: () => drawDustPatch(ctx, d) }));   // 浮尘（扫尘勋章）
   crossDrawables(list);
   lifeDrawables(list);
   // 其他在线玩家（同一场景）；搭车的人由司机那辆车一起画
@@ -4329,6 +4449,7 @@ function draw() {
   ctx.restore();
   drawParticles();
   if (sceneId === "overworld") drawWeather();
+  drawMedalSkins();
   // 画幅暖角
   const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.42, VW / 2, VH / 2, Math.max(VW, VH) * 0.72);
   vg.addColorStop(0, "rgba(0,0,0,0)");
@@ -5282,7 +5403,7 @@ function collectSave() {
     merit, coins, xp: Math.floor(CULT.xp), realm: CULT.realm,
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
     grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT, life: lifeSave(),
-    bows: BOW.n, smk: SMK.n,
+    bows: BOW.n, smk: SMK.n, md: medSave(),
   };
 }
 function applySave(d) {
@@ -5307,6 +5428,7 @@ function applySave(d) {
   lifeApplySave(d.life);
   if (d.smk !== undefined) { SMK.n = clamp(Math.floor(+d.smk || 0), 0, 999999); try { SafeStore.setItem("guanyinsi_smk", SMK.n); } catch (e) {} }
   if (d.bows !== undefined) { BOW.n = clamp(Math.floor(+d.bows || 0), 0, 999999); saveBow(); }
+  medApplySave(d.md);
   GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
   updateHud();
   grantGift();          // 这个账号还没领过新人奖励就补发
@@ -9926,6 +10048,249 @@ function setupMenu() {
     })();
   });
 }
+// ======================================================================
+// 勋章系统 · 点灯百次【掌灯人】/ 抄经十卷【观字静心】/ 扫除尘杂【心无噪点】/ 听钟千响【闻音入定】
+// ======================================================================
+const MEDALS = [
+  { id: "lamp100", icon: "🏮", name: "点灯百次", title: "掌灯人",   key: "lamp",  need: 100, note: "一灯一愿，微光自守", reward: "新灵灯造型 · 暖金流萤粒子特效" },
+  { id: "sutra10", icon: "📜", name: "抄经十卷", title: "观字静心", key: "sutra", need: 10,  note: "不求字工，但求心定", reward: "经文页面柔光皮肤 · 墨絮飘散粒子" },
+  { id: "dust50",  icon: "🧹", name: "扫除尘杂", title: "心无噪点", key: "dust",  need: 30,  note: "拂去外扰，净我灵台", reward: "清透冷调场景光影皮肤 · 细碎星尘粒子" },
+  { id: "bell1000",icon: "🔔", name: "听钟千响", title: "闻音入定", key: "bell",  need: 1000,note: "钟声渡耳，杂念渐息", reward: "钟鸣涟漪环状粒子 · 暮灰禅意光影皮肤" },
+];
+const MED = { lamp: 0, sutra: 0, dust: 0, bell: 0, un: [] };
+try {
+  const saved = JSON.parse(SafeStore.getItem("guanyinsi_med") || "null");
+  if (saved) { ["lamp", "sutra", "dust", "bell"].forEach(k => MED[k] = Math.max(0, Math.floor(+saved[k] || 0)));
+    if (Array.isArray(saved.un)) MED.un = saved.un.filter(id => MEDALS.some(m => m.id === id)).slice(0, 8); }
+} catch (e) {}
+function saveMed() { try { SafeStore.setItem("guanyinsi_med", JSON.stringify(MED)); } catch (e) {} }
+function medSave() { return { lamp: MED.lamp, sutra: MED.sutra, dust: MED.dust, bell: MED.bell, un: MED.un.slice() }; }
+function medApplySave(d) {
+  if (!d || typeof d !== "object") return;
+  const local = medSave();                 // 进服务器存档前，先留一份本地快照
+  ["lamp", "sutra", "dust", "bell"].forEach(k => MED[k] = Math.max(local[k], Math.floor(+d[k] || 0)));
+  // 解锁取并集，服务器与本地刚解锁的都不丢
+  const union = new Set(local.un);
+  if (Array.isArray(d.un)) d.un.filter(id => MEDALS.some(m => m.id === id)).forEach(id => union.add(id));
+  MED.un = [...union].slice(0, 8);
+  saveMed(); updateMedalUI();
+}
+const medHas = id => MED.un.includes(id);
+
+// ---------- 解锁 ----------
+function medCount(key) {
+  MED[key] += 1;
+  const m = MEDALS.find(x => x.key === key);
+  if (m && !medHas(m.id) && MED[key] >= m.need) medUnlock(m);
+  saveMed();
+}
+function medUnlock(m) {
+  MED.un.push(m.id);
+  saveMed();
+  ACC.lastSave = "";
+  AU.bell(); setTimeout(() => AU.chime(), 320);
+  showToast("🏅 勋章解锁 · " + m.name + "【" + m.title + "】");
+  crossFloat(player.x, player.y - 92, "勋章解锁 · " + m.title, "#C8992E", 22);
+  for (let i = 0; i < 26; i++) particles.push({ type: "spark", x: player.x + rand(-44, 44), y: player.y - rand(6, 84),
+    vx: rand(-46, 46), vy: rand(-80, -18), life: rand(0.8, 1.7), max: 1.7 });
+  updateMedalUI();
+}
+// 钟声计数（挂机听钟也算：钟响了就记一响；涟漪是解锁【闻音入定】后才显现的奖励）
+function medBellHook() {
+  if (!started) return;
+  medCount("bell");
+  if (medHas("bell1000")) particles.push({ type: "ripple", x: player.x + rand(-30, 30), y: player.y - rand(10, 40),
+    vx: 0, vy: 0, life: 1.5, max: 1.5 });
+}
+// 挂机梵钟：不用守着，寺院自己会隔一会儿响一声（长线目标，慢慢攒）
+(function ambientBell() {
+  setTimeout(() => {
+    if (started) {
+      medBellHook();                 // 计入一响（与音效无关，静音也算听见了）
+      try { AU.bell(true); } catch (e) {}   // 只播声音，不重复计数
+    }
+    ambientBell();
+  }, rand(7000, 11000));
+})();
+
+// ---------- 勋章册面板 ----------
+function openMedals() {
+  if (!started || modalOpen()) return;
+  updateMedalUI();
+  $("medModal").classList.remove("hidden");
+}
+function updateMedalUI() {
+  const list = $("medList"); if (!list) return;
+  list.textContent = "";
+  MEDALS.forEach(m => {
+    const n = Math.min(MED[m.key], m.need), got = medHas(m.id);
+    const item = document.createElement("div");
+    item.className = "med-item " + (got ? "unlocked" : "locked");
+    const icon = document.createElement("div"); icon.className = "med-icon"; icon.textContent = got ? m.icon : "🔒";
+    const main = document.createElement("div"); main.className = "med-main";
+    const name = document.createElement("div"); name.className = "med-name";
+    name.textContent = m.name;
+    const title = document.createElement("span"); title.className = "med-title"; title.textContent = "【" + m.title + "】";
+    name.appendChild(title);
+    if (got) { const b = document.createElement("span"); b.className = "med-badge"; b.textContent = "已解锁"; name.appendChild(b); }
+    const bar = document.createElement("div"); bar.className = "med-bar";
+    const fill = document.createElement("i"); fill.style.width = Math.round(n / m.need * 100) + "%"; bar.appendChild(fill);
+    const prog = document.createElement("div"); prog.className = "med-note"; prog.textContent = got ? "已达成 " + m.need + " / " + m.need : "进度 " + n + " / " + m.need;
+    const note = document.createElement("div"); note.className = "med-note"; note.textContent = "「" + m.note + "」";
+    const rw = document.createElement("div"); rw.className = "med-reward"; rw.textContent = "解锁：" + m.reward;
+    main.append(name, bar, prog, note, rw);
+    item.append(icon, main);
+    list.appendChild(item);
+  });
+}
+$("medBtn").addEventListener("click", openMedals);
+$("medClose").addEventListener("click", () => $("medModal").classList.add("hidden"));
+$("medModal").addEventListener("click", e => { if (e.target === $("medModal")) $("medModal").classList.add("hidden"); });
+
+// ---------- 抄经（观字静心）----------
+const SUTRA_TEXTS = ["莫向外求法喜自在", "应无所住而生其心", "色即是空空即是色", "菩提无树明镜非台", "心无挂碍无有恐怖", "一念清净处处莲开", "本来无物何处惹尘", "照见五蕴皆空自在"];
+const SU = { pi: 0, done: [], locked: false };   // done 固定为长度=字数的布尔数组，避免稀疏数组 every() 误判
+function suReset(n) { SU.done = Array(n).fill(false); SU.locked = false; }
+suReset(SUTRA_TEXTS[0].length);
+try {
+  const s = JSON.parse(SafeStore.getItem("guanyinsi_su") || "null");
+  if (s) {
+    SU.pi = clamp(Math.floor(+s.pi || 0) % SUTRA_TEXTS.length, 0, SUTRA_TEXTS.length - 1);
+    suReset(SUTRA_TEXTS[SU.pi].length);
+    if (Array.isArray(s.done)) s.done.slice(0, SU.done.length).forEach((v, i) => { if (v) SU.done[i] = true; });
+  }
+} catch (e) {}
+function saveSU() { try { SafeStore.setItem("guanyinsi_su", JSON.stringify({ pi: SU.pi, done: SU.done })); } catch (e) {} }
+function openSutra() {
+  if (!started || modalOpen()) return;
+  SU.locked = false;
+  renderSutra();
+  $("sutraModal").classList.remove("hidden");
+  if (medHas("sutra10")) $("sutraBox").classList.add("soft"); else $("sutraBox").classList.remove("soft");
+}
+function renderSutra() {
+  const text = SUTRA_TEXTS[SU.pi];
+  const box = $("sutraText"); box.textContent = "";
+  [...text].forEach((ch, i) => {
+    const s = document.createElement("span");
+    s.textContent = ch;
+    if (SU.done[i]) s.classList.add("done");
+    s.addEventListener("click", () => {
+      if (SU.locked || SU.done[i]) return;
+      SU.done[i] = true;
+      s.classList.add("done");
+      AU.soft();
+      merit += 1; updateHud();               // 一字一功德，慢慢描
+      saveSU();
+      if (SU.done.every(Boolean)) finishSutra();
+    });
+    box.appendChild(s);
+  });
+  const draft = SU.done.filter(Boolean).length;
+  $("sutraNum").textContent = "本卷 " + draft + " / " + text.length + " 字 · 累计 " + MED.sutra + " 卷（每字 +1 功德，描完一卷 +6）";
+}
+function finishSutra() {
+  SU.locked = true;                          // 结算期间锁住点击，避免连点重复计数
+  MED.sutra += 1;
+  merit += 6;
+  saveMed(); updateHud();
+  suReset(SUTRA_TEXTS[(SU.pi + 1) % SUTRA_TEXTS.length].length);
+  SU.pi = (SU.pi + 1) % SUTRA_TEXTS.length;
+  saveSU();
+  AU.pop(); setTimeout(() => AU.bell(), 200);
+  showToast("一卷经抄完 · 功德 +6");
+  for (let i = 0; i < 14; i++) particles.push({ type: "ink", x: player.x + rand(-36, 36), y: player.y - rand(10, 70),
+    vx: rand(-14, 14), vy: rand(-34, -8), life: rand(1.2, 2.4), max: 2.4, ph: rand(0, TAU) });
+  const m = MEDALS.find(x => x.key === "sutra");
+  if (!medHas(m.id) && MED.sutra >= m.need) medUnlock(m);
+  setTimeout(() => { if (started && !$("sutraModal").classList.contains("hidden")) { SU.locked = false; renderSutra(); } }, 350);
+}
+$("sutraClose").addEventListener("click", () => $("sutraModal").classList.add("hidden"));
+$("sutraNew").addEventListener("click", () => { SU.pi = (SU.pi + 1) % SUTRA_TEXTS.length; suReset(SUTRA_TEXTS[SU.pi].length); saveSU(); renderSutra(); });
+$("sutraModal").addEventListener("click", e => { if (e.target === $("sutraModal")) $("sutraModal").classList.add("hidden"); });
+
+// ---------- 扫尘（心无噪点）----------
+let dustPatches = [];
+const DUST_MAX = 8;
+(function seedDust() {
+  for (let i = 0; i < 6; i++) dustPatches.push({ id: "d" + Date.now() + "_" + i, x: rand(300, WORLD.w - 300), y: rand(500, 2050), s: rand(0.8, 1.3) });
+})();
+setInterval(() => {                          // 浮尘慢慢又落下来，扫不完的
+  if (!started || dustPatches.length >= DUST_MAX) return;
+  dustPatches.push({ id: "d" + Date.now(), x: rand(300, WORLD.w - 300), y: rand(500, 2050), s: rand(0.8, 1.3) });
+}, 120000);
+const medNear = () => dustPatches.map(d => ({ id: "dust_" + d.id, x: d.x, y: d.y, act: "dust", title: "浮尘", range: 76, prio: 1.5 }));
+function drawDustPatch(g, d) {
+  const t = animT;
+  g.save();
+  for (let i = 0; i < 7; i++) {
+    const a = (i * 137.5 + d.id.length * 31) % 360;
+    const dx = Math.cos(a) * (6 + i * 2.4) * d.s + Math.sin(t * 0.9 + i) * 1.6;
+    const dy = Math.sin(a) * (4 + i * 1.8) * d.s + Math.cos(t * 1.1 + i * 2) * 1.4;
+    g.fillStyle = "rgba(122,112,96," + (0.4 - i * 0.03) + ")";
+    g.beginPath(); g.arc(d.x + dx, d.y - 6 + dy, (2.2 + (i % 3)) * d.s, 0, TAU); g.fill();
+  }
+  g.restore();
+}
+function sweepDust(d) {
+  dustPatches = dustPatches.filter(p => p.id !== d.id);
+  medCount("dust");
+  merit += 1; updateHud();
+  AU.soft();
+  showToast("拂去一片浮尘 · 功德 +1 · 累计 " + MED.dust);
+  for (let i = 0; i < 10; i++) particles.push({ type: "smoke", x: d.x + rand(-16, 16), y: d.y - rand(4, 26),
+    vx: rand(-26, 26), vy: rand(-30, -8), r: rand(3, 6), life: rand(0.6, 1.2), max: 1.2, ph: rand(0, TAU) });
+}
+function medInteractHook(b) { if (b.act === "dust") { sweepDust(dustPatches.find(p => "dust_" + p.id === b.id) || b); return true; } return false; }
+
+// ---------- 经案绘制（新灵灯造型由 drawLampstand 内部判断 medHas("lamp100")）----------
+function drawSutraDesk(g, b) {
+  const x = b.x, y = b.y;
+  g.save();
+  g.fillStyle = "rgba(0,0,0,.10)";
+  g.beginPath(); g.ellipse(x, y + 4, 46, 15, 0, 0, TAU); g.fill();
+  // 案面
+  g.fillStyle = "#8A5A33";
+  g.beginPath(); g.roundRect(x - 44, y - 26, 88, 24, 6); g.fill();
+  g.fillStyle = "#A87445";
+  g.beginPath(); g.roundRect(x - 44, y - 30, 88, 8, 4); g.fill();
+  // 案腿
+  g.fillStyle = "#6E4526";
+  g.fillRect(x - 36, y - 6, 9, 16); g.fillRect(x + 27, y - 6, 9, 16);
+  // 摊开的经卷
+  g.fillStyle = "#FBF6E8";
+  g.beginPath(); g.ellipse(x, y - 30, 30, 9, 0, 0, TAU); g.fill();
+  g.strokeStyle = "rgba(120,100,70,.55)"; g.lineWidth = 1;
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(x - 18 + i * 8, y - 33); g.lineTo(x - 14 + i * 8, y - 27); g.stroke(); }
+  // 小墨砚
+  g.fillStyle = "#3A342C";
+  g.beginPath(); g.ellipse(x + 34, y - 26, 7, 4.5, 0, 0, TAU); g.fill();
+  // 靠近时轻微柔光
+  if (nearTarget && nearTarget.act === "sutra") {
+    g.fillStyle = "rgba(232,200,119,.16)";
+    g.beginPath(); g.ellipse(x, y - 30, 52, 20, 0, 0, TAU); g.fill();
+  }
+  g.restore();
+}
+
+// ---------- 勋章光影皮肤（清透冷调 / 暮灰禅意）----------
+function drawMedalSkins() {
+  if (!started) return;
+  if (medHas("dust50")) {                    // 清透冷调：一层很薄的青蓝提亮
+    ctx.fillStyle = "rgba(178,208,216,.10)";
+    ctx.fillRect(0, 0, VW, VH);
+  }
+  if (medHas("bell1000")) {                  // 暮灰禅意：暮色灰调
+    ctx.fillStyle = "rgba(96,102,120,.12)";
+    ctx.fillRect(0, 0, VW, VH);
+  }
+}
+
+// ---------- 调试出口（测试 / 排障用，不影响玩法）----------
+window.__med = { MED, MEDALS, medCount, openMedals, openSutra, dust: () => dustPatches, sweep: sweepDust,
+  player, near: () => nearTarget, goto: (x, y) => { player.x = x; player.y = y; cam.x = x; cam.y = y; findNear(); },
+  save: medSave, apply: medApplySave };
+
 poolWishes = loadPoolWishes();
 setupMenu();
 wsEarlyStart();
