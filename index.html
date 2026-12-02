@@ -166,6 +166,18 @@
     box-shadow: 0 24px 70px rgba(0,0,0,.4);
     animation: rise .3s ease;
   }
+  .modal:not(.side) { padding: 12px; }
+  .modal:not(.side) .modal-box { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  .modal-x { position: sticky; top: 0; z-index: 3; display: block; margin: -14px -12px -22px auto;
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(200,153,46,.55);
+    background: var(--paper); color: var(--ink); font: 20px/1 sans-serif; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .modal-x:hover { background: #fff; }
+  .modal.side .modal-x { margin: -8px -6px -26px auto; }
+  @media (max-width: 640px) {
+    .modal:not(.side) .modal-box { padding: 18px 16px 14px; }
+    .bag-list { gap: 8px; margin-top: 12px; }
+  }
   @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   .modal-title { font-size: 21px; letter-spacing: 6px; text-indent: 6px; }
   .modal-title .from { font-size: 13px; color: var(--ink-dim); letter-spacing: 3px; margin-top: 4px; }
@@ -426,6 +438,8 @@
   .life-ring { position: relative; width: 132px; height: 132px; border-radius: 50%; border: 3px solid rgba(62,56,48,.25); }
   .life-ring .win { position: absolute; left: 50%; bottom: -10px; width: 64px; height: 18px; margin-left: -32px; border-radius: 9px; background: rgba(91,155,144,.6); }
   .life-ring .dot { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--cinnabar); }
+  .bag-foot { position: sticky; bottom: 0; margin-top: 6px; padding: 10px 0 2px;
+    background: linear-gradient(rgba(251,241,228,0), var(--paper) 40%); }
   .bag-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; text-align: left; }
   .bag-item { border: 1px solid rgba(200,153,46,.45); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,.5);
     display: flex; flex-direction: column; gap: 4px; }
@@ -544,7 +558,7 @@
     <div class="modal-title from">用功德换道具，一次拿一件在手上</div>
     <div id="bagList" class="bag-list"></div>
     <div class="wish-tip">功德：<b id="bagMerit">0</b> · 搭车：靠近别人的机车 / 跑车 / 飞机按 F</div>
-    <button class="modal-btn" id="bagClose">收起</button>
+    <div class="bag-foot"><button class="modal-btn" id="bagClose">收起</button></div>
   </div>
 </div>
 
@@ -631,6 +645,8 @@
   <button class="pose-btn ride-btn" data-ride="car"><b>跑</b><small>5 · 跑车</small></button>
   <button class="pose-btn ride-btn" data-ride="plane"><b>飞</b><small>6 · 飞机</small></button>
   <button class="pose-btn ride-btn" data-ride="ski"><b>滑</b><small>7 · 滑雪</small></button>
+  <span class="ride-sep"></span>
+  <button class="pose-btn" id="smokeBtn" title="吸烟有害健康"><b>烟</b><small>Y · 抽一根</small></button>
   <button class="pose-btn hidden" id="inviteBtn"><b>邀</b><small>V · 邀请上车</small></button>
   <button class="pose-btn hidden" id="pullBtn"><b>拉</b><small>R · 强拉 ×0</small></button>
   <button class="pose-btn hidden" id="roadItemBtn"><b>定</b><small>G · 定身符</small></button>
@@ -1064,97 +1080,155 @@ let cam = { x: 1300, y: 2020 };
 let animT = 0;
 
 // ---------- 音频 ----------
+// 声音设计：寺院里的「磬 · 木鱼 · 风铃」，轻、短、带一点殿堂混响；
+// 全部过一道柔和低通 + 压缩，同一种声音有最短间隔，短时间内声音太多会自动让路。
 const AU = {
-  ctx: null, master: null, on: true, padNodes: [],
+  ctx: null, master: null, verb: null, padNodes: [], last: {}, recent: [],
+  on: (() => { try { return SafeStore.getItem("guanyinsi_sound") !== "0"; } catch (e) { return true; } })(),
+  VOL: 0.55,
   init() {
     if (this.ctx) return;
     try {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 0.8;
-      this.master.connect(this.ctx.destination);
+      const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const tone = c.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 5200; tone.Q.value = 0.5;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -26; comp.knee.value = 18; comp.ratio.value = 3.5; comp.attack.value = 0.008; comp.release.value = 0.3;
+      this.master = c.createGain();
+      this.master.gain.value = this.on ? this.VOL : 0;
+      this.master.connect(tone); tone.connect(comp); comp.connect(c.destination);
+      // 殿堂混响：生成一段衰减的立体声噪声当冲激响应
+      const len = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch); let lp = 0;
+        for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.35; d[i] = lp * Math.pow(1 - i / len, 3.4); }
+      }
+      const conv = c.createConvolver(); conv.buffer = ir;
+      const warm = c.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 3200;
+      const ret = c.createGain(); ret.gain.value = 0.9;
+      this.verb = c.createGain();
+      this.verb.connect(conv); conv.connect(warm); warm.connect(ret); ret.connect(this.master);
       this.startAmbient();
     } catch (e) { this.ctx = null; }
   },
   toggle() {
     this.on = !this.on;
-    if (this.master) this.master.gain.value = this.on ? 0.8 : 0;
+    try { SafeStore.setItem("guanyinsi_sound", this.on ? "1" : "0"); } catch (e) {}
+    if (this.master) this.master.gain.setTargetAtTime(this.on ? this.VOL : 0, this.ctx.currentTime, 0.05);
     return this.on;
+  },
+  // 同一种声音最短间隔 gap 秒；0.5 秒内已经响了 4 个声音就让路
+  gate(name, gap) {
+    if (!this.ctx || !this.on) return false;
+    const now = this.ctx.currentTime;
+    if (now - (this.last[name] || -99) < gap) return false;
+    this.recent = this.recent.filter(x => now - x < 0.5);
+    if (this.recent.length >= 4) return false;
+    this.last[name] = now; this.recent.push(now);
+    return true;
+  },
+  // 接到总线：干声 + 一点混响
+  out(node, wet) {
+    node.connect(this.master);
+    if (wet && this.verb) { const w = this.ctx.createGain(); w.gain.value = wet; node.connect(w); w.connect(this.verb); }
+  },
+  // 一个泛音：起音 a 秒，指数衰减 d 秒
+  partial(f, vol, d, t, wet, type, a) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (a || 0.004));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); this.out(g, wet); o.start(t); o.stop(t + d + 0.05);
+    return o;
+  },
+  // 很短的一下噪声（木头 / 布料的质感）
+  noise(freq, q, vol, d, t, wet) {
+    const c = this.ctx;
+    if (!this.nbuf) {
+      const n = Math.floor(c.sampleRate * 0.3); this.nbuf = c.createBuffer(1, n, c.sampleRate);
+      const dd = this.nbuf.getChannelData(0); for (let i = 0; i < n; i++) dd[i] = Math.random() * 2 - 1;
+    }
+    const s = c.createBufferSource(); s.buffer = this.nbuf;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f); f.connect(g); this.out(g, wet); s.start(t); s.stop(t + d + 0.02);
   },
   startAmbient() {
     const c = this.ctx;
-    // 诵经低鸣（两枚低频正弦 + 缓慢起伏）
-    const padGain = c.createGain(); padGain.gain.value = 0.028;
-    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 320;
+    // 远处的诵经低鸣：很轻，只是垫一层空气
+    const padGain = c.createGain(); padGain.gain.value = 0.016;
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 280;
     [98, 147, 196].forEach((f, i) => {
       const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f;
-      const g = c.createGain(); g.gain.value = i === 0 ? 1 : 0.5;
-      const lfo = c.createOscillator(); lfo.frequency.value = 0.07 + i * 0.03;
+      const g = c.createGain(); g.gain.value = i === 0 ? 1 : 0.45;
+      const lfo = c.createOscillator(); lfo.frequency.value = 0.05 + i * 0.025;
       const lg = c.createGain(); lg.gain.value = 0.35;
       lfo.connect(lg); lg.connect(g.gain);
       o.connect(g); g.connect(lp); o.start(); lfo.start();
       this.padNodes.push(o, lfo);
     });
     lp.connect(padGain); padGain.connect(this.master);
-    // 风铃：随机叮铃
+    // 檐下风铃：偶尔一两声
     const loop = () => {
-      if (this.on && this.ctx) this.chime();
-      this.chimeTimer = setTimeout(loop, rand(3500, 9000));
+      if (this.on && this.ctx && !document.hidden) this.chime(0.45);
+      this.chimeTimer = setTimeout(loop, rand(10000, 24000));
     };
-    this.chimeTimer = setTimeout(loop, 2000);
+    this.chimeTimer = setTimeout(loop, 6000);
   },
-  chime() {
-    if (!this.ctx) return;
-    const c = this.ctx, t = c.currentTime;
-    const base = [1318, 1568, 1760, 2093][Math.floor(rand(0, 4))];
-    [1, 2.76].forEach((m, i) => {
-      const o = c.createOscillator(); o.type = "sine"; o.frequency.value = base * m;
-      const g = c.createGain();
-      g.gain.setValueAtTime(i ? 0.02 : 0.05, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 1.7);
-    });
+  // 风铃：五声音阶上的一两颗音，长尾巴
+  chime(k) {
+    if (!this.gate("chime", 0.6)) return;
+    const t = this.ctx.currentTime, v = 0.022 * (k || 1);
+    const notes = [1174.7, 1318.5, 1568, 1760, 2093];
+    const n = 1 + (Math.random() < 0.4 ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      const f = pick(notes), tt = t + i * rand(0.12, 0.28);
+      this.partial(f, v, 2.4, tt, 0.55);
+      this.partial(f * 2.76, v * 0.25, 0.9, tt, 0.55);
+    }
   },
-  knock() { // 木鱼
-    if (!this.ctx) return;
-    const c = this.ctx, t = c.currentTime;
-    const o = c.createOscillator(); o.type = "triangle";
-    o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.09);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.16);
+  // 木鱼：短促的空心木头声
+  knock() {
+    if (!this.gate("knock", 0.07)) return;
+    const t = this.ctx.currentTime;
+    const o = this.partial(760, 0.12, 0.13, t, 0.22);
+    o.frequency.setValueAtTime(820, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.05);
+    this.partial(1530, 0.02, 0.05, t, 0.1);
+    this.noise(2200, 3, 0.05, 0.025, t, 0.1);
   },
+  // 轻点一下（确认 / 小提示）：像碰了一下玉片
   pop() {
-    if (!this.ctx) return;
-    const c = this.ctx, t = c.currentTime;
-    const o = c.createOscillator(); o.type = "sine";
-    o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.12);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.3);
+    if (!this.gate("pop", 0.08)) return;
+    const t = this.ctx.currentTime;
+    const f = pick([1046.5, 1174.7, 1318.5]);
+    this.partial(f, 0.045, 0.22, t, 0.25);
+    this.partial(f * 2.01, 0.012, 0.09, t, 0.2);
   },
+  // 磬：奖励、功德到账（带一点拍频的金属余韵）
   bell() {
-    if (!this.ctx) return;
-    const c = this.ctx, t = c.currentTime;
-    const o = c.createOscillator(); o.type = "sine"; o.frequency.value = 988;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 1.3);
+    if (!this.gate("bell", 0.18)) return;
+    const t = this.ctx.currentTime, f = 659.3;
+    this.partial(f, 0.038, 2.6, t, 0.4);
+    this.partial(f * 1.004, 0.026, 2.4, t, 0.4);
+    this.partial(f * 2.32, 0.014, 1.3, t, 0.4);
+    this.partial(f * 4.1, 0.006, 0.5, t, 0.3);
+    this.noise(4000, 1.5, 0.012, 0.02, t, 0.1);
   },
   // 软软的一声「喵」
   meow() {
-    if (!this.ctx) return;
+    if (!this.gate("meow", 0.4)) return;
     const c = this.ctx, t = c.currentTime;
     const o = c.createOscillator(); o.type = "sawtooth";
     o.frequency.setValueAtTime(480, t);
-    o.frequency.exponentialRampToValueAtTime(720, t + 0.11);
-    o.frequency.exponentialRampToValueAtTime(410, t + 0.34);
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1250; f.Q.value = 2;
+    o.frequency.exponentialRampToValueAtTime(700, t + 0.11);
+    o.frequency.exponentialRampToValueAtTime(420, t + 0.34);
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 950; f.Q.value = 1.4;
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.075, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.045, t + 0.06);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-    o.connect(f); f.connect(g); g.connect(this.master);
+    o.connect(f); f.connect(g); this.out(g, 0.15);
     o.start(t); o.stop(t + 0.42);
   },
   // 天气声：雨声（带通白噪）+ 风声（低通白噪，缓慢起伏）
@@ -1173,36 +1247,32 @@ const AU = {
         src.connect(f); f.connect(g); g.connect(this.master); src.start();
         return { g, f };
       };
-      this.wx = { rain: mk("bandpass", 2400, 0.6), wind: mk("lowpass", 420, 0.8) };
+      this.wx = { rain: mk("bandpass", 1800, 0.5), wind: mk("lowpass", 420, 0.8) };
     }
     const t = c.currentTime;
-    this.wx.rain.g.gain.setTargetAtTime(rain * 0.07, t, 0.5);
-    this.wx.wind.g.gain.setTargetAtTime(wind * 0.09 * (0.7 + Math.sin(t * 0.7) * 0.3), t, 0.4);
-    this.wx.wind.f.frequency.setTargetAtTime(300 + wind * 500 + Math.sin(t * 1.3) * 120, t, 0.4);
+    this.wx.rain.g.gain.setTargetAtTime(rain * 0.04, t, 0.8);
+    this.wx.wind.g.gain.setTargetAtTime(wind * 0.055 * (0.7 + Math.sin(t * 0.7) * 0.3), t, 0.6);
+    this.wx.wind.f.frequency.setTargetAtTime(300 + wind * 400 + Math.sin(t * 1.3) * 100, t, 0.6);
   },
   thunder() {
-    if (!this.ctx) return;
+    if (!this.gate("thunder", 3)) return;
     const c = this.ctx, t = c.currentTime;
-    const len = c.sampleRate * 2;
+    const len = Math.floor(c.sampleRate * 2.5);
     const buf = c.createBuffer(1, len, c.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4) * Math.min(1, i / (c.sampleRate * 0.15));
     const src = c.createBufferSource(); src.buffer = buf;
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 160;
-    const g = c.createGain(); g.gain.value = 0.5;
-    src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 130;
+    const g = c.createGain(); g.gain.value = 0.3;
+    src.connect(f); f.connect(g); this.out(g, 0.3); src.start(t);
   },
-  // 落座 / 起身时衣料般的一声轻响
+  // 落座 / 起身 / 小提示：衣料般的一声轻响
   soft() {
-    if (!this.ctx) return;
-    const c = this.ctx, t = c.currentTime;
-    const o = c.createOscillator(); o.type = "sine";
-    o.frequency.setValueAtTime(330, t);
-    o.frequency.exponentialRampToValueAtTime(190, t + 0.16);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.075, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.24);
+    if (!this.gate("soft", 0.15)) return;
+    const t = this.ctx.currentTime;
+    const o = this.partial(300, 0.035, 0.2, t, 0.12);
+    o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(190, t + 0.16);
+    this.noise(900, 0.8, 0.012, 0.08, t, 0);
   },
 };
 
@@ -2800,6 +2870,7 @@ window.addEventListener("keydown", e => {
     else if (k === "l") openGacha();
     else if (k === "v") rideRequest("inv");
     else if (k === "r") rideRequest("pull");
+    else if (k === "y") smkStart();
     else if (k === " ") knockWoodfish();   // 空格 = 敲一下木鱼
   }
 });
@@ -3047,6 +3118,17 @@ function findNear() {
 }
 let hintRide = false;
 $("hint").addEventListener("click", () => { if (hintRide) togglePassenger(); else if (nearTarget) interact(nearTarget); });
+// 每个弹窗右上角放一个 ×（点它等于点原来的关闭按钮）；背包 / 修炼点空白处也能关
+[["bagModal", "bagClose"], ["cultModal", "cultClose"], ["gachaModal", "gachaClose"], ["lifeModal", "lifeClose"],
+ ["wishModal", "wishCloseBtn"], ["poolWishModal", "poolWishCloseBtn"], ["ingotGame", "igCloseBtn"], ["screwGame", "sgCloseBtn"]].forEach(([m, c]) => {
+  const box = $(m) && $(m).querySelector(".modal-box"), btn = $(c);
+  if (!box || !btn) return;
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "modal-x"; x.textContent = "×"; x.title = "关闭"; x.setAttribute("aria-label", "关闭");
+  x.addEventListener("click", () => btn.click());
+  box.prepend(x);
+});
+["bagModal", "cultModal"].forEach(m => $(m).addEventListener("click", e => { if (e.target === $(m)) $(m).classList.add("hidden"); }));
 // Esc 关掉背包 / 修炼面板
 window.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
@@ -4017,6 +4099,7 @@ function updateHud() {
   $("coinChip").textContent = coins;
   syncCultUi();
 }
+if (!AU.on) { $("soundBtn").textContent = "音 · 关"; $("soundBtn").classList.add("off"); }
 $("soundBtn").addEventListener("click", () => {
   const on = AU.toggle();
   $("soundBtn").textContent = on ? "音 · 开" : "音 · 关";
@@ -4931,6 +5014,7 @@ function honorFrom(r) {
 function featuresTick(dt) {
   if (!started) return;
   saluteTick(dt);
+  smkTick(dt);
   // 搭车：位置跟着司机
   if (player.with) {
     const d = driverOf(player);
@@ -5198,7 +5282,7 @@ function collectSave() {
     merit, coins, xp: Math.floor(CULT.xp), realm: CULT.realm,
     owned: INV.owned.slice(), eq: INV.eq, screws: SG.total, sgBest: SG.best,
     grannies: CR.count, pull: RC.pull, gifts: GIFTS.slice(), lotto: LT, life: lifeSave(),
-    bows: BOW.n,
+    bows: BOW.n, smk: SMK.n,
   };
 }
 function applySave(d) {
@@ -5221,6 +5305,7 @@ function applySave(d) {
   LT = parseLT(d.lotto) || newLT();      // 老账号没有抽奖记录：当新猫送 15 次
   saveLT();
   lifeApplySave(d.life);
+  if (d.smk !== undefined) { SMK.n = clamp(Math.floor(+d.smk || 0), 0, 999999); try { SafeStore.setItem("guanyinsi_smk", SMK.n); } catch (e) {} }
   if (d.bows !== undefined) { BOW.n = clamp(Math.floor(+d.bows || 0), 0, 999999); saveBow(); }
   GIFTS = Array.isArray(d.gifts) ? d.gifts.filter(g => typeof g === "string").slice(0, 20) : [];
   updateHud();
@@ -5447,7 +5532,7 @@ function applyPeer(pe) {
       // 新进来时别人身上残留的旧话只进记录，不冒气泡
       if (Math.abs(Date.now() - r.sayAt) < 15000) r.say = { t: text, at: Date.now() };
       addMsg({ key: (r.uid || pe.peer) + "|" + r.sayAt, uid: r.uid, nick: r.nick, text, at: r.sayAt, me: false });
-      if (!screenMode) AU.soft();
+      if (!screenMode && AU.gate("chat", 1.5)) { AU.last.soft = -99; AU.recent.pop(); AU.soft(); }
     }
   }
 }
@@ -5772,27 +5857,29 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 // ---------- 声音 ----------
 function hornSnd() {
-  const c = AU.ctx; if (!c) return;
+  if (!AU.gate("horn", 1)) return;
+  const c = AU.ctx;
   const t = c.currentTime;
   [0, 0.17].forEach((d, i) => {
     const o = c.createOscillator(), gg = c.createGain();
-    o.type = "square"; o.frequency.value = i ? 370 : 440;
+    o.type = "triangle"; o.frequency.value = i ? 370 : 440;
     gg.gain.setValueAtTime(0.0001, t + d);
-    gg.gain.exponentialRampToValueAtTime(0.05, t + d + 0.02);
+    gg.gain.exponentialRampToValueAtTime(0.022, t + d + 0.02);
     gg.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.15);
-    o.connect(gg); gg.connect(AU.master); o.start(t + d); o.stop(t + d + 0.17);
+    o.connect(gg); AU.out(gg, 0.1); o.start(t + d); o.stop(t + d + 0.17);
   });
 }
 function danceSnd() {
-  const c = AU.ctx; if (!c) return;
+  if (!AU.gate("dance", 1.5)) return;
+  const c = AU.ctx;
   const t = c.currentTime;
   [523, 659, 784, 659, 523, 784, 880, 784].forEach((f, i) => {
     const o = c.createOscillator(), gg = c.createGain();
-    o.type = "triangle"; o.frequency.value = f;
+    o.type = "sine"; o.frequency.value = f;
     gg.gain.setValueAtTime(0.0001, t + i * 0.13);
-    gg.gain.exponentialRampToValueAtTime(0.06, t + i * 0.13 + 0.02);
-    gg.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.13 + 0.12);
-    o.connect(gg); gg.connect(AU.master); o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.14);
+    gg.gain.exponentialRampToValueAtTime(0.03, t + i * 0.13 + 0.01);
+    gg.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.13 + 0.3);
+    o.connect(gg); AU.out(gg, 0.3); o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.32);
   });
 }
 
@@ -6685,6 +6772,7 @@ function syncRideCardBtns() {
 }
 
 $("roadItemBtn").addEventListener("click", useRoadItem);
+$("smokeBtn").addEventListener("click", () => smkStart());
 $("inviteBtn").addEventListener("click", () => rideRequest("inv"));
 $("pullBtn").addEventListener("click", () => rideRequest("pull"));
 
@@ -7605,7 +7693,7 @@ function drawDing(g, x, y, s) {
 function drawActorLife(g, a, S0) {
   const M = actorMus(a), lk = actorLook(a);
   const S = S0 * (M ? M.k : 1);
-  const B = skBody(a, S);
+  const B = smkBody(a, S, skBody(a, S));
   drawAura(g, a, S);
   if (B) skUnder(g, a, S, B);
   g.save();
@@ -7634,6 +7722,7 @@ function drawActorLife(g, a, S0) {
   g.restore();
   drawGymFx(g, a, S);
   if (B) skOver(g, a, S, B);
+  smkOver(g, a, S);
 }
 
 // ======================================================================
@@ -7943,6 +8032,7 @@ function drawRod(g, ax, ay, bx, by, st, S, nib) {
 }
 
 function lifeDrawables(list) {
+  smkDrawables(list);
   if (sceneId !== "overworld") return;
   const vy0 = cam.y - VH / 2 - 260, vy1 = cam.y + VH / 2 + 260;
   LIFE_OBJS.forEach(b => {
@@ -8619,6 +8709,7 @@ function lifeNet() {
   if (ST.open) z.st = { x: ST.x, y: ST.y, n: ST.n, g: ST.g.map(r => [r[0], r[1], r[2]]) };
   if (LF.em) z.em = LF.em;
   if (LF.sk) z.sk = LF.sk;
+  if (SMK.net) z.sm = SMK.net;
   return z;
 }
 function lifePeer(r, z) {
@@ -8642,6 +8733,7 @@ function lifePeer(r, z) {
   } else if (r.fcAt === undefined) r.fcAt = 0;
   r.gy = clamp(Math.floor(+z.gy || 0), 0, 2);
   r.st = parseStall(z.st);
+  smkPeer(r, z.sm);
   const em = z.em;
   if (Array.isArray(em) && (EMOTES[em[0]] || CRAFT_BY[em[0]]) && isFinite(em[1])) {
     const at = +em[1], to = typeof em[2] === "string" ? em[2] : "";
@@ -9296,6 +9388,192 @@ function skTop() {
     }
     g.restore();
   });
+}
+
+// ---------- 抽烟 · 控烟监督喵 ----------
+// 按 Y 随时点一根；监督喵大概率从旁边冲出来，一巴掌把你拍扁 2.5 秒，再掏手机拍照：小心拍照给老黄看！
+// 时间线（秒）：0 点烟 · 1.0 监督喵出现 · 2.0 赶到「抽烟？！」· 2.45 一巴掌拍扁 · 3.0 咔嚓拍照 · 5.0 恢复 · 6.3 监督喵走远
+const SMK = { me: null, net: null, cd: 0, n: 0 };
+try { SMK.n = Math.max(0, Math.floor(+SafeStore.getItem("guanyinsi_smk") || 0)); } catch (e) {}
+const SMK_CATCH = 0.85;        // 被抓概率
+const SMK_SLAP = 2.45, SMK_UP = 5.0, SMK_END = 6.3;
+const NPC_CAT = { id: "npc_huang", name: "监督喵", c: "#E9B44C", d: "#B9782C", e: "#3E6E62", p: "tabby", tail: "fluff" };
+const smkEv = a => a === player ? SMK.me : a.smk;
+
+function smkStart() {
+  if (!started || modalOpen() || screenMode) return;
+  if (player.ride || player.with) { AU.soft(); showToast("开车不抽烟，抽烟不开车"); return; }
+  if (SMK.cd > 0 || SMK.me) { AU.soft(); showToast("刚抽完，缓缓吧"); return; }
+  if (LF.frozen > 0) return;
+  if (player.pose !== "stand") setPose("stand");
+  const at = Date.now(), caught = Math.random() < SMK_CATCH ? 1 : 0, side = Math.random() < 0.5 ? -1 : 1;
+  SMK.net = [at, caught, side]; NET.lastSent = "";
+  SMK.me = { t0: at, caught, side, ev: {} };
+  SMK.cd = 9;
+  crossFloat(player.x, player.y - 92 * actorSize(player), "吧嗒～", "#7A7264", 16);
+}
+function smkPeer(r, sm) {
+  if (Array.isArray(sm) && isFinite(sm[0])) {
+    const at = +sm[0];
+    if (r.smAt !== undefined && at > r.smAt && Math.abs(Date.now() - at) < 6000)
+      r.smk = { t0: Date.now(), caught: sm[1] ? 1 : 0, side: sm[2] < 0 ? -1 : 1, ev: {} };
+    if (r.smAt === undefined || at > r.smAt) r.smAt = at;
+  } else if (r.smAt === undefined) r.smAt = 0;
+}
+function smkTick(dt) {
+  SMK.cd = Math.max(0, SMK.cd - dt);
+  const now = Date.now();
+  const e = SMK.me;
+  if (e) {
+    const t = (now - e.t0) / 1000;
+    if (e.caught && t >= SMK_SLAP && !e.ev.slap) {
+      e.ev.slap = true;
+      LF.frozen = Math.max(LF.frozen, SMK_UP - SMK_SLAP);
+      SMK.n++; try { SafeStore.setItem("guanyinsi_smk", SMK.n); } catch (er) {}
+      AU.pop();
+      showToast("被控烟监督喵逮个正着！拍扁 2.5 秒 · 这是第 " + SMK.n + " 次被拍到");
+    }
+    if (e.caught && t >= 3.0 && !e.ev.snap) { e.ev.snap = true; AU.soft(); }
+    if (!e.caught && t >= 3.6 && !e.ev.lucky) { e.ev.lucky = true; showToast("监督喵今天轮休……侥幸逃过一劫。吸烟有害健康，下次可没这么好运"); }
+    if (t > SMK_END) SMK.me = null;
+  }
+  remotes.forEach(r => { if (r.smk && now - r.smk.t0 > SMK_END * 1000) r.smk = null; });
+}
+// 身子：被拍扁
+function smkBody(a, S, B) {
+  const e = smkEv(a);
+  if (!e || !e.caught) return B;
+  const t = (Date.now() - e.t0) / 1000;
+  if (t < SMK_SLAP || t > SMK_UP + 0.3) return B;
+  B = B || { dy: 0, jx: 0, rot: 0, sx: 1, sy: 1, py: 0, ns: false, pose: null, still: false, tFix: null, c: null, r: null };
+  let sy;
+  if (t < SMK_SLAP + 0.08) sy = 1 - 0.75 * ((t - SMK_SLAP) / 0.08);
+  else if (t < SMK_UP) sy = 0.25 + Math.sin((t - SMK_SLAP) * 9) * 0.02;
+  else { const q = (t - SMK_UP) / 0.3; sy = 0.25 + 0.75 * q + Math.sin(q * Math.PI) * 0.25; }   // 弹回来
+  B.sy *= sy; B.sx *= 1 + (1 - sy) * 0.9; B.py = 0; B.still = true; B.tFix = 0.4; B.pose = "stand";
+  return B;
+}
+// 嘴上的烟、烟圈、巴掌、「扁了」
+function smkOver(g, a, S) {
+  const e = smkEv(a);
+  if (!e) return;
+  const t = (Date.now() - e.t0) / 1000, k = S / 1.25, dir = a.facing === "left" ? -1 : 1;
+  const smoking = e.caught ? t < SMK_SLAP : t < 3.6;
+  if (smoking) {
+    const mx = a.x + dir * 13 * k, my = a.y - 33 * k;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = "#F4EFE6"; g.lineWidth = 3 * k;
+    g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + dir * 12 * k, my + 1.5 * k); g.stroke();
+    g.strokeStyle = "#D9A15A"; g.lineWidth = 3 * k;
+    g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + dir * 3 * k, my + 0.4 * k); g.stroke();
+    const tip = 0.6 + 0.4 * Math.sin(animT * 9);
+    g.fillStyle = "rgba(232,90,40," + tip.toFixed(2) + ")";
+    g.beginPath(); g.arc(mx + dir * 12.5 * k, my + 1.5 * k, 1.9 * k, 0, TAU); g.fill();
+    for (let i = 0; i < 4; i++) {
+      const q = (t * 0.7 + i / 4) % 1;
+      g.fillStyle = "rgba(160,155,150," + (0.42 * (1 - q)).toFixed(3) + ")";
+      g.beginPath();
+      g.arc(mx + dir * 13 * k + Math.sin(q * 6 + i) * 6 * k, my - q * 46 * k, (3 + q * 9) * k, 0, TAU);
+      g.fill();
+    }
+    g.restore();
+  }
+  if (!e.caught) return;
+  // 巨大的猫爪从天而降
+  if (t > SMK_SLAP - 0.25 && t < SMK_SLAP + 0.35) {
+    const d = t < SMK_SLAP ? 1 - (t - (SMK_SLAP - 0.25)) / 0.25 : t < SMK_SLAP + 0.15 ? 0 : (t - SMK_SLAP - 0.15) / 0.2;
+    const px = a.x, py = a.y - 26 * k - d * 120 * k;
+    g.save();
+    g.globalAlpha = t > SMK_SLAP + 0.15 ? 1 - d : 1;
+    g.fillStyle = NPC_CAT.c; g.strokeStyle = "#8A5A2B"; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(px, py, 34 * k, 26 * k, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#F2A7B8";
+    g.beginPath(); g.ellipse(px, py + 6 * k, 13 * k, 10 * k, 0, 0, TAU); g.fill();
+    [-20, -7, 7, 20].forEach((ox, i) => { g.beginPath(); g.ellipse(px + ox * k, py - (i % 3 ? 15 : 10) * k, 5.5 * k, 6.5 * k, 0, 0, TAU); g.fill(); });
+    g.restore();
+    if (t >= SMK_SLAP && t < SMK_SLAP + 0.2) {
+      g.strokeStyle = "rgba(62,56,48,.5)"; g.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const an = i / 8 * TAU;
+        g.beginPath(); g.moveTo(a.x + Math.cos(an) * 30 * k, a.y - 4 * k + Math.sin(an) * 10 * k);
+        g.lineTo(a.x + Math.cos(an) * 46 * k, a.y - 4 * k + Math.sin(an) * 16 * k); g.stroke();
+      }
+    }
+  }
+  if (t >= SMK_SLAP && t < SMK_UP) {
+    skText(g, a.x - e.side * 34 * k, a.y - 34 * k - Math.sin((t - SMK_SLAP) * 3) * 3, "啪叽！扁了", "#8A5A2B", 15);
+    for (let i = 0; i < 3; i++) {
+      const an = animT * 5 + i * TAU / 3;
+      skStar(g, a.x + Math.cos(an) * 26 * k, a.y - 12 * k + Math.sin(an) * 5 * k, 4 * k, "#F2C84B");
+    }
+  }
+}
+// 监督喵本猫：按 y 排序画在场景里
+function smkNpc(a, e) {
+  const t = (Date.now() - e.t0) / 1000;
+  if (!e.caught || t < 1.0 || t > SMK_END) return null;
+  const k = actorSize(a), side = e.side;
+  const tx = a.x + side * 72 * k, ty = a.y + 6;
+  if (!e.nx0) { e.nx0 = a.x + side * 330; e.ny0 = a.y + 14; }
+  let x, y, moving = false, alpha = 1, face = side > 0 ? "left" : "right";
+  if (t < 2.0) {
+    const q = (t - 1.0) / 1.0, ez = 1 - Math.pow(1 - q, 2);
+    x = e.nx0 + (tx - e.nx0) * ez; y = e.ny0 + (ty - e.ny0) * ez; moving = true;
+    if (t < 1.25) alpha = (t - 1.0) / 0.25;
+  } else if (t < SMK_UP) { x = tx; y = ty; }
+  else {
+    const q = (t - SMK_UP) / (SMK_END - SMK_UP);
+    x = tx + side * q * 340; y = ty; moving = true; face = side > 0 ? "right" : "left";
+    if (q > 0.7) alpha = (1 - q) / 0.3;
+  }
+  return { x, y, t, moving, alpha, face, side, k };
+}
+function smkDrawables(list) {
+  const add = a => {
+    const e = smkEv(a);
+    if (!e) return;
+    if (a !== player && (!a.hasPos || a.scene !== sceneId)) return;
+    const n = smkNpc(a, e);
+    if (n) list.push({ y: n.y, draw: () => drawSmkNpc(ctx, n) });
+  };
+  add(player);
+  remotes.forEach(add);
+}
+function drawSmkNpc(g, n) {
+  const S = 1.25 * 0.92, k = S / 1.25, t = n.t;
+  g.save();
+  g.globalAlpha = clamp(n.alpha, 0, 1);
+  drawCat(g, { x: n.x, y: n.y, scale: S, t: animT, walk: n.moving ? t * 11 : 0, facing: n.face, cat: NPC_CAT, acc: ACCS[1], still: !n.moving, pose: "stand" });
+  // 红袖标
+  g.fillStyle = "#C8412F";
+  g.fillRect(n.x - 9 * k, n.y - 26 * k, 18 * k, 7 * k);
+  g.fillStyle = "#FBF1E4"; g.font = "700 " + Math.round(6 * k + 1) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("控烟", n.x, n.y - 22.5 * k);
+  // 名牌
+  g.font = "700 11px Kaiti, STKaiti, serif";
+  const lbl = "控烟监督喵", w = g.measureText(lbl).width + 12;
+  g.fillStyle = "rgba(200,65,47,.88)";
+  g.beginPath(); g.roundRect ? g.roundRect(n.x - w / 2, n.y - 78 * k - 9, w, 18, 9) : g.rect(n.x - w / 2, n.y - 78 * k - 9, w, 18); g.fill();
+  g.fillStyle = "#FBF1E4"; g.fillText(lbl, n.x, n.y - 78 * k + 1);
+  // 举手机拍照
+  if (t > 2.6 && t < SMK_UP) {
+    const fx = n.x - n.side * 20 * k, fy = n.y - 52 * k;
+    g.fillStyle = "#2B2622";
+    g.beginPath(); g.roundRect ? g.roundRect(fx - 6 * k, fy - 10 * k, 12 * k, 20 * k, 2.5 * k) : g.rect(fx - 6 * k, fy - 10 * k, 12 * k, 20 * k); g.fill();
+    g.fillStyle = "#6FA8C7"; g.fillRect(fx - 4.5 * k, fy - 8 * k, 9 * k, 15 * k);
+    if (t > 3.0 && t < 3.35) {
+      const q = (t - 3.0) / 0.35;
+      g.fillStyle = "rgba(255,255,255," + (0.9 * (1 - q)).toFixed(3) + ")";
+      g.beginPath(); g.arc(fx, fy, (10 + q * 60) * k, 0, TAU); g.fill();
+    }
+  }
+  g.restore();
+  // 台词
+  const by = n.y - 100 * k;
+  if (t > 2.0 && t < 2.6) skText(g, n.x, by, "抽烟？！", "#C8412F", 18);
+  if (t > 3.0 && t < 3.6) skText(g, n.x - n.side * 26 * k, by - 22, "咔嚓！", "#3E3830", 16);
+  if (t > 3.0 && t < SMK_UP + 0.4) skText(g, n.x, by, "小心拍照给老黄看！", "#C8412F", 17);
 }
 
 // ---------- 身法栏（J） ----------
