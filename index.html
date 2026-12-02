@@ -1239,14 +1239,29 @@ let merit = 0, incense = 0, started = false;
 let particles = [];
 let woodfishHit = 0;        // 木鱼敲击余韵 0~1
 const BELL = {
-  x: 1300, y: 538,
+  // 12 口电子梵音钟：大殿钟架三口（rack: 绕佛像的木架），其余散在寺内各处、各有独立小钟架
+  // 坐标均为世界绝对坐标；rgb 为敲响时涟漪/光纹的颜色
   bells: [
-    { x: -88, y: -42, r: 20, base: 440, color: "#5B9B90", name: "清钟" },
-    { x: 0,   y: -52, r: 28, base: 330, color: "#C8992E", name: "梵钟" },
-    { x: 92,  y: -38, r: 36, base: 247, color: "#8C6AAE", name: "海潮钟" },
+    { x: 1212, y: 496, r: 20, base: 440, color: "#5B9B90", rgb: "91,155,144",  name: "清钟",   rack: true },
+    { x: 1300, y: 486, r: 28, base: 330, color: "#C8992E", rgb: "232,200,119", name: "梵钟",   rack: true },
+    { x: 1392, y: 500, r: 36, base: 247, color: "#8C6AAE", rgb: "180,135,225", name: "海潮钟", rack: true },
+    { x: 450,  y: 1700, r: 18, base: 392, color: "#4E8A7E", rgb: "82,158,120",  name: "竹韵钟" },   // 寺西南竹林边
+    { x: 1030, y: 1920, r: 16, base: 523, color: "#C8412F", rgb: "222,116,93",  name: "山门钟" },   // 山门西侧
+    { x: 2230, y: 1220, r: 22, base: 349, color: "#C8992E", rgb: "232,186,96",  name: "许愿钟" },   // 许愿池东岸
+    { x: 480,  y: 1060, r: 26, base: 294, color: "#B487E1", rgb: "186,142,228", name: "莲心钟" },   // 财神庙西侧草地
+    { x: 480,  y: 1590, r: 28, base: 262, color: "#6E6A75", rgb: "150,148,160", name: "晚课钟" },   // 求子观音殿旁
+    { x: 2260, y: 950,  r: 14, base: 587, color: "#4A7EBB", rgb: "122,168,220", name: "星尘钟" },   // 寺东南角（最高音）
+    { x: 2120, y: 800,  r: 18, base: 466, color: "#3F7D74", rgb: "96,166,150",  name: "清风钟" },   // 文殊殿东侧
+    { x: 920,  y: 1590, r: 20, base: 415, color: "#9FB8C4", rgb: "176,198,210", name: "月白钟" },   // 许愿树南边
+    { x: 2000, y: 1700, r: 32, base: 220, color: "#A3623B", rgb: "214,150,96",  name: "拾光钟" },   // 罗汉堂南侧（最低音、最大）
   ],
-  drag: null, hit: null, waves: [], field: 0, last: null,
+  drag: null, hit: null, waves: [], field: 0, fieldX: 1300, fieldY: 500, last: null,
 };
+// 散钟注册成场景物件：走近有 E 提示，按 E 直接敲响这口钟（大殿那块牌子仍是原来的「电子梵音钟」）
+BELL.bells.filter(b => !b.rack).forEach((b, i) => buildings.push({
+  id: "bell" + (i + 1), x: b.x, y: b.y, type: "bell", title: b.name, act: "bells",
+  range: 170, prio: 1.1,
+}));
 let toastTimer = null;
 let coins = 0;              // 手里的许愿币（一次持有一枚）
 let coinToss = null;        // 投币动画 { t0, x0, y0, tx, ty }
@@ -2132,21 +2147,40 @@ function drawGuanyin(g, x, y, s) {
 }
 
 function drawBellRack(g) {
-  const { x, y, bells, drag, hit } = BELL;
+  const bells = BELL.bells, hit = BELL.hit, drag = BELL.drag;
   const pulse = hit ? clamp(hit.life / hit.max, 0, 1) : 0;
+  // 视口裁剪：12 口钟撒在全寺，只画看得见的
+  const vL = cam.x - VW / 2 - 220, vR = cam.x + VW / 2 + 220;
+  const vT = cam.y - VH / 2 - 220, vB = cam.y + VH / 2 + 220;
+  const seen = bells.filter(b => b.x > vL && b.x < vR && b.y > vT && b.y < vB);
+  if (!seen.length) return;
   g.save();
-  // 钟架从佛像身后露出来，中央钟被佛像遮住一部分。
-  g.strokeStyle = "#5B402B"; g.lineWidth = 8; g.lineCap = "round";
-  g.beginPath(); g.moveTo(x - 142, y + 18); g.lineTo(x - 142, y - 96); g.lineTo(x + 142, y - 96); g.lineTo(x + 142, y + 18); g.stroke();
-  g.strokeStyle = "#D9A93B"; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(x - 150, y - 88); g.lineTo(x + 150, y - 88); g.stroke();
+  // 大殿钟架：从佛像身后露出来的木架，三口 rack 钟共用
+  if (seen.some(b => b.rack)) {
+    g.strokeStyle = "#5B402B"; g.lineWidth = 8; g.lineCap = "round";
+    g.beginPath(); g.moveTo(1158, 556); g.lineTo(1158, 442); g.lineTo(1442, 442); g.lineTo(1442, 556); g.stroke();
+    g.strokeStyle = "#D9A93B"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(1150, 450); g.lineTo(1450, 450); g.stroke();
+  }
   bells.forEach((b, i) => {
-    const bx = x + b.x, by = y + b.y;
+    if (!seen.includes(b)) return;
+    const bx = b.x, by = b.y;
     const active = hit && hit.kind === i ? pulse : 0;
-    g.strokeStyle = "rgba(246,231,198,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, y - 88); g.lineTo(bx, by - b.r); g.stroke();
+    if (!b.rack) {
+      // 独立小钟架：双柱 + 横梁 + 落地基座，大小随钟
+      const pw = b.r * 1.9, ph = b.r * 3.2;
+      g.fillStyle = "rgba(60,50,40,.16)";
+      g.beginPath(); g.ellipse(bx, by + b.r * .55, pw + 12, 7, 0, 0, TAU); g.fill();
+      g.strokeStyle = "#5B402B"; g.lineWidth = 5; g.lineCap = "round";
+      g.beginPath(); g.moveTo(bx - pw, by + b.r * .5); g.lineTo(bx - pw, by - ph);
+      g.lineTo(bx + pw, by - ph); g.lineTo(bx + pw, by + b.r * .5); g.stroke();
+      g.strokeStyle = "#D9A93B"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(bx - pw - 5, by - ph + 7); g.lineTo(bx + pw + 5, by - ph + 7); g.stroke();
+    }
+    const ropeTop = b.rack ? 450 : by - b.r * 3.2 + 10;
+    g.strokeStyle = "rgba(246,231,198,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, ropeTop); g.lineTo(bx, by - b.r); g.stroke();
     if (active > .02) {
-      g.strokeStyle = b.color.replace(")", "," + (active * .8) + ")").replace("#", "");
-      g.strokeStyle = i === 0 ? "rgba(91,155,144," + active * .75 + ")" : i === 1 ? "rgba(232,200,119," + active * .8 + ")" : "rgba(180,135,225," + active * .75 + ")";
+      g.strokeStyle = "rgba(" + b.rgb + "," + (active * .8) + ")";
       g.lineWidth = 2.4;
       for (let n = 1; n <= 2; n++) { g.beginPath(); g.ellipse(bx, by, b.r + n * 15 * (1 - active), (b.r + n * 15 * (1 - active)) * .46, 0, 0, TAU); g.stroke(); }
     }
@@ -2157,31 +2191,35 @@ function drawBellRack(g) {
     g.fillStyle = "rgba(255,244,190,.7)"; g.beginPath(); g.arc(bx - b.r * .3, by - b.r * .25, b.r * .16, 0, TAU); g.fill();
     g.fillStyle = "#563821"; g.beginPath(); g.arc(bx, by + b.r * .43, 4, 0, TAU); g.fill();
   });
-  // 可拖动的撞钟槌：拖动时会跟着鼠标，松开后停在刚撞到的钟前。
-  const rest = { x: x + 172, y: y - 36 };
-  const mallet = drag ? { x: drag.x, y: drag.y } : hit ? { x: x + bells[hit.kind].x + 20, y: y + bells[hit.kind].y } : rest;
-  g.save(); g.translate(mallet.x, mallet.y); g.rotate(drag ? Math.atan2(drag.y - rest.y, drag.x - rest.x) + Math.PI / 2 : -.66);
-  g.strokeStyle = "#6F4B2B"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 62); g.stroke();
-  g.fillStyle = "#C88A54"; g.beginPath(); g.ellipse(0, -8, 13, 18, 0, 0, TAU); g.fill(); g.strokeStyle = "#5B3923"; g.lineWidth = 2; g.stroke();
-  g.restore();
+  // 可拖动的撞钟槌：槌跟着你——停在你最近的那口钟旁；拖动时跟鼠标，松开后停在刚撞到的钟前。
+  let anchor = null, best = 1e9;
+  bells.forEach(b => { const d = dist(player.x, player.y, b.x, b.y); if (d < best) { best = d; anchor = b; } });
+  if (anchor && (drag || hit || best < 320)) {
+    const rest = { x: anchor.x + anchor.r + 34, y: anchor.y - anchor.r * .9 };
+    const mallet = drag ? { x: drag.x, y: drag.y } : hit ? { x: bells[hit.kind].x + 20, y: bells[hit.kind].y } : rest;
+    g.save(); g.translate(mallet.x, mallet.y); g.rotate(drag ? Math.atan2(drag.y - rest.y, drag.x - rest.x) + Math.PI / 2 : -.66);
+    g.strokeStyle = "#6F4B2B"; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 62); g.stroke();
+    g.fillStyle = "#C88A54"; g.beginPath(); g.ellipse(0, -8, 13, 18, 0, 0, TAU); g.fill(); g.strokeStyle = "#5B3923"; g.lineWidth = 2; g.stroke();
+    g.restore();
+  }
   g.restore();
 }
 
 function drawBellWaves(g) {
   BELL.waves.forEach(w => {
     const b = BELL.bells[w.kind];
+    if (!b) return;
     const age = 1 - w.life / w.max, radius = 36 + age * (180 + w.strength * 170);
-    const col = w.kind === 0 ? "91,155,144" : w.kind === 1 ? "232,200,119" : "180,135,225";
-    g.strokeStyle = "rgba(" + col + "," + (w.life / w.max * .6) + ")";
+    g.strokeStyle = "rgba(" + b.rgb + "," + (w.life / w.max * .6) + ")";
     g.lineWidth = 2.2 + w.strength * 1.6;
-    g.beginPath(); g.ellipse(BELL.x + b.x, BELL.y + b.y, radius, radius * .42, 0, 0, TAU); g.stroke();
+    g.beginPath(); g.ellipse(b.x, b.y, radius, radius * .42, 0, 0, TAU); g.stroke();
   });
   if (BELL.field > .01) {
-    const glow = g.createRadialGradient(BELL.x, BELL.y, 10, BELL.x, BELL.y, 680);
+    const glow = g.createRadialGradient(BELL.fieldX, BELL.fieldY, 10, BELL.fieldX, BELL.fieldY, 680);
     glow.addColorStop(0, "rgba(232,200,119," + (BELL.field * .14) + ")");
     glow.addColorStop(.45, "rgba(91,155,144," + (BELL.field * .07) + ")");
     glow.addColorStop(1, "rgba(91,155,144,0)");
-    g.fillStyle = glow; g.fillRect(BELL.x - 700, BELL.y - 700, 1400, 1400);
+    g.fillStyle = glow; g.fillRect(BELL.fieldX - 700, BELL.fieldY - 700, 1400, 1400);
   }
 }
 
@@ -3340,7 +3378,10 @@ function strikeBell(kind, strength, at, remote) {
   const now = at || Date.now();
   if (now < (BELL.last && BELL.last.at || 0)) return;
   strength = clamp(+strength || .45, .25, 1);
+  const b = BELL.bells[kind];
+  if (!b) return;
   BELL.last = { kind, strength, at: now };
+  BELL.fieldX = b.x; BELL.fieldY = b.y;
   BELL.hit = { kind, life: .95 + strength * .55, max: .95 + strength * .55 };
   BELL.waves.push({ kind, strength, life: 1.4 + strength * .8, max: 1.4 + strength * .8 });
   const recent = BELL.waves.filter(w => w.life > 1.1).length;
@@ -3355,11 +3396,14 @@ function strikeBell(kind, strength, at, remote) {
   }
 }
 function bellPointerDown(e, p) {
-  const near = dist(player.x, player.y, BELL.x, BELL.y) < 205;
-  const rest = { x: BELL.x + 172, y: BELL.y - 36 };
-  if (!near || dist(p.x, p.y, rest.x, rest.y) > 62) return false;
+  // 撞钟槌跟着你：停在你最近的那口钟旁，走近了才能握
+  let anchor = null, best = 1e9;
+  BELL.bells.forEach(b => { const d = dist(player.x, player.y, b.x, b.y); if (d < best) { best = d; anchor = b; } });
+  if (!anchor || best > 260) return false;
+  const rest = { x: anchor.x + anchor.r + 34, y: anchor.y - anchor.r * .9 };
+  if (dist(p.x, p.y, rest.x, rest.y) > 62) return false;
   BELL.drag = { x: p.x, y: p.y, lastX: p.x, lastY: p.y, lastT: performance.now() };
-  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  try { canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); } catch (err) {}
   return true;
 }
 function bellPointerMove(e) {
@@ -3371,7 +3415,7 @@ function bellPointerUp(e) {
   if (!BELL.drag) return;
   const from = BELL.drag, p = bellWorldPoint(e);
   BELL.drag = null;
-  const candidates = BELL.bells.map((b, i) => ({ i, d: dist(p.x, p.y, BELL.x + b.x, BELL.y + b.y) })).sort((a, b) => a.d - b.d);
+  const candidates = BELL.bells.map((b, i) => ({ i, d: dist(p.x, p.y, b.x, b.y) })).sort((a, b) => a.d - b.d);
   const hit = candidates[0];
   if (hit && hit.d < 72) {
     const travel = dist(from.x, from.y, p.x, p.y);
@@ -3385,6 +3429,13 @@ canvas.addEventListener("pointerdown", e => {
   const wx = e.clientX + (cam.x - VW / 2);
   const wy = e.clientY + (cam.y - VH / 2);
   if (bellPointerDown(e, { x: wx, y: wy })) return;
+  // 直接点钟身：走得很近时轻点也能敲响（拖槌撞则更响）
+  let nb = null, nd = 1e9, ni = -1;
+  BELL.bells.forEach((b, i) => { const d = dist(wx, wy, b.x, b.y); if (d < nd) { nd = d; nb = b; ni = i; } });
+  if (nb && nd < nb.r + 30 && dist(player.x, player.y, nb.x, nb.y) < 260) {
+    strikeBell(ni, .55, Date.now(), false);
+    return;
+  }
   const wishwall = findById("wishwall");
   if (wishwall && dist(wx, wy, wishwall.x, wishwall.y - 25) < 112) { openWishBoard(); return; }
   const wf = findById("woodfish");
@@ -3457,7 +3508,7 @@ function findNear() {
       : nearTarget.act === "wish" ? "许个愿"
       : nearTarget.act === "cushion" ? "上蒲团打坐"
       : nearTarget.act === "woodfish" ? "敲一下"
-      : nearTarget.act === "bells" ? "握住撞钟槌 · 鼠标拖动撞钟"
+      : nearTarget.act === "bells" ? (nearTarget.type === "bell" ? "敲一声梵音 · 也可直接点钟身" : "握住撞钟槌 · 拖动撞钟 · 也可直接点钟身")
       : nearTarget.act === "guestbook" ? "和留言墙边的知客猫说说话"
       : nearTarget.act === "coin" ? "领许愿币 · 100 功德"
       : nearTarget.act === "wishpool" ? (coins > 0 ? "投币许愿" : "先去小狗处换一枚许愿币")
@@ -3511,7 +3562,9 @@ function interact(b) {
     return;
   } else if (b.act === "bells") {
     player.interactCd = .4;
-    showToast("握住右侧撞钟槌，拖向任一梵音钟后松开");
+    const idx = BELL.bells.findIndex(B => B.x === b.x && B.y === b.y);
+    if (idx >= 0) strikeBell(idx, .6, Date.now(), false);
+    else showToast("握住撞钟槌拖向任一梵音钟后松开 · 也可直接点钟身");
     return;
   } else if (b.act === "pray") {
     player.bowTimer = 1.4;
